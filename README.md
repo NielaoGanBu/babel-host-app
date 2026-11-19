@@ -32,7 +32,7 @@ Babel Host 的官方客户端，支持 **Android、Windows、macOS**。
 
 | 平台 | 选哪个文件 |
 |---|---|
-| Android | 绝大多数手机选 `android-arm64-v8a.apk`；很老的 32 位手机选 `armeabi-v7a` |
+| Android | `android-arm64-v8a.apk`（只提供这一个，2017 年以后的手机都是 64 位） |
 | Windows | `windows-amd64-setup.exe`（安装版，推荐）或 `windows-amd64.zip`（免安装） |
 | macOS | Apple 芯片（M 系列）选 `macos-arm64.dmg`；Intel 芯片选 `macos-amd64.dmg` |
 
@@ -319,7 +319,7 @@ git push -f origin HEAD:refs/heads/build/android
 工作流会依次完成：
 
 1. 用 `SENSITIVE_STRINGS` 扫描仓库，发现私有域名或 IP 就停止。
-2. 构建 Android APK（按 ABI 拆分）、Windows 安装包和 zip、macOS dmg（arm64 + Intel）。
+2. 构建 Android APK（只构建 arm64-v8a）、Windows 安装包和 zip、macOS dmg（arm64 + Intel）。
 3. 生成 `manifest.json` 和 `SHA256SUMS`，先上传安装包、最后上传 `manifest.json` 到服务器的 `/opt/subhub/downloads/`。网站下载区和客户端的「检查更新」都读这个文件。
 4. 在本仓库创建同名 GitHub Release 存档。
 
