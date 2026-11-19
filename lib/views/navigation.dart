@@ -1,3 +1,4 @@
+import 'package:fl_clash/babel/account_view.dart';
 import 'package:fl_clash/common/app_ports.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
@@ -27,9 +28,9 @@ class Navigation implements NavigationPort {
             : [],
       ),
       NavigationItem(
-        glyph: AppGlyphs.profiles,
+        glyph: AppGlyphs.account,
         label: PageLabel.profiles,
-        builder: (_) => const ProfilesView(),
+        builder: (_) => const BabelAccountView(),
       ),
       NavigationItem(
         glyph: AppGlyphs.requests,

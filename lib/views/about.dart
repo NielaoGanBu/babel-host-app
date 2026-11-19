@@ -90,7 +90,7 @@ class AboutView extends ConsumerWidget {
             items: [
               _buildLinkItem(
                 glyph: AppGlyphs.code,
-                title: appLocalizations.project,
+                title: '${appLocalizations.project} · 基于 FlClash',
                 url: 'https://github.com/$repository',
                 label: 'github.com/$repository',
               ),
@@ -99,12 +99,6 @@ class AboutView extends ConsumerWidget {
                 title: appLocalizations.core,
                 url: 'https://github.com/chen08209/Clash.Meta/tree/FlClash',
                 label: 'github.com/chen08209/Clash.Meta',
-              ),
-              _buildLinkItem(
-                glyph: AppGlyphs.send,
-                title: 'Telegram',
-                url: 'https://t.me/FlClash',
-                label: 't.me/FlClash',
               ),
             ],
           ),

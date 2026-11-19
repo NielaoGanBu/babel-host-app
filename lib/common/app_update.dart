@@ -35,10 +35,7 @@ final class UpdateReady extends UpdateDownload {
 }
 
 @visibleForTesting
-String? Function() resolveSelfUpdateSuffix = () => selfUpdateAssetSuffix(
-  Abi.current(),
-  windowsInstalled: system.isWindows && isInstalledWindowsBuild,
-);
+String? Function() resolveSelfUpdateSuffix = () => null;
 
 String? get selfUpdateSuffix => resolveSelfUpdateSuffix();
 

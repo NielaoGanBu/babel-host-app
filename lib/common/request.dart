@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
+import 'package:fl_clash/babel/api.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/plugins/app.dart';
@@ -104,14 +105,15 @@ class Request {
     }
   }
 
-  /// Null when this build is current; throws when GitHub cannot be asked.
+  /// Null when this build is current; throws when the server cannot be asked.
   Future<Map<String, dynamic>?> checkForUpdate() async {
-    final release = await latestRelease();
-    final remoteVersion = release['tag_name'] as String;
+    final release = await BabelApi.instance.latestRelease();
+    if (release == null) return null;
     final version = globalState.packageInfo.version;
-    final hasUpdate =
-        compareVersions(remoteVersion.replaceAll('v', ''), version) > 0;
-    return hasUpdate ? release : null;
+    final hasUpdate = compareVersions(release.version, version) > 0;
+    return hasUpdate
+        ? {'tag_name': 'v${release.version}', 'body': release.notes}
+        : null;
   }
 
   /// The release page redirect still answers once the hourly API quota is spent.
