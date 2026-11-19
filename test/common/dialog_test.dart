@@ -306,7 +306,7 @@ void main() {
 
       final agreed = requestDisclaimerConsent();
       await tester.pumpAndSettle();
-      expect(find.text('Data collection and privacy'), findsOneWidget);
+      expect(find.text('Data and privacy'), findsOneWidget);
       await _agreeAndRestate(tester);
       expect(await agreed, isTrue);
 
@@ -404,22 +404,22 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Agree'));
     await tester.pumpAndSettle();
-    expect(find.text('Restate the statement'), findsOneWidget);
+    expect(find.text('Type the pledge'), findsOneWidget);
     expect(_restateConfirmButton(tester).onPressed, isNull);
 
     final field = find.byType(TextField);
-    await tester.enterText(field, 'The Software itself');
+    await tester.enterText(field, 'I will follow');
     await tester.pump();
-    expect(find.text('Does not match the statement'), findsNothing);
+    expect(find.text('Does not match the pledge'), findsNothing);
     expect(_restateConfirmButton(tester).onPressed, isNull);
 
-    await tester.enterText(field, 'The Software itself provides');
+    await tester.enterText(field, 'I will follow the rules');
     await tester.pump();
-    expect(find.text('Does not match the statement'), findsOneWidget);
+    expect(find.text('Does not match the pledge'), findsOneWidget);
 
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(find.text('Restate the statement'), findsNothing);
+    expect(find.text('Type the pledge'), findsNothing);
     expect(find.byType(DisclaimerView), findsOneWidget);
 
     await tester.tap(find.text('Agree'));
@@ -442,11 +442,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Agree'));
     await tester.pumpAndSettle();
-    expect(find.text('Confirm the statement'), findsOneWidget);
+    expect(find.text('Confirm the pledge'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
     expect(_restateConfirmButton(tester).onPressed, isNull);
 
-    await tester.tap(find.text('I have read and understand this statement'));
+    await tester.tap(find.text('I have read and agree to this pledge'));
     await tester.pump();
     expect(_restateConfirmButton(tester).onPressed, isNotNull);
     await tester.tap(find.text('Confirm'));
@@ -484,18 +484,18 @@ void main() {
     await tester.showKeyboard(field);
     tester.testTextInput.updateEditingValue(
       const TextEditingValue(
-        text: 'The Softwarexy',
-        composing: TextRange(start: 12, end: 14),
+        text: 'I will followxy',
+        composing: TextRange(start: 13, end: 15),
       ),
     );
     await tester.pump();
-    expect(find.text('Does not match the statement'), findsNothing);
+    expect(find.text('Does not match the pledge'), findsNothing);
 
     tester.testTextInput.updateEditingValue(
-      const TextEditingValue(text: 'The Softwarexy'),
+      const TextEditingValue(text: 'I will followxy'),
     );
     await tester.pump();
-    expect(find.text('Does not match the statement'), findsOneWidget);
+    expect(find.text('Does not match the pledge'), findsOneWidget);
 
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
