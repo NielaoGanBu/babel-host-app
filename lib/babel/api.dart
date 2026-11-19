@@ -73,6 +73,27 @@ class BabelApi {
     return profile;
   }
 
+  /// Latency measured by the server's checkers (Shanghai, then Beijing),
+  /// keyed by node name. Nodes neither checker reached are absent.
+  Future<Map<String, int>> delays(String token, List<String> names) async {
+    final data = await _send(
+      () => _dio.postUri<Map<String, dynamic>>(
+        babelUri('/api/client/delay'),
+        data: {'names': names},
+        options: _auth(
+          token,
+        ).copyWith(receiveTimeout: const Duration(seconds: 40)),
+      ),
+    );
+    final raw = data['delays'];
+    return {
+      if (raw is Map)
+        for (final entry in raw.entries)
+          if (entry.value case {'delay': final num delay} when delay > 0)
+            '${entry.key}': delay.toInt(),
+    };
+  }
+
   Future<void> logout(String token) async {
     await _send(
       () => _dio.postUri<Map<String, dynamic>>(

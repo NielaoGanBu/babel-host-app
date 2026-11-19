@@ -128,6 +128,25 @@ class BabelAccount extends _$BabelAccount {
     }
   }
 
+  /// The server's measurement for [names], or an empty map whenever it
+  /// cannot answer, so the caller tests those nodes itself.
+  Future<Map<String, int>> remoteDelays(Iterable<String> names) async {
+    final list = names.toSet().toList();
+    if (list.isEmpty) return const {};
+    try {
+      await _restoring;
+      final token = _token;
+      if (token == null) return const {};
+      return await BabelApi.instance.delays(token, list);
+    } catch (error) {
+      commonPrint.log(
+        'remote delay test failed: ${compactError(error)}',
+        logLevel: LogLevel.warning,
+      );
+      return const {};
+    }
+  }
+
   Future<void> logout() async {
     final token = _token;
     await _clearSession();

@@ -400,14 +400,26 @@ class ProxiesAction extends _$ProxiesAction {
       Duration(milliseconds: ref.read(appSettingProvider).delayTestTimeout),
     );
     _delayTestJobs.add(job);
-    // TaskPool.run starts a task synchronously while it has an idle slot.
-    job.startedOnDispatch.addAll(
-      targets.take(_delayTestPool.idleSlots).map((target) => target.key),
-    );
-    pending.apply(acquired: job.held, started: job.startedOnDispatch);
+    // Signed in, the server is asked first and every target waits as queued;
+    // otherwise this runs synchronously up to the pool, as upstream does.
+    final remoteFirst = _babelSignedIn;
+    if (remoteFirst) {
+      pending.apply(acquired: job.held);
+    }
     try {
+      final local = remoteFirst
+          ? await _applyRemoteDelays(job, targets)
+          : targets;
+      // TaskPool.run starts a task synchronously while it has an idle slot.
+      job.startedOnDispatch.addAll(
+        local.take(_delayTestPool.idleSlots).map((target) => target.key),
+      );
+      pending.apply(
+        acquired: remoteFirst ? const <String>[] : job.held,
+        started: job.startedOnDispatch,
+      );
       await Future.wait(
-        targets.map(
+        local.map(
           (target) => _delayTestPool.run(() => _runDelayTest(job, target)),
         ),
       );
@@ -423,6 +435,39 @@ class ProxiesAction extends _$ProxiesAction {
         ),
       );
     }
+  }
+
+  bool get _babelSignedIn =>
+      ref.exists(babelAccountProvider) &&
+      ref.read(babelAccountProvider).isLoggedIn;
+
+  /// Babel Host measures from its Shanghai checker, then Beijing; whatever
+  /// neither reached (groups, DIRECT, failed nodes) is returned to be tested
+  /// from this device.
+  Future<List<_DelayTestTarget>> _applyRemoteDelays(
+    _DelayTestJob job,
+    List<_DelayTestTarget> targets,
+  ) async {
+    final remote = await ref
+        .read(babelAccountProvider.notifier)
+        .remoteDelays(targets.map((target) => target.proxyName));
+    if (job.cancelled || remote.isEmpty) return targets;
+    final local = <_DelayTestTarget>[];
+    for (final target in targets) {
+      final value = remote[target.proxyName];
+      if (value == null) {
+        local.add(target);
+        continue;
+      }
+      setDelay(
+        Delay(url: target.testUrl, name: target.proxyName, value: value),
+      );
+      if (job.held.remove(target.key)) {
+        _bufferedFinishes.add(target.key);
+        _scheduleDelayFlush();
+      }
+    }
+    return local;
   }
 
   Future<void> _runDelayTest(_DelayTestJob job, _DelayTestTarget target) async {
