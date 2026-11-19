@@ -12,6 +12,7 @@ Babel Host 的官方客户端，支持 **Android、Windows、macOS**。
 
 - [安装与使用](#安装与使用)
 - [和 FlClash 的区别](#和-flclash-的区别)
+- [防 WebRTC 泄露](#防-webrtc-泄露)
 - [工作原理](#工作原理)
 - [代码地图](#代码地图)
 - [服务器接口](#服务器接口)
@@ -50,10 +51,15 @@ Babel Host 的官方客户端，支持 **Android、Windows、macOS**。
 
 ### 使用
 
-1. 输入 Babel Host 的用户名和密码登录。账号由管理员开通，没有注册入口。
-2. 登录后客户端会自动下载你的订阅，几秒后回到首页。
-3. 点首页的开关连接。需要换节点时到「代理」页切换。
-4. 「账号」页可以立即同步订阅、检查更新、退出登录。
+1. 第一次打开会弹出免责声明，点「同意」后按提示输入一句承诺。
+2. 输入 Babel Host 的用户名和密码登录。账号由管理员开通，没有注册入口。
+3. 登录后客户端会自动下载你的订阅，几秒后回到首页。
+4. 点首页状态卡上的按钮连接。电脑端第一次连接要授权：macOS 输入开机密码，Windows 安装辅助服务。
+5. 底部四个标签：
+   - **首页**：连接开关、当前出口 IP 和质量评分、实时上传下载速度、模式（规则 / 全局 / 直连）
+   - **代理**：选节点、测延迟
+   - **请求**：每个请求走了哪条规则、哪个节点，可以搜索
+   - **账号**：同步订阅、WebRTC 泄露检测、断线保护（Android）、检查更新、免责声明、关于、退出登录
 
 在网站上修改了规则，客户端会在下次同步时自动生效：每次启动同步一次，运行中每 20 分钟同步一次，也可以在「账号」页手动同步。
 
@@ -65,7 +71,10 @@ Babel Host 的官方客户端，支持 **Android、Windows、macOS**。
 |---|---|---|
 | 启动 | 直接进首页 | 未登录时先显示登录页 |
 | 订阅 | 手动添加链接、文件或二维码 | 登录后自动创建一个受管的「Babel Host」配置并保持同步 |
-| 底部第三个标签 | 配置 | 账号（同步、检查更新、退出登录） |
+| 页面 | 仪表盘、代理、配置、请求、日志、DNS、资源、工具和全部设置 | 首页、代理、请求、账号四个标签 |
+| 首页 | 可编辑的卡片墙 | 固定三张：状态卡（连接、出口 IP、质量评分）、网速、模式 |
+| 设置 | 全部可调 | 全部移除；防泄露相关的设置在启动时强制锁定（见下一节） |
+| 托盘菜单 | 模式、节点、TUN、系统代理等 | 只有显示窗口、连接、开机自启、退出 |
 | 检查更新 | GitHub Releases | Babel Host 网站的 `/api/client/version` |
 | 导入链接 | 处理 `clash://install-config` 等 | 不处理 |
 | 退出登录 | — | 断开代理，删除受管配置，并在服务器上吊销这台设备 |
@@ -73,11 +82,33 @@ Babel Host 的官方客户端，支持 **Android、Windows、macOS**。
 | Android 包名 | `com.follow.clash` | `com.babelhost.client` |
 | macOS | `FlClash.app` / `com.follow.clash` | `BabelHost.app` / `com.babelhost.client` |
 | Windows | `FlClash.exe`，数据目录 `com.follow\clash` | `BabelHost.exe`，独立安装 ID，数据目录 `com.babelhost\client` |
-| WebDAV 备份目录 | `/FlClash` | `/BabelHost` |
 
 主题主色保留了 FlClash 默认的系统蓝（`#007AFF`），和网站的 `#2F6FED` 很接近，配色选择器也依赖它在系统色列表里。
 
 为了方便合并上游，内部名称没有改：Dart 包名 `fl_clash`、Kotlin 命名空间 `com.follow.clash`、内核进程 `FlClashCore`、Windows 服务 `FlClashHelperService`。
+
+---
+
+## 防 WebRTC 泄露
+
+浏览器的 WebRTC 用 UDP 直接向 STUN 服务器询问本机公网 IP。系统代理只接管 HTTP，管不到这部分流量；规则把 STUN 判成直连、或者 IPv6 没进隧道，也都会把真实 IP 暴露出去。客户端在启动时由 `BabelGuard`（`lib/providers/actions/babel.dart`）强制下面这些设置，用户界面里没有入口能改回去：
+
+| 层面 | 做法 |
+|---|---|
+| 电脑端 | 连接即 TUN 模式，开启 auto-route 和 strict-route，关闭系统代理。TUN 授权被拒时直接断开，不会退回成只有系统代理的状态 |
+| Android | 强制走 VPN，禁止应用绕过 VPN（`allowBypass` 关），移除分应用代理 |
+| IPv6 | 内核不处理 IPv6；Android 的 VPN 照样接管 `::/0`，IPv6 流量进隧道后被丢弃，而不是从运营商网络直连出去 |
+| DNS | fake-ip，劫持所有 53 端口查询 |
+| 其他 | 不允许局域网连接；TUN 网卡名 `BabelHost` |
+
+服务器端（proxy-holder）的默认规则把泄露检测站点、STUN/TURN 域名和 UDP 3478 / 5349 / 19302 排在国内规则之前走代理，订阅里支持 UDP 的节点默认 `udp: true`。
+
+做不到的部分：
+
+- 客户端没在运行时流量本来就不走代理。Android 可以在「账号 → 断线保护」里打开系统的「始终开启的 VPN」和「屏蔽未使用 VPN 的连接」兜底；电脑端没有同等机制。
+- 浏览器在 WebRTC 里暴露的局域网地址（mDNS 形式）不是公网 IP，不算泄露。
+
+自检：连接后在「账号 → 检测 WebRTC 泄露」打开检测页，显示的 IP 应该和首页的出口 IP 一致。
 
 ---
 
@@ -119,8 +150,14 @@ Babel Host 的官方客户端，支持 **Android、Windows、macOS**。
 | `lib/babel/login_page.dart` | 登录页 |
 | `lib/babel/account_view.dart` | 「账号」页 |
 | `lib/babel/brand.dart` | 巴别塔 Logo（内嵌 SVG） |
+| `lib/providers/actions/babel.dart` 里的 `BabelGuard` | 启动时锁定防泄露设置，TUN 授权失败时断开 |
+| `lib/providers/state/navigation.dart` | 首页固定的三张卡片 |
+| `lib/views/dashboard/dashboard.dart` | 电脑端首页布局，去掉编辑模式 |
+| `lib/common/tray.dart` | 精简后的托盘菜单 |
+| `android/service/.../VpnService.kt` | IPv6 关闭时仍把 `::/0` 接进 VPN |
+| `android/app/.../AppPlugin.kt`、`lib/plugins/app.dart` | `openVpnSettings`：打开系统 VPN 设置页 |
 | `lib/application.dart` | 挂载 `BabelGate`，在启动和 20 分钟定时任务里触发同步 |
-| `lib/views/navigation.dart` | 「配置」标签换成「账号」 |
+| `lib/views/navigation.dart` | 只保留首页、代理、请求、账号四个标签 |
 | `lib/common/request.dart`、`lib/providers/actions/common.dart` | 检查更新改成访问网站 |
 | `setup.dart` | 把环境变量 `BABEL_SERVER` 写进 `env.json` |
 | `tool/babel_icons.py` | 用网站的巴别塔 SVG 生成所有图标 |
