@@ -225,13 +225,14 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           printf 'Host *\n  StrictHostKeyChecking yes\n  ServerAliveInterval 15\n' > ~/.ssh/config
 
-      # Installers first, manifest last, so the site never points at a file
-      # that has not finished uploading.
+      # The upload key is pinned server-side to `rrsync -wo /opt/subhub/downloads`,
+      # so paths are relative to that folder. Installers go first and the
+      # manifest last (rsync swaps each file in atomically), so the site never
+      # points at a file that has not finished uploading.
       - name: Upload to the download directory
         run: |
-          rsync -z --chmod=F644 --exclude manifest.json dist/* "$TARGET:/opt/subhub/downloads/"
-          rsync -z --chmod=F644 dist/manifest.json "$TARGET:/opt/subhub/downloads/manifest.json.new"
-          ssh "$TARGET" 'mv /opt/subhub/downloads/manifest.json.new /opt/subhub/downloads/manifest.json'
+          rsync -z --chmod=F644 --exclude manifest.json dist/* "$TARGET:./"
+          rsync -z --chmod=F644 dist/manifest.json "$TARGET:./"
 
       - name: Remove SSH key
         if: always()

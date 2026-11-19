@@ -57,7 +57,7 @@ flutter run -d macos --dart-define=BABEL_SERVER=http://127.0.0.1:8101 --dart-def
 
 发布说明写在仓库根目录的 `release-notes.md`。
 
-需要的 Secrets：`BABEL_SERVER`、`KEYSTORE` / `KEY_ALIAS` / `STORE_PASSWORD` / `KEY_PASSWORD`（Android 签名，丢失后无法发布可覆盖安装的更新，务必另外备份）、`DEPLOY_HOST` / `DEPLOY_SSH_KEY` / `DEPLOY_KNOWN_HOSTS`（上传用）、`SENSITIVE_STRINGS`。
+需要的 Secrets：`BABEL_SERVER`、`KEYSTORE` / `KEY_ALIAS` / `STORE_PASSWORD` / `KEY_PASSWORD`（Android 签名，丢失后无法发布可覆盖安装的更新，务必另外备份）、`DEPLOY_HOST` / `DEPLOY_SSH_KEY` / `DEPLOY_KNOWN_HOSTS`（上传用；这把钥匙在服务器上被 `rrsync -wo /opt/subhub/downloads` 限制为只能写下载目录）、`SENSITIVE_STRINGS`。
 
 macOS 和 Windows 版目前没有签名：macOS 第一次打开要右键「打开」，或执行 `xattr -dr com.apple.quarantine /Applications/BabelHost.app`；Windows SmartScreen 提示时点「更多信息 → 仍要运行」。
 
