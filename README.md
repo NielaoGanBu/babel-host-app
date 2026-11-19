@@ -181,6 +181,43 @@ dart run tool/test.dart
 
 `build_runner` 在改了 provider、model 或数据库表之后运行。`flutter test` 和 `dart run` 会触发构建钩子编译 Go 内核，第一次比较慢。
 
+### 在电脑上预览安卓界面（模拟器 + 热重载）
+
+在 Mac 上开一个安卓模拟器窗口，用鼠标操作 App；改了 Dart 代码按一下 `r` 就能看到效果，不用重新安装。
+
+一次性准备（本机已经做好）：
+
+- `brew install openjdk@17` 和 `brew install --cask android-commandlinetools`
+- 用 `sdkmanager` 接受许可并安装 `platform-tools`、`emulator`、`platforms;android-37.0`、`build-tools;37.0.0`、`ndk;28.2.13676358`、`system-images;android-36;google_apis;arm64-v8a`，SDK 放在 `~/Library/Android/sdk`
+- 用 `avdmanager` 建一个名为 `babel_phone` 的模拟器（Pixel 7，2 GB 内存）
+- 在仓库根目录建 `env.dev.json`（已被 git 忽略），写上要连的服务器：
+
+  ```json
+  {"APP_ENV": "dev", "BABEL_SERVER": "https://你的网站域名"}
+  ```
+
+之后每次开发只要：
+
+```bash
+tool/dev_android.sh
+```
+
+脚本会在模拟器没开时先启动它，然后用 debug 模式把 App 装进去并运行。终端里：
+
+| 按键 | 作用 |
+|---|---|
+| `r` | 热重载：保留当前页面和登录状态，改动约 1 秒生效 |
+| `R` | 热重启：重新运行 App，适合改了启动流程或状态初始化 |
+| `q` | 退出 |
+
+说明：
+
+- debug 版的包名是 `com.babelhost.client.dev`，和正式版并存，互不影响。
+- 改 Dart 代码（界面、文案、逻辑）都能热重载；改了 Go 内核、Kotlin 或 Gradle 配置需要 `q` 退出后重新跑脚本。
+- 第一次构建要下载 Gradle 并编译 Go 内核，十几分钟；之后启动一般一两分钟。
+- 模拟器里也能点「连接」，会弹出 VPN 授权，和真机一样。
+- 想用真机：手机开「开发者选项 → 无线调试」，`adb pair` 配对后，`flutter run -d <设备>` 同样支持热重载。
+
 ### 连演示实例调试
 
 先按 proxy-holder 的 `CLAUDE.md` 起一个演示实例（127.0.0.1:8101），然后：
