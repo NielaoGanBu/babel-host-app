@@ -43,7 +43,7 @@ dart run tool/test.dart
 flutter run -d macos --dart-define=BABEL_SERVER=http://127.0.0.1:8101 --dart-define=SAFE_MODE=true
 ```
 
-图标由网站的巴别塔 SVG 生成，源文件在 `assets_source/images/icon/`，改完跑 `dart run tool/generate_status_icons.dart`。
+图标由网站的巴别塔 SVG 生成：`python3 tool/babel_icons.py .`（需要 rsvg-convert、cwebp、magick）写出 Android / macOS / 托盘源文件，再跑 `dart run tool/generate_status_icons.dart` 生成托盘 PNG 和 Windows ico。
 
 ## 发布
 

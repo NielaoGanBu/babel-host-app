@@ -6,10 +6,10 @@
     android:viewportHeight="240"
     tools:ignore="VectorRaster">
     <group
-        android:scaleX="9.6682"
-        android:scaleY="9.6682"
-        android:translateX="-34.692"
-        android:translateY="-34.209">
+        android:scaleX="9.6226"
+        android:scaleY="9.6226"
+        android:translateX="-33.962"
+        android:translateY="-33.000">
         <path
             android:fillType="evenOdd"
             android:fillColor="#FFFFFF"

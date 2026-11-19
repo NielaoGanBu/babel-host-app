@@ -4,8 +4,13 @@ import 'package:flutter/foundation.dart';
 /// repository never carries the real address.
 const babelServer = String.fromEnvironment('BABEL_SERVER');
 
+@visibleForTesting
+String? babelServerOverride;
+
+String get _server => babelServerOverride ?? babelServer;
+
 bool get babelServerConfigured {
-  final uri = Uri.tryParse(babelServer);
+  final uri = Uri.tryParse(_server);
   if (uri == null || uri.host.isEmpty) return false;
   if (uri.scheme == 'https') return true;
   return kDebugMode &&
@@ -13,6 +18,6 @@ bool get babelServerConfigured {
       (uri.host == '127.0.0.1' || uri.host == 'localhost');
 }
 
-Uri babelUri(String path) => Uri.parse(babelServer).resolve(path);
+Uri babelUri(String path) => Uri.parse(_server).resolve(path);
 
 const babelProfileLabel = 'Babel Host';

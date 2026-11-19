@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'config.dart';
 import 'models.dart';
@@ -28,6 +29,9 @@ class BabelApi {
       headers: {'Accept': 'application/json'},
     ),
   );
+
+  @visibleForTesting
+  Dio get dio => _dio;
 
   Options _auth(String token) =>
       Options(headers: {'Authorization': 'Bearer $token'});

@@ -22,10 +22,9 @@ void main() {
     });
 
     test('Flutter build environment does not depend on Core SHA256', () {
-      expect(
-        setup.createBuildEnvironment('dev', environment: const {}),
-        {'APP_ENV': 'dev'},
-      );
+      expect(setup.createBuildEnvironment('dev', environment: const {}), {
+        'APP_ENV': 'dev',
+      });
       expect(
         setup.createBuildEnvironment(
           'stable',

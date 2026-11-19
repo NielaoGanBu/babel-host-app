@@ -60,7 +60,7 @@ void main() {
     );
     expect(
       _androidAttribute(adaptiveIcon, 'background', 'drawable'),
-      '@color/ic_launcher_background',
+      '@color/ic_launcher_brand',
     );
 
     final vector = File(
@@ -82,8 +82,8 @@ void main() {
       'viewportHeight',
     );
 
-    // Conservative bounds of the current logo, including the curved caps.
-    const logoBounds = ui.Rect.fromLTRB(54, 33, 179, 206.5);
+    // Bounds of the tower path, in the 32-unit space it is drawn in.
+    const logoBounds = ui.Rect.fromLTRB(7, 5.3, 25, 26.5);
     final transformedBounds = ui.Rect.fromLTRB(
       (logoBounds.left * scaleX + translateX) / viewportWidth * 108,
       (logoBounds.top * scaleY + translateY) / viewportHeight * 108,

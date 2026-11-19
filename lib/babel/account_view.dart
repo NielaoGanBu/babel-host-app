@@ -29,6 +29,15 @@ class BabelAccountView extends ConsumerWidget {
     );
   }
 
+  /// Set in bootstrap; tests that build the page without it get a blank.
+  String _version() {
+    try {
+      return globalState.packageInfo.version;
+    } on Error {
+      return '';
+    }
+  }
+
   Future<void> _logout(WidgetRef ref) async {
     final confirmed = await dialogs.showMessage(
       title: '退出登录',
@@ -135,7 +144,7 @@ class BabelAccountView extends ConsumerWidget {
               ListItem(
                 leading: const GlyphIcon(AppGlyphs.cloudDownload),
                 title: const Text('检查更新'),
-                subtitle: Text('当前版本 ${globalState.packageInfo.version}'),
+                subtitle: Text('当前版本 ${_version()}'),
                 onTap: () => _checkUpdate(context, ref),
               ),
             ],

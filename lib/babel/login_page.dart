@@ -120,7 +120,6 @@ class _BabelLoginPageState extends ConsumerState<BabelLoginPage> {
                             hintText: '请输入用户名',
                             textInputAction: TextInputAction.next,
                             autocorrect: false,
-                            enableSuggestions: false,
                             autofocus: system.isDesktop,
                             onFieldSubmitted: (_) =>
                                 _passwordFocus.requestFocus(),
