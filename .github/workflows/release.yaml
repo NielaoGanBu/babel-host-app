@@ -2,10 +2,13 @@ name: release
 
 # Builds the Babel Host client and publishes it to the website's download
 # directory. Runs on a v* tag, or by hand (publishing only when asked).
+# Pushing a build/* branch runs a trial build that never publishes.
 on:
   push:
     tags:
       - 'v*'
+    branches:
+      - 'build/**'
   workflow_dispatch:
     inputs:
       publish:
