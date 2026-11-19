@@ -49,27 +49,48 @@ jobs:
             fi
           fi
 
+  plan:
+    name: Pick targets
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+    steps:
+      # A build/<platform> branch (build/android, build/windows, build/macos)
+      # builds only that platform; everything else builds all of them.
+      - id: pick
+        env:
+          REF: ${{ github.ref_name }}
+        run: |
+          all='[{"platform":"android","os":"ubuntu-latest"},
+                {"platform":"windows","os":"windows-2022","arch":"amd64"},
+                {"platform":"macos","os":"macos-latest","arch":"arm64"},
+                {"platform":"macos","os":"macos-15-intel","arch":"amd64"}]'
+          only=''
+          case "$REF" in build/android*) only=android;; build/windows*) only=windows;; build/macos*) only=macos;; esac
+          echo "matrix=$(jq -c --arg only "$only" '[.[] | select($only == "" or .platform == $only)]' <<< "$all")" >> "$GITHUB_OUTPUT"
+
   build:
     name: Build ${{ matrix.platform }} ${{ matrix.arch }}
-    needs: scan
+    needs: [scan, plan]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: android
-            os: ubuntu-latest
-          - platform: windows
-            os: windows-2022
-            arch: amd64
-          - platform: macos
-            os: macos-latest
-            arch: arm64
-          - platform: macos
-            os: macos-15-intel
-            arch: amd64
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
+      # The NDK, three Go core ABIs and Gradle outgrow a stock runner's free
+      # disk; drop toolchains this job never uses (keeps the Android SDK).
+      - name: Free disk space
+        if: matrix.platform == 'android'
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/local/share/powershell \
+            /usr/local/share/chromium /usr/local/lib/node_modules
+          sudo docker image prune --all --force > /dev/null || true
+          df -h /
+
       - name: Checkout
         uses: actions/checkout@v4
         with:
