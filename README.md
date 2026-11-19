@@ -1,66 +1,326 @@
 # Babel Host 客户端
 
-Babel Host 网站的配套客户端（Android / Windows / macOS）。打开后登录 Babel Host 账号，客户端会自动拿到你的订阅并保持同步，之后只需要点「连接」。
+Babel Host 的官方客户端，支持 **Android、Windows、macOS**。
 
-基于 [FlClash](https://github.com/chen08209/FlClash) v0.9.3（GPL-3.0）修改，核心是 [Clash.Meta / mihomo](https://github.com/chen08209/Clash.Meta)。FlClash 的代理组、测速、连接、日志、规则资源、TUN / 系统代理等功能全部保留。
+打开软件 → 用 Babel Host 账号登录 → 点「连接」。订阅地址、节点列表和分流规则都由服务器下发并自动更新，不需要复制订阅链接，也不需要手动导入配置。
+
+客户端基于开源项目 [FlClash](https://github.com/chen08209/FlClash) v0.9.3（GPL-3.0）修改，代理内核是 [Clash.Meta / mihomo](https://github.com/chen08209/Clash.Meta)。FlClash 原有的功能（代理组切换与测速、连接与日志、规则与资源、TUN 模式、系统代理、主题设置等）全部保留。
+
+---
+
+## 目录
+
+- [安装与使用](#安装与使用)
+- [和 FlClash 的区别](#和-flclash-的区别)
+- [工作原理](#工作原理)
+- [代码地图](#代码地图)
+- [服务器接口](#服务器接口)
+- [本地开发](#本地开发)
+- [构建与发布](#构建与发布)
+- [合并上游 FlClash](#合并上游-flclash)
+- [常见问题](#常见问题)
+- [许可证](#许可证)
+
+---
+
+## 安装与使用
+
+### 下载
+
+到 Babel Host 网站首页的「下载客户端」区域下载对应平台的安装包。
+
+| 平台 | 选哪个文件 |
+|---|---|
+| Android | 绝大多数手机选 `android-arm64-v8a.apk`；很老的 32 位手机选 `armeabi-v7a` |
+| Windows | `windows-amd64-setup.exe`（安装版，推荐）或 `windows-amd64.zip`（免安装） |
+| macOS | Apple 芯片（M 系列）选 `macos-arm64.dmg`；Intel 芯片选 `macos-amd64.dmg` |
+
+### 第一次打开
+
+安装包目前没有做 Windows / macOS 代码签名，系统会拦一下，按下面操作一次即可：
+
+- **macOS**：把 BabelHost 拖进「应用程序」后，右键点它 →「打开」→ 再点「打开」。如果仍提示「已损坏」，在终端执行：
+
+  ```bash
+  xattr -dr com.apple.quarantine /Applications/BabelHost.app
+  ```
+
+- **Windows**：SmartScreen 提示时，点「更多信息」→「仍要运行」。
+- **Android**：允许浏览器「安装未知应用」；首次连接时同意建立 VPN。
+
+### 使用
+
+1. 输入 Babel Host 的用户名和密码登录。账号由管理员开通，没有注册入口。
+2. 登录后客户端会自动下载你的订阅，几秒后回到首页。
+3. 点首页的开关连接。需要换节点时到「代理」页切换。
+4. 「账号」页可以立即同步订阅、检查更新、退出登录。
+
+在网站上修改了规则，客户端会在下次同步时自动生效：每次启动同步一次，运行中每 20 分钟同步一次，也可以在「账号」页手动同步。
+
+---
 
 ## 和 FlClash 的区别
 
-- 启动先显示登录页；登录后由 `lib/providers/actions/babel.dart` 向网站要订阅地址，创建并选中一个受管的「Babel Host」配置，每次启动和每 20 分钟同步一次。
-- 底部的「配置」页换成「账号」页（`lib/babel/account_view.dart`）：立即同步、检查更新、退出登录。退出会断开代理、删掉受管配置并在服务器上吊销这台设备。
-- 检查更新改为请求网站的 `/api/client/version`，有新版时打开网站下载页。
-- 不再处理 `clash://install-config` 之类的导入链接。
-- 名称、图标、主色（`#2F6FED`）换成 Babel Host；Android 包名 `com.babelhost.client`，macOS bundle id `com.babelhost.client`，Windows 数据目录 `com.babelhost\client`。
-- 内部进程名（`FlClashCore`、`FlClashHelperService`）保持不变，便于合并上游。已知限制：同一台 Windows 上同时装了 FlClash 时两者会共用 helper 服务。
+| 方面 | FlClash | Babel Host 客户端 |
+|---|---|---|
+| 启动 | 直接进首页 | 未登录时先显示登录页 |
+| 订阅 | 手动添加链接、文件或二维码 | 登录后自动创建一个受管的「Babel Host」配置并保持同步 |
+| 底部第三个标签 | 配置 | 账号（同步、检查更新、退出登录） |
+| 检查更新 | GitHub Releases | Babel Host 网站的 `/api/client/version` |
+| 导入链接 | 处理 `clash://install-config` 等 | 不处理 |
+| 退出登录 | — | 断开代理，删除受管配置，并在服务器上吊销这台设备 |
+| 名称 / 图标 | FlClash | Babel Host，巴别塔图标（来自网站） |
+| Android 包名 | `com.follow.clash` | `com.babelhost.client` |
+| macOS | `FlClash.app` / `com.follow.clash` | `BabelHost.app` / `com.babelhost.client` |
+| Windows | `FlClash.exe`，数据目录 `com.follow\clash` | `BabelHost.exe`，独立安装 ID，数据目录 `com.babelhost\client` |
+| WebDAV 备份目录 | `/FlClash` | `/BabelHost` |
+
+主题主色保留了 FlClash 默认的系统蓝（`#007AFF`），和网站的 `#2F6FED` 很接近，配色选择器也依赖它在系统色列表里。
+
+为了方便合并上游，内部名称没有改：Dart 包名 `fl_clash`、Kotlin 命名空间 `com.follow.clash`、内核进程 `FlClashCore`、Windows 服务 `FlClashHelperService`。
+
+---
+
+## 工作原理
+
+```
+启动
+ └─ BabelGate 读取本地保存的 token
+     ├─ 没有 token → 登录页
+     │    └─ POST /api/client/login → 保存 token 和用户名 → 进入首页 → 同步
+     └─ 有 token → 首页 → 同步
+
+同步（启动时、每 20 分钟、手动触发；同一时间只会跑一次）
+ └─ GET /api/client/profile（Bearer token）
+     ├─ 200 → 确保存在受管配置：
+     │         没有就下载 sub_url 新建；sub_url 或更新间隔变了就更新；
+     │         手动同步时重新下载；最后把它设为当前配置
+     ├─ 401 → 断开代理、删除受管配置、清空 token → 回到登录页并提示原因
+     └─ 网络错误 → 在「账号」页显示错误，下次再试
+```
+
+服务器返回 401 的情况：在网站上改了密码（所有设备都会下线）、在「我的设备」里下线了这台设备、账号被禁用。
+
+本地只保存三项：token、用户名、受管配置的 id。用户在客户端里另外添加的配置不受影响。
+
+---
+
+## 代码地图
+
+本项目新增和改动的主要文件：
+
+| 文件 | 作用 |
+|---|---|
+| `lib/babel/config.dart` | 构建时注入的服务器地址 `BABEL_SERVER`；只接受 https（debug 构建允许 `http://127.0.0.1`） |
+| `lib/babel/api.dart` | 调用服务器接口，把错误转换成中文提示 |
+| `lib/babel/models.dart` | 账号状态、订阅信息、版本信息 |
+| `lib/providers/actions/babel.dart` | `BabelAccount`：登录、同步、退出，以及受管配置的创建和更新 |
+| `lib/babel/gate.dart` | 根据登录状态在登录页和首页之间切换 |
+| `lib/babel/login_page.dart` | 登录页 |
+| `lib/babel/account_view.dart` | 「账号」页 |
+| `lib/babel/brand.dart` | 巴别塔 Logo（内嵌 SVG） |
+| `lib/application.dart` | 挂载 `BabelGate`，在启动和 20 分钟定时任务里触发同步 |
+| `lib/views/navigation.dart` | 「配置」标签换成「账号」 |
+| `lib/common/request.dart`、`lib/providers/actions/common.dart` | 检查更新改成访问网站 |
+| `setup.dart` | 把环境变量 `BABEL_SERVER` 写进 `env.json` |
+| `tool/babel_icons.py` | 用网站的巴别塔 SVG 生成所有图标 |
+| `tool/babel_manifest.py` | 发布时生成 `manifest.json` 和 `SHA256SUMS` |
+| `.github/workflows/release.yaml` | 构建与发布 |
+
+FlClash 本身的架构说明在 `AGENTS.md` 和 `.agents/` 目录（英文），改核心、Android 服务、桌面生命周期之前先读一下。
+
+---
 
 ## 服务器接口
 
-客户端只依赖网站的这几个接口（实现在 proxy-holder 仓库）：
+客户端只依赖 Babel Host 网站的以下接口，实现在 proxy-holder 仓库：
 
-| 接口 | 用途 |
-|---|---|
-| `POST /api/client/login` | `{username, password, device, platform}` → `{token, username}` |
-| `GET /api/client/profile` | Bearer token → `{username, sub_url, update_interval_hours, node_count, notice}` |
-| `POST /api/client/logout` | 吊销当前设备 |
-| `GET /api/client/version` | 下载目录里的 `manifest.json` |
+| 接口 | 鉴权 | 说明 |
+|---|---|---|
+| `POST /api/client/login` | 无 | 请求 `{username, password, device, platform}`，返回 `{token, username, is_admin}`；和网页登录共用失败限速 |
+| `GET /api/client/profile` | Bearer | 返回 `{username, sub_url, update_interval_hours, node_count, notice}` |
+| `POST /api/client/logout` | Bearer | 吊销当前设备 |
+| `GET /api/client/version` | 无 | 读取服务器下载目录里的 `manifest.json`；还没发布过版本时 `version` 为 `null` |
 
-服务器地址在构建时通过 `--dart-define=BABEL_SERVER=https://…` 注入（`setup.dart` 会从同名环境变量写进 `env.json`），仓库里不写真实域名。
+改动这些接口的字段时，两个仓库要一起改。
 
-## 开发
+服务器地址不写在仓库里，而是在构建时注入：`setup.dart` 读取环境变量 `BABEL_SERVER` 写进 `env.json`，再通过 `--dart-define-from-file` 传给 Flutter。直接用 `flutter run` 时用 `--dart-define=BABEL_SERVER=…` 传入。
 
-工具链：Flutter 3.47.6、Go 1.27、Rust stable；macOS 版需要完整 Xcode。仓库路径不要含中文或空格（Dart 分析器和原生构建工具会出错）。
+---
+
+## 本地开发
+
+### 工具链
+
+- Flutter 3.47.6（和 CI 一致）
+- Go 1.27
+- Rust stable
+- macOS 版需要完整的 Xcode；只装 Command Line Tools 可以分析和跑测试，但不能构建 macOS 应用
+- 重新生成图标需要 `rsvg-convert`、`cwebp`、`magick`（`brew install librsvg webp imagemagick`）
+
+> **仓库路径里不要有中文或空格。** Dart 的分析服务器遇到 `文档` 这类路径会直接崩溃，原生构建工具也容易出错。本机的工作副本在 `~/dev/babel-host-app`。
+
+### 常用命令
 
 ```bash
+git submodule update --init --recursive
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs   # 改了 provider / model 后
+```
+
+```bash
+dart run build_runner build --delete-conflicting-outputs
+```
+
+```bash
 flutter analyze --no-fatal-infos
+```
+
+```bash
 dart run tool/test.dart
 ```
 
-本地调试连演示实例：
+`build_runner` 在改了 provider、model 或数据库表之后运行。`flutter test` 和 `dart run` 会触发构建钩子编译 Go 内核，第一次比较慢。
+
+### 连演示实例调试
+
+先按 proxy-holder 的 `CLAUDE.md` 起一个演示实例（127.0.0.1:8101），然后：
 
 ```bash
 flutter run -d macos --dart-define=BABEL_SERVER=http://127.0.0.1:8101 --dart-define=SAFE_MODE=true
 ```
 
-图标由网站的巴别塔 SVG 生成：`python3 tool/babel_icons.py .`（需要 rsvg-convert、cwebp、magick）写出 Android / macOS / 托盘源文件，再跑 `dart run tool/generate_status_icons.dart` 生成托盘 PNG 和 Windows ico。
+`SAFE_MODE=true` 不会接管系统代理、TUN 和 DNS，也不会和已经装好的客户端抢端口。
 
-## 发布
+### 改图标
 
-打 `v*` tag（版本号取 `pubspec.yaml` 的 `version`），`.github/workflows/release.yaml` 会：
+```bash
+python3 tool/babel_icons.py .
+```
 
-1. 扫描仓库里的私有字符串（`SENSITIVE_STRINGS`）。
+```bash
+dart run tool/generate_status_icons.dart
+```
+
+前一条从网站的巴别塔图形生成 Android 启动图标、通知图标、macOS 图标、托盘源文件和 TV 横幅；后一条生成托盘 PNG 和 Windows `.ico`。
+
+---
+
+## 构建与发布
+
+全部构建在 GitHub Actions 里完成（`.github/workflows/release.yaml`）。
+
+### 试构建（不发布）
+
+推送到 `build/` 开头的分支即可：
+
+| 分支 | 构建内容 |
+|---|---|
+| `build/android` | 只构建 Android |
+| `build/windows` | 只构建 Windows |
+| `build/macos` | 只构建 macOS（arm64 + Intel） |
+| 其他 `build/*` | 全部平台 |
+
+```bash
+git push -f origin HEAD:refs/heads/build/android
+```
+
+安装包在 Actions 运行页面底部的 Artifacts 里，保留 14 天。
+
+> 私有仓库的 Actions 分钟数有限：macOS 按 10 倍、Windows 按 2 倍计算。只需要验证一个平台时，用对应的 `build/<平台>` 分支。
+
+### 正式发布
+
+1. 修改 `pubspec.yaml` 的 `version`（例如 `1.0.1+2`，`+` 后面的构建号每次加一，Android 靠它判断能否覆盖安装）。
+2. 在 `release-notes.md` 写更新说明，会显示在客户端的更新提示和 GitHub Release 里。
+3. 走 PR 合并到 `main`，然后打 tag：
+
+   ```bash
+   git tag v1.0.1
+   ```
+
+   ```bash
+   git push origin v1.0.1
+   ```
+
+工作流会依次完成：
+
+1. 用 `SENSITIVE_STRINGS` 扫描仓库，发现私有域名或 IP 就停止。
 2. 构建 Android APK（按 ABI 拆分）、Windows 安装包和 zip、macOS dmg（arm64 + Intel）。
-3. 用 `tool/babel_manifest.py` 生成 `manifest.json`、`SHA256SUMS`，上传到网站服务器的 `/opt/subhub/downloads/`（先传安装包，最后替换 manifest），并在本仓库留一个 GitHub Release。
+3. 生成 `manifest.json` 和 `SHA256SUMS`，先上传安装包、最后上传 `manifest.json` 到服务器的 `/opt/subhub/downloads/`。网站下载区和客户端的「检查更新」都读这个文件。
+4. 在本仓库创建同名 GitHub Release 存档。
 
-在 Actions 页手动运行 `release` 可以只构建不发布（`publish` 不勾选）。私有仓库的 macOS 构建按 10 倍计费，注意 Actions 分钟数。
+合并到 `main` 之后，也可以在 Actions 页手动运行 `release`，勾选 `publish` 才会上传到网站。
 
-发布说明写在仓库根目录的 `release-notes.md`。
+### Secrets
 
-需要的 Secrets：`BABEL_SERVER`、`KEYSTORE` / `KEY_ALIAS` / `STORE_PASSWORD` / `KEY_PASSWORD`（Android 签名，丢失后无法发布可覆盖安装的更新，务必另外备份）、`DEPLOY_HOST` / `DEPLOY_SSH_KEY` / `DEPLOY_KNOWN_HOSTS`（上传用；这把钥匙在服务器上被 `rrsync -wo /opt/subhub/downloads` 限制为只能写下载目录）、`SENSITIVE_STRINGS`。
+| Secret | 用途 |
+|---|---|
+| `BABEL_SERVER` | 网站地址（https），编译进客户端 |
+| `KEYSTORE` | Android 签名证书（base64） |
+| `KEY_ALIAS` / `STORE_PASSWORD` / `KEY_PASSWORD` | Android 签名证书的别名和密码 |
+| `DEPLOY_HOST` | 服务器地址 |
+| `DEPLOY_SSH_KEY` | 上传专用 SSH 私钥 |
+| `DEPLOY_KNOWN_HOSTS` | 服务器 SSH 指纹 |
+| `SENSITIVE_STRINGS` | 不允许出现在仓库里的字符串，每行一个 |
 
-macOS 和 Windows 版目前没有签名：macOS 第一次打开要右键「打开」，或执行 `xattr -dr com.apple.quarantine /Applications/BabelHost.app`；Windows SmartScreen 提示时点「更多信息 → 仍要运行」。
+上传用的钥匙在服务器的 `deploy` 用户下被限制为 `command="rrsync -wo /opt/subhub/downloads",restrict`：只能往下载目录写文件，不能执行命令，也不能读取文件。
+
+### 签名证书
+
+Android 签名证书只有一份。副本在 proxy-holder 仓库的 `local/babel-android-release.p12` 和 `.properties`（不进 git）。**请另外备份到安全的地方**。证书丢了，新版本就无法覆盖安装旧版本，所有用户都得卸载重装。
+
+Windows 和 macOS 目前没有签名。以后有 Apple 开发者账号，可以在工作流里加签名和公证，用户就不用手动放行了。
+
+---
+
+## 合并上游 FlClash
+
+仓库保留了 `upstream` 远程。FlClash 发了新版本时：
+
+```bash
+git fetch upstream --tags
+```
+
+```bash
+git switch -c chore/upstream-v0.9.4 main
+```
+
+```bash
+git merge v0.9.4
+```
+
+最容易冲突的地方：
+
+- `lib/application.dart`、`lib/views/navigation.dart`：登录入口和「账号」标签
+- `lib/common/request.dart`、`lib/providers/actions/common.dart`、`lib/common/app_update.dart`：检查更新
+- `lib/common/constant.dart`：`appName`、`appSlug`
+- 平台配置：`android/app/build.gradle.kts`、`macos/Runner/Configs/AppInfo.xcconfig`、`windows/` 下的打包文件
+- 图标和 `assets/images/tray/`：冲突时保留我们的版本，或者合并后重新跑一遍图标脚本
+- `.gitmodules`：保持 https 地址
+
+合并后跑一遍 `build_runner`、`flutter analyze`、`dart run tool/test.dart`，再推一个 `build/trial` 试构建三个平台。
+
+---
+
+## 常见问题
+
+**登录时提示「无法连接服务器」**
+检查网络。客户端只通过 https 访问网站；如果当前网络访问不了网站，先断开其他代理工具再试。
+
+**提示「登录已失效，请重新登录」**
+在网站上改过密码、在「我的设备」里下线了这台设备，或者账号被禁用了。重新登录即可；账号被禁用请联系管理员。
+
+**「此版本没有配置服务器地址」**
+构建时没有注入 `BABEL_SERVER`。请从网站重新下载正式版本。
+
+**Windows 上同时装了 FlClash**
+两者共用名为 `FlClashHelperService` 的辅助服务，同时开 TUN 会互相影响。建议只保留一个。
+
+**换手机或重装后要重新登录吗？**
+要。token 只保存在本机，每台设备单独登录，在网站的「我的设备」里能看到并管理。
+
+---
 
 ## 许可证
 
-GPL-3.0，见 [LICENSE](LICENSE)。分发安装包时须向用户提供对应源码。
+本项目以 GPL-3.0 发布，见 [LICENSE](LICENSE)，原作者为 FlClash 项目的贡献者。分发安装包时，须让拿到安装包的人能获取对应版本的源代码。
