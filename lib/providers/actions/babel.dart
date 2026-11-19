@@ -161,3 +161,69 @@ class BabelAccount extends _$BabelAccount {
     state = const BabelAccountState.loggedOut();
   }
 }
+
+/// Keeps every connection inside the tunnel so WebRTC cannot reach the
+/// network around the proxy. The screens that changed these settings are
+/// gone; [enforce] also overrides whatever an earlier install saved.
+@Riverpod(keepAlive: true)
+class BabelGuard extends _$BabelGuard {
+  @override
+  void build() {
+    if (!system.isDesktop) return;
+    ref.listen(patchClashConfigProvider.select((state) => state.tun.enable), (
+      _,
+      enabled,
+    ) {
+      if (!enabled) unawaited(_tunRefused());
+    });
+  }
+
+  void enforce() {
+    ref
+        .read(vpnSettingProvider.notifier)
+        .update(
+          (state) => state.copyWith(
+            enable: true,
+            ipv6: false,
+            allowBypass: false,
+            dnsHijacking: true,
+            accessControlProps: state.accessControlProps.copyWith(
+              enable: false,
+            ),
+          ),
+        );
+    ref
+        .read(networkSettingProvider.notifier)
+        .update((state) => state.copyWith(systemProxy: false));
+    ref
+        .read(patchClashConfigProvider.notifier)
+        .update(
+          (state) => state.copyWith(
+            ipv6: false,
+            allowLan: false,
+            tun: state.tun.copyWith(
+              enable: system.isDesktop || state.tun.enable,
+              device: appSlug,
+            ),
+            tunOverride: state.tunOverride.copyWith(strictRoute: true),
+            tunOverrideKeys: {
+              ...state.tunOverrideKeys,
+              TunOverrideKey.strictRoute,
+            },
+            dnsOverrideKeys: const {},
+          ),
+        );
+  }
+
+  /// A refused TUN authorization turns TUN off, and running on without it
+  /// would leave browser UDP outside the proxy: stop instead, and keep TUN
+  /// on so the next start asks again.
+  Future<void> _tunRefused() async {
+    if (ref.read(isStartProvider)) {
+      await ref.read(setupActionProvider.notifier).setRunning(false);
+    }
+    ref
+        .read(patchClashConfigProvider.notifier)
+        .update((state) => state.copyWith.tun(enable: true));
+  }
+}

@@ -71,6 +71,7 @@ class ApplicationState extends ConsumerState<Application> {
     SystemNavigator.setFrameworkHandlesBack(true);
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
       if (globalState.navigatorKey.currentContext != null) {
+        ref.read(babelGuardProvider.notifier).enforce();
         await bootstrap.attach();
       } else {
         exit(0);

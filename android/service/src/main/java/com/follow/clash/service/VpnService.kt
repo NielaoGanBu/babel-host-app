@@ -197,6 +197,17 @@ class VpnService : SystemVpnService(), ManagedService {
                 fallbackAddress = NET_ANY6,
                 routeAll = options.routeAddress.isEmpty(),
             )
+        } else {
+            // Without an IPv6 route every app reaches the carrier's IPv6
+            // directly, which is how WebRTC leaks the real address. Route it
+            // into the tunnel instead; the core has no IPv6 there and drops it.
+            try {
+                val ipv6Address = IPV6_ADDRESS.toCIDR()
+                addAddress(ipv6Address.address, ipv6Address.prefixLength)
+                addRoute(NET_ANY6, 0)
+            } catch (_: Exception) {
+                GlobalState.log("IPv6 VPN address is not supported")
+            }
         }
     }
 

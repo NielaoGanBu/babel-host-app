@@ -73,12 +73,18 @@ NavigationState navigationState(Ref ref) {
   );
 }
 
+/// Babel Host shows a fixed set: the status card (start switch, exit IP and
+/// its quality), traffic speed and the outbound mode. The VPN and takeover
+/// switches are gone because the tunnel is always on.
+const _babelDashboardWidgets = [
+  DashboardWidget.currentOutbound,
+  DashboardWidget.networkSpeed,
+  DashboardWidget.outboundMode,
+];
+
 @riverpod
 DashboardState dashboardState(Ref ref) {
-  final dashboardWidgets = ref.watch(
-    appSettingProvider.select((state) => state.dashboardWidgets),
-  );
-  return DashboardState(dashboardWidgets: dashboardWidgets);
+  return const DashboardState(dashboardWidgets: _babelDashboardWidgets);
 }
 
 @riverpod

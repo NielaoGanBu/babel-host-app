@@ -277,6 +277,10 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
                 )
             }
 
+            "openVpnSettings" -> {
+                onMainThread { result.success(openVpnSettings()) }
+            }
+
             "openCertificateSettings" -> {
                 val userCredentials = call.argument<Boolean>("userCredentials") == true
                 onMainThread { result.success(openCertificateSettings(userCredentials)) }
@@ -363,6 +367,13 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
 
     // The list of user certificates is a Settings screen without a public
     // action on every ROM, so the security screen stands in for it.
+    private fun openVpnSettings(): Boolean {
+        return listOf(
+            Intent(Settings.ACTION_VPN_SETTINGS),
+            Intent(Settings.ACTION_WIRELESS_SETTINGS),
+        ).any(::startSettings)
+    }
+
     private fun openCertificateSettings(userCredentials: Boolean): Boolean {
         val intents = buildList {
             if (userCredentials) {

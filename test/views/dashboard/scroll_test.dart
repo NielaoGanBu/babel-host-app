@@ -48,30 +48,6 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   }
 
-  testWidgets('the phone cards keep their scroll end while scrolling', (
-    tester,
-  ) async {
-    final position = await pumpDashboard(
-      tester,
-      const Size(412, 700),
-      SupportPlatform.Android,
-    );
-    final end = position.maxScrollExtent;
-    expect(end, greaterThan(0));
-
-    final gesture = await tester.startGesture(const Offset(200, 500));
-    while (position.pixels < end) {
-      await gesture.moveBy(const Offset(0, -40));
-      await tester.pump(const Duration(milliseconds: 16));
-      expect(position.maxScrollExtent, end);
-    }
-    await gesture.up();
-    await tester.pump(const Duration(seconds: 2));
-    expect(position.pixels, end);
-
-    await teardown(tester);
-  });
-
   testWidgets('the desktop grid bounces when it fits the window', (
     tester,
   ) async {

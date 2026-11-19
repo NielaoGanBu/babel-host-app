@@ -896,3 +896,68 @@ abstract class _$BabelAccount extends $Notifier<BabelAccountState> {
     return element.handleCreate(ref, build);
   }
 }
+
+/// Keeps every connection inside the tunnel so WebRTC cannot reach the
+/// network around the proxy. The screens that changed these settings are
+/// gone; [enforce] also overrides whatever an earlier install saved.
+
+@ProviderFor(BabelGuard)
+final babelGuardProvider = BabelGuardProvider._();
+
+/// Keeps every connection inside the tunnel so WebRTC cannot reach the
+/// network around the proxy. The screens that changed these settings are
+/// gone; [enforce] also overrides whatever an earlier install saved.
+final class BabelGuardProvider extends $NotifierProvider<BabelGuard, void> {
+  /// Keeps every connection inside the tunnel so WebRTC cannot reach the
+  /// network around the proxy. The screens that changed these settings are
+  /// gone; [enforce] also overrides whatever an earlier install saved.
+  BabelGuardProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'babelGuardProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$babelGuardHash();
+
+  @$internal
+  @override
+  BabelGuard create() => BabelGuard();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(void value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<void>(value),
+    );
+  }
+}
+
+String _$babelGuardHash() => r'85e343dd56b0eeb45932784e7c8a9b1e4991815a';
+
+/// Keeps every connection inside the tunnel so WebRTC cannot reach the
+/// network around the proxy. The screens that changed these settings are
+/// gone; [enforce] also overrides whatever an earlier install saved.
+
+abstract class _$BabelGuard extends $Notifier<void> {
+  void build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<void, void>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<void, void>,
+              void,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

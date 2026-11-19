@@ -2,10 +2,13 @@ import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
+import 'package:fl_clash/views/about.dart';
+import 'package:fl_clash/views/disclaimer.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,6 +30,25 @@ class BabelAccountView extends ConsumerWidget {
     unawaited(
       commonAction.checkUpdateResultHandle(data: result.release, isUser: true),
     );
+  }
+
+  static const _leakTestUrl = 'https://browserleaks.com/webrtc';
+
+  /// Android's own kill switch: the app cannot turn it on, only open the page.
+  Future<void> _showKillSwitchGuide() async {
+    final open = await dialogs.showMessage(
+      title: '断线保护',
+      message: const TextSpan(
+        text:
+            '在系统的 VPN 设置里点 Babel Host 旁边的齿轮，打开：\n\n'
+            '1. 始终开启的 VPN\n'
+            '2. 屏蔽未使用 VPN 的连接\n\n'
+            '这样 App 被系统关闭或断开时，手机不会绕过代理直接联网，'
+            '真实 IP 也不会通过 WebRTC 暴露。',
+      ),
+      confirmText: '去设置',
+    );
+    if (open == true) await app?.openVpnSettings();
   }
 
   /// Set in bootstrap; tests that build the page without it get a blank.
@@ -139,6 +161,25 @@ class BabelAccountView extends ConsumerWidget {
             ],
           ),
           generateSection(
+            title: '安全',
+            items: [
+              ListItem(
+                leading: const GlyphIcon(AppGlyphs.verified),
+                title: const Text('检测 WebRTC 泄露'),
+                subtitle: const Text('连接后打开检测页，显示的 IP 应与首页出口 IP 一致'),
+                trailing: const GlyphIcon(AppGlyphs.openExternal),
+                onTap: () => dialogs.openUrl(_leakTestUrl),
+              ),
+              if (system.isAndroid)
+                ListItem(
+                  leading: const GlyphIcon(AppGlyphs.lock),
+                  title: const Text('断线保护'),
+                  subtitle: const Text('App 被关闭时也不让流量绕过代理'),
+                  onTap: _showKillSwitchGuide,
+                ),
+            ],
+          ),
+          generateSection(
             title: '应用',
             items: [
               ListItem(
@@ -146,6 +187,16 @@ class BabelAccountView extends ConsumerWidget {
                 title: const Text('检查更新'),
                 subtitle: Text('当前版本 ${_version()}'),
                 onTap: () => _checkUpdate(context, ref),
+              ),
+              ListItem.open(
+                leading: const GlyphIcon(AppGlyphs.gavel),
+                title: Text(context.appLocalizations.disclaimer),
+                widget: const DisclaimerView(),
+              ),
+              ListItem.open(
+                leading: const GlyphIcon(AppGlyphs.info),
+                title: Text(context.appLocalizations.about),
+                widget: const AboutView(),
               ),
             ],
           ),
