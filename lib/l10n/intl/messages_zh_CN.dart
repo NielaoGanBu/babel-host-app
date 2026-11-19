@@ -526,66 +526,66 @@ class MessageLookup extends MessageLookupByLibrary {
     "discardChanges": MessageLookupByLibrary.simpleMessage("是否放弃更改？"),
     "disclaimer": MessageLookupByLibrary.simpleMessage("免责声明"),
     "disclaimerAcceptContent": MessageLookupByLibrary.simpleMessage(
-      "本声明是对软件性质、风险与责任的说明，不是 GPL-3.0 之外的附加条款，也不限制该协议授予你的运行、复制、修改和分发等任何权利；两者不一致时，以 GPL-3.0 为准。",
+      "本声明是对本软件和本服务的性质、风险与责任的说明，不是 GPL-3.0 之外的附加条款，也不限制该协议授予你的运行、复制、修改和分发等任何权利；两者不一致时，以 GPL-3.0 为准。",
     ),
     "disclaimerAcceptTitle": MessageLookupByLibrary.simpleMessage("与开源协议的关系"),
     "disclaimerAcknowledgeLabel": MessageLookupByLibrary.simpleMessage(
-      "我已阅读并理解此声明",
+      "我已阅读并同意此承诺",
     ),
     "disclaimerAcknowledgeTip": MessageLookupByLibrary.simpleMessage(
-      "为确认你已知悉，请阅读以下声明并勾选下方选项：",
+      "为确认你已知悉，请阅读以下承诺并勾选下方选项：",
     ),
-    "disclaimerAcknowledgeTitle": MessageLookupByLibrary.simpleMessage("确认声明"),
+    "disclaimerAcknowledgeTitle": MessageLookupByLibrary.simpleMessage("确认承诺"),
     "disclaimerChangesContent": MessageLookupByLibrary.simpleMessage(
       "本声明可能随版本更新而修订，以每个版本附带的内容为准。",
     ),
     "disclaimerChangesTitle": MessageLookupByLibrary.simpleMessage("声明变更"),
     "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
-      "在使用 FlClash（以下简称“本软件”）前，请仔细阅读并充分理解本声明。点击“同意”表示你已阅读并理解以下内容；如不想继续，可点击“退出”。",
+      "在使用 Babel Host 客户端（以下简称“本软件”）及 Babel Host 服务（以下简称“本服务”）前，请仔细阅读并充分理解本声明。点击“同意”表示你已阅读并理解以下内容；如不同意，请点击“退出”。",
     ),
     "disclaimerLiabilityContent": MessageLookupByLibrary.simpleMessage(
-      "在适用法律允许的最大范围内，开发者及所有贡献者均不对因使用或无法使用本软件而产生的任何直接、间接、偶然、特殊、惩罚性或后果性损害承担责任，包括但不限于数据丢失、设备损坏、网络异常、业务中断、利润损失或因此引起的任何法律纠纷，即使已被告知发生此类损害的可能性。",
+      "在适用法律允许的最大范围内，Babel Host 的运营者、本软件的开发者及 FlClash 等上游项目的贡献者，均不对因使用或无法使用本软件和本服务而产生的任何直接、间接、偶然、特殊或后果性损害承担责任，包括但不限于数据丢失、设备损坏、网络异常、账号封禁、业务中断或由此引起的法律纠纷。",
     ),
     "disclaimerLiabilityTitle": MessageLookupByLibrary.simpleMessage("责任限制"),
     "disclaimerLicenseContent": MessageLookupByLibrary.simpleMessage(
-      "本软件以 GPL-3.0 协议开源，你可以依该协议运行、研究、修改和分发本软件；分发本软件或其修改版本时，须同样以 GPL-3.0 协议提供源代码并保留原有的版权声明。\n\n本软件包含的第三方组件（包括 Clash.Meta 内核）分别遵循其各自的开源协议。基于本软件修改或分发的版本所产生的任何问题，与原作者无关。",
+      "本软件基于以 GPL-3.0 协议开源的 FlClash 修改，并以同一协议发布。你可以依该协议运行、研究、修改和分发本软件，并有权获取对应版本的源代码，如有需要请联系管理员。\n\n本软件由 Babel Host 维护，与 FlClash 原作者无关，使用中遇到的问题请勿向原作者反馈。",
     ),
     "disclaimerLicenseTitle": MessageLookupByLibrary.simpleMessage("开源协议"),
     "disclaimerNoServiceStatement": MessageLookupByLibrary.simpleMessage(
-      "本软件自身不提供任何代理服务器、节点、订阅、机场或网络接入服务，也不与任何此类服务的提供者存在合作、代理或担保关系。",
+      "我会遵守所在地的法律法规，不使用 Babel Host 从事任何违法活动，并自行承担使用本软件和本服务的后果。",
     ),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "本软件不会收集或上传你的订阅地址、节点信息、配置内容、访问的网站、连接记录、流量内容和日志，这些数据仅保存在你的设备本地，开发者无法获取。\n\n本软件只会在你使用相应功能时访问外部网络，例如更新订阅时访问你提供的订阅地址、检查更新时访问 GitHub。\n\n本软件在所有平台上均未集成任何数据统计或崩溃上报服务。",
+      "登录时，本软件会通过 HTTPS 向 Babel Host 服务器发送你的用户名、密码、设备名称和系统类型。服务器会记录你的登录设备、最近同步时间和订阅获取时间，用于设备管理；你可以在网站的“我的设备”中查看并下线设备。网站的访问日志会按常规记录请求的 IP 地址和时间，用于排查故障和防止滥用。\n\n本软件不会上传你访问的网站、连接记录、流量内容和日志，这些数据只保存在你的设备上。本软件没有集成任何数据统计或崩溃上报服务；检查更新时只访问 Babel Host 网站。",
     ),
-    "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage("数据收集与隐私"),
+    "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage("数据与隐私"),
     "disclaimerResponsibilityContent": MessageLookupByLibrary.simpleMessage(
-      "你应自行确认使用本软件在你所在国家或地区是合法的，并对使用本软件的全部行为及其后果独立承担法律责任。\n\n你导入的订阅、节点与配置由你自行选择和判断，其来源是否合法、内容是否安全、服务是否稳定，均由你与相关提供者自行负责。",
+      "你应自行确认在你所在国家或地区使用本软件和本服务是合法的，并对使用过程中的全部行为及其后果独立承担法律责任。\n\n请妥善保管账号密码。因账号或设备被他人使用而产生的后果，由你自行承担。",
     ),
     "disclaimerResponsibilityTitle": MessageLookupByLibrary.simpleMessage(
       "用户责任",
     ),
-    "disclaimerRestateHint": MessageLookupByLibrary.simpleMessage("在此输入上述声明"),
+    "disclaimerRestateHint": MessageLookupByLibrary.simpleMessage("在此输入上述承诺"),
     "disclaimerRestateMismatch": MessageLookupByLibrary.simpleMessage(
-      "与声明内容不一致",
+      "与承诺内容不一致",
     ),
     "disclaimerRestateTip": MessageLookupByLibrary.simpleMessage(
-      "为确认你已知悉，请在下方输入框中完整复述以下声明：",
+      "为确认你已知悉，请在下方输入框中完整输入以下承诺：",
     ),
-    "disclaimerRestateTitle": MessageLookupByLibrary.simpleMessage("复述声明"),
+    "disclaimerRestateTitle": MessageLookupByLibrary.simpleMessage("输入承诺"),
     "disclaimerSoftwareContent": MessageLookupByLibrary.simpleMessage(
-      "本软件是基于 Clash.Meta（mihomo）内核的开源网络代理客户端，仅提供配置管理、规则分流与流量转发等本地工具功能。",
+      "本软件是 Babel Host 的专用客户端，基于开源项目 FlClash 与 Clash.Meta（mihomo）内核修改而成。登录后，本软件会从 Babel Host 服务器获取你的订阅配置，并在你的设备上完成规则分流与流量转发。\n\n本服务仅向管理员开通的账号提供，不对外公开销售。",
     ),
-    "disclaimerSoftwareTitle": MessageLookupByLibrary.simpleMessage("软件性质"),
+    "disclaimerSoftwareTitle": MessageLookupByLibrary.simpleMessage("软件与服务"),
     "disclaimerThirdPartyContent": MessageLookupByLibrary.simpleMessage(
-      "订阅链接、配置文件、规则集、脚本、外部资源及外部链接均由第三方提供，开发者无法也不会对其合法性、准确性、安全性和可用性进行审查或担保。\n\n因使用第三方内容导致的数据泄露、财产损失、账号封禁或其他任何损失，由你与第三方自行解决，开发者不承担任何责任。",
+      "部分节点由第三方服务商运营，你的网络流量会经过这些服务器。Babel Host 无法控制第三方的日志记录与安全措施。\n\n请尽量访问使用 HTTPS 加密的网站，不要通过代理传输未加密的密码、证件或支付信息。因第三方节点导致的数据泄露或其他损失，Babel Host 不承担责任。",
     ),
-    "disclaimerThirdPartyTitle": MessageLookupByLibrary.simpleMessage("第三方内容"),
+    "disclaimerThirdPartyTitle": MessageLookupByLibrary.simpleMessage("节点与第三方"),
     "disclaimerUsageContent": MessageLookupByLibrary.simpleMessage(
-      "任何人基于本软件开展的商业活动，包括付费分发、捆绑销售或作为商业服务的组成部分，均与本软件的开发者无关，开发者不为其提供背书、支持或担保。\n\n你须自行遵守所在国家或地区的法律法规，因违法使用本软件产生的后果由你自行承担。",
+      "账号仅供本人使用，不得转借、出售或分享给他人。管理员发现滥用、异常流量或违反本声明的行为时，可以停用账号或下线设备，无需事先通知。\n\n本服务可能因维护、线路故障或上游原因暂时中断，不保证持续可用，也不保证任何特定网站或应用都能访问。",
     ),
-    "disclaimerUsageTitle": MessageLookupByLibrary.simpleMessage("使用说明"),
+    "disclaimerUsageTitle": MessageLookupByLibrary.simpleMessage("账号与使用"),
     "disclaimerWarrantyContent": MessageLookupByLibrary.simpleMessage(
-      "本软件按“现状”和“可用”的原则提供，不附带任何明示或默示的担保，包括但不限于适销性、特定用途适用性、不侵权以及持续可用、无错误、无安全漏洞的担保。\n\n开发者不保证本软件能满足你的需求，也不保证本软件的运行不会中断或不会出现错误。",
+      "本软件和本服务按“现状”和“可用”的原则提供，不附带任何明示或默示的担保，包括但不限于适销性、特定用途适用性，以及持续可用、无错误、无安全漏洞的担保。",
     ),
     "disclaimerWarrantyTitle": MessageLookupByLibrary.simpleMessage("无担保声明"),
     "disconnected": MessageLookupByLibrary.simpleMessage("已断开"),

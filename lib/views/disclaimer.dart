@@ -23,15 +23,12 @@ class DisclaimerView extends StatelessWidget {
   static const _maxContentWidth = 720.0;
 
   List<({String title, String content})> _terms(AppLocalizations l) => [
-    (
-      title: l.disclaimerSoftwareTitle,
-      content:
-          '${l.disclaimerSoftwareContent}\n\n${l.disclaimerNoServiceStatement}',
-    ),
+    (title: l.disclaimerSoftwareTitle, content: l.disclaimerSoftwareContent),
     (title: l.disclaimerUsageTitle, content: l.disclaimerUsageContent),
     (
       title: l.disclaimerResponsibilityTitle,
-      content: l.disclaimerResponsibilityContent,
+      content:
+          '${l.disclaimerResponsibilityContent}\n\n${l.disclaimerNoServiceStatement}',
     ),
     (
       title: l.disclaimerThirdPartyTitle,

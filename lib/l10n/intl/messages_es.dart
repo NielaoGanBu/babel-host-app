@@ -714,91 +714,91 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "disclaimer": MessageLookupByLibrary.simpleMessage("Aviso legal"),
     "disclaimerAcceptContent": MessageLookupByLibrary.simpleMessage(
-      "Esta declaración explica la naturaleza, los riesgos y las responsabilidades del uso del Software. No es un término adicional a la GPL-3.0 ni limita ninguno de los derechos que esa licencia te otorga, incluidos los de ejecutar, copiar, modificar y distribuir el Software. Si ambas difieren, prevalece la GPL-3.0.",
+      "This notice explains the nature, risks and responsibilities of the Software and the Service. It is not an additional term beyond GPL-3.0 and does not limit any right that license grants you to run, copy, modify or distribute the Software. Where the two differ, GPL-3.0 prevails.",
     ),
     "disclaimerAcceptTitle": MessageLookupByLibrary.simpleMessage(
-      "Relación con la licencia de código abierto",
+      "Relationship to the open-source license",
     ),
     "disclaimerAcknowledgeLabel": MessageLookupByLibrary.simpleMessage(
-      "He leído y entiendo esta declaración",
+      "I have read and agree to this pledge",
     ),
     "disclaimerAcknowledgeTip": MessageLookupByLibrary.simpleMessage(
-      "Para confirmar que lo entiendes, lee la siguiente declaración y marca la casilla de abajo:",
+      "To confirm, read the following pledge and tick the option below:",
     ),
     "disclaimerAcknowledgeTitle": MessageLookupByLibrary.simpleMessage(
-      "Confirma la declaración",
+      "Confirm the pledge",
     ),
     "disclaimerChangesContent": MessageLookupByLibrary.simpleMessage(
-      "Esta declaración puede revisarse en versiones posteriores; cada versión incluye la que le corresponde.",
+      "This notice may be revised with new versions; the text shipped with each version applies.",
     ),
     "disclaimerChangesTitle": MessageLookupByLibrary.simpleMessage(
-      "Cambios en esta declaración",
+      "Changes to this notice",
     ),
     "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
-      "Antes de usar FlClash («el Software»), lee atentamente esta declaración y asegúrate de entenderla. Tocar «Aceptar» significa que has leído y entendido lo que sigue. Si no quieres continuar, toca «Salir».",
+      "Before using the Babel Host client (the \"Software\") and the Babel Host service (the \"Service\"), please read this notice carefully. Tap \"Agree\" to confirm that you have read and understood it, or \"Exit\" if you do not agree.",
     ),
     "disclaimerLiabilityContent": MessageLookupByLibrary.simpleMessage(
-      "En la máxima medida permitida por la ley aplicable, ni los desarrolladores ni ningún colaborador serán responsables de ningún daño directo, indirecto, incidental, especial, punitivo o emergente derivado del uso o de la imposibilidad de usar el Software, incluidos, entre otros, la pérdida de datos, los daños al dispositivo, los fallos de red, la interrupción de la actividad, el lucro cesante o cualquier disputa legal resultante, incluso si se les hubiera advertido de la posibilidad de tales daños.",
+      "To the fullest extent permitted by law, the operators of Babel Host, the developers of the Software and the contributors to upstream projects such as FlClash are not liable for any direct, indirect, incidental, special or consequential damages arising from the use of, or inability to use, the Software or the Service, including data loss, device damage, network problems, account bans, service interruption or resulting legal disputes.",
     ),
     "disclaimerLiabilityTitle": MessageLookupByLibrary.simpleMessage(
-      "Limitación de responsabilidad",
+      "Limitation of liability",
     ),
     "disclaimerLicenseContent": MessageLookupByLibrary.simpleMessage(
-      "El Software es de código abierto bajo la licencia GPL-3.0. Según esa licencia puedes ejecutarlo, estudiarlo, modificarlo y distribuirlo; al distribuir el Software o una versión modificada, debes proporcionar también su código fuente bajo GPL-3.0 y conservar los avisos de derechos de autor originales.\n\nLos componentes de terceros del Software, incluido el núcleo Clash.Meta, siguen sus propias licencias. Los autores originales no son responsables de los problemas de las versiones modificadas o distribuidas por otros.",
+      "The Software is modified from FlClash, which is licensed under GPL-3.0, and is released under the same license. You may run, study, modify and distribute it under that license and are entitled to the corresponding source code; ask the administrator if you need it.\n\nThe Software is maintained by Babel Host and is not affiliated with the original FlClash authors. Please do not report problems with it to them.",
     ),
     "disclaimerLicenseTitle": MessageLookupByLibrary.simpleMessage(
-      "Licencia de código abierto",
+      "Open-source license",
     ),
     "disclaimerNoServiceStatement": MessageLookupByLibrary.simpleMessage(
-      "El Software en sí no proporciona ningún servidor proxy, nodo, suscripción ni servicio de acceso a la red, y no mantiene ninguna relación de asociación, representación ni garantía con ningún proveedor de dichos servicios.",
+      "I will follow the laws where I live, will not use Babel Host for anything illegal, and accept the consequences of using this software and service.",
     ),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "El Software no recopila ni sube tus URL de suscripción, los detalles de los nodos, el contenido de las configuraciones, los sitios web visitados, los registros de conexión, el contenido del tráfico ni los registros. Estos datos permanecen en tu dispositivo y los desarrolladores no tienen acceso a ellos.\n\nEl Software solo accede a la red cuando usas una función que lo necesita, como obtener la URL de suscripción que indicaste al actualizar un perfil o conectarse a GitHub al buscar actualizaciones.\n\nEl Software no incluye ningún servicio de analítica ni de informes de fallos en ninguna plataforma.",
+      "When you sign in, the Software sends your username, password, device name and operating system to the Babel Host server over HTTPS. The server records your signed-in devices, last sync time and subscription fetch times for device management; you can review and sign out devices under \"My devices\" on the website. The website\'s access logs record request IP addresses and times, as usual, for troubleshooting and abuse prevention.\n\nThe Software does not upload the sites you visit, your connections, traffic or logs; they stay on your device. It contains no analytics or crash reporting, and update checks only contact the Babel Host website.",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage(
-      "Recopilación de datos y privacidad",
+      "Data and privacy",
     ),
     "disclaimerResponsibilityContent": MessageLookupByLibrary.simpleMessage(
-      "Eres responsable de asegurarte de que el uso del Software sea legal donde vives, y asumes tú solo la responsabilidad legal de todo lo que hagas con él y de sus consecuencias.\n\nLas suscripciones, los nodos y las configuraciones que importas son decisión tuya. Que su origen sea legal, su contenido seguro y su servicio fiable es un asunto entre tú y sus proveedores.",
+      "You are responsible for making sure that using the Software and the Service is legal where you are, and you alone bear the legal consequences of how you use them.\n\nKeep your password safe. You are responsible for anything that happens when someone else uses your account or device.",
     ),
     "disclaimerResponsibilityTitle": MessageLookupByLibrary.simpleMessage(
-      "Tu responsabilidad",
+      "Your responsibility",
     ),
     "disclaimerRestateHint": MessageLookupByLibrary.simpleMessage(
-      "Escribe la declaración anterior",
+      "Type the pledge here",
     ),
     "disclaimerRestateMismatch": MessageLookupByLibrary.simpleMessage(
-      "No coincide con la declaración",
+      "Does not match the pledge",
     ),
     "disclaimerRestateTip": MessageLookupByLibrary.simpleMessage(
-      "Para confirmar que lo entiendes, escribe la siguiente declaración completa en el campo de abajo:",
+      "To confirm, type the following pledge in full in the box below:",
     ),
     "disclaimerRestateTitle": MessageLookupByLibrary.simpleMessage(
-      "Repite la declaración",
+      "Type the pledge",
     ),
     "disclaimerSoftwareContent": MessageLookupByLibrary.simpleMessage(
-      "El Software es un cliente proxy de red de código abierto basado en el núcleo Clash.Meta (mihomo). Solo ofrece herramientas locales como la gestión de configuración, el enrutamiento basado en reglas y el reenvío de tráfico.",
+      "The Software is the dedicated client for Babel Host, modified from the open-source FlClash project and the Clash.Meta (mihomo) core. After you sign in, it fetches your subscription from the Babel Host server and handles rule-based routing and traffic forwarding on your device.\n\nThe Service is only available to accounts created by the administrator and is not sold to the public.",
     ),
     "disclaimerSoftwareTitle": MessageLookupByLibrary.simpleMessage(
-      "Naturaleza del software",
+      "Software and service",
     ),
     "disclaimerThirdPartyContent": MessageLookupByLibrary.simpleMessage(
-      "Los enlaces de suscripción, los archivos de configuración, los conjuntos de reglas, los scripts, los recursos externos y los enlaces externos los proporcionan terceros. Los desarrolladores no pueden revisar ni garantizar, ni lo hacen, su legalidad, exactitud, seguridad o disponibilidad.\n\nCualquier fuga de datos, pérdida económica, bloqueo de cuenta u otra pérdida causada por contenido de terceros debe resolverse entre tú y el tercero; los desarrolladores no asumen ninguna responsabilidad por ello.",
+      "Some nodes are operated by third-party providers, and your traffic passes through their servers. Babel Host cannot control their logging or security practices.\n\nPrefer websites that use HTTPS, and do not send unencrypted passwords, identity documents or payment details through the proxy. Babel Host is not liable for data leaks or other losses caused by third-party nodes.",
     ),
     "disclaimerThirdPartyTitle": MessageLookupByLibrary.simpleMessage(
-      "Contenido de terceros",
+      "Nodes and third parties",
     ),
     "disclaimerUsageContent": MessageLookupByLibrary.simpleMessage(
-      "Cualquier actividad comercial que alguien realice con el Software, incluida la distribución de pago, la venta en paquete o su uso como parte de un servicio comercial, no tiene relación con los desarrolladores del Software, que no la respaldan, apoyan ni garantizan.\n\nEres responsable de cumplir las leyes del país o región donde te encuentres y asumes las consecuencias de cualquier uso ilegal del Software.",
+      "Your account is for your own use only and may not be lent, sold or shared. If the administrator finds abuse, unusual traffic or a breach of this notice, they may disable the account or sign devices out without prior notice.\n\nThe Service may be interrupted by maintenance, network faults or upstream issues. Continuous availability is not guaranteed, nor is access to any particular website or app.",
     ),
     "disclaimerUsageTitle": MessageLookupByLibrary.simpleMessage(
-      "Sobre el uso",
+      "Account and use",
     ),
     "disclaimerWarrantyContent": MessageLookupByLibrary.simpleMessage(
-      "El Software se proporciona “tal cual” y “según disponibilidad”, sin garantía de ningún tipo, expresa o implícita, incluidas, entre otras, las garantías de comerciabilidad, idoneidad para un fin concreto, no infracción, disponibilidad ininterrumpida, ausencia de errores o ausencia de vulnerabilidades de seguridad.\n\nLos desarrolladores no garantizan que el Software satisfaga tus necesidades ni que funcione sin interrupciones ni errores.",
+      "The Software and the Service are provided \"as is\" and \"as available\", without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, and uninterrupted, error-free or secure operation.",
     ),
     "disclaimerWarrantyTitle": MessageLookupByLibrary.simpleMessage(
-      "Sin garantía",
+      "No warranty",
     ),
     "disconnected": MessageLookupByLibrary.simpleMessage("Desconectado"),
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage(
@@ -1125,9 +1125,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "installCertificateSuccess": MessageLookupByLibrary.simpleMessage(
       "Certificado instalado",
     ),
-    "installedAppsPermissionDeniedMessage": MessageLookupByLibrary.simpleMessage(
-      "Se denegó el permiso de lista de apps, por lo que no se pueden mostrar las apps instaladas. Concédelo manualmente en los ajustes del sistema.",
-    ),
+    "installedAppsPermissionDeniedMessage":
+        MessageLookupByLibrary.simpleMessage(
+          "Se denegó el permiso de lista de apps, por lo que no se pueden mostrar las apps instaladas. Concédelo manualmente en los ajustes del sistema.",
+        ),
     "installedAppsPermissionDesc": MessageLookupByLibrary.simpleMessage(
       "Este sistema oculta la lista de apps instaladas hasta que se concede el permiso. Autorízalo para configurar el proxy por app.",
     ),
