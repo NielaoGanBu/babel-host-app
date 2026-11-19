@@ -99,6 +99,7 @@ Babel Host 的官方客户端，支持 **Android、Windows、macOS**。
 | Android | 强制走 VPN，禁止应用绕过 VPN（`allowBypass` 关），移除分应用代理 |
 | IPv6 | 内核不处理 IPv6；Android 的 VPN 照样接管 `::/0`，IPv6 流量进隧道后被丢弃，而不是从运营商网络直连出去 |
 | DNS | fake-ip，劫持所有 53 端口查询 |
+| VPN 网卡地址 | Android 用私有段 `172.19.0.1/30`（上游 FlClash 用的 `198.18.0.1` 不是私有地址，浏览器会把它原样列进 WebRTC 候选，检测站报成泄露；私有地址会被换成 `xxx.local`） |
 | 其他 | 不允许局域网连接；TUN 网卡名 `BabelHost` |
 
 服务器端（proxy-holder）的默认规则把泄露检测站点、STUN/TURN 域名和 UDP 3478 / 5349 / 19302 排在国内规则之前走代理，订阅里支持 UDP 的节点默认 `udp: true`。
