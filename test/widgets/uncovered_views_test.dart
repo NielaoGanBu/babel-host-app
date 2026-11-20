@@ -3,8 +3,9 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:fl_clash/babel/api.dart';
+import 'package:fl_clash/babel/config.dart';
 import 'package:fl_clash/common/l10n_labels.dart';
-import 'package:fl_clash/common/request.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -253,7 +254,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(AboutView), findsOneWidget);
-    expect(find.text('Telegram'), findsOneWidget);
+    expect(find.textContaining('FlClash'), findsWidgets);
     final hero = find.byWidgetPredicate(
       (widget) => widget.runtimeType.toString() == '_AboutHero',
     );
@@ -277,10 +278,15 @@ void main() {
     tester,
   ) async {
     final container = _containerFor(tester);
-    final originalAdapter = request.dio.httpClientAdapter;
-    addTearDown(() => request.dio.httpClientAdapter = originalAdapter);
+    final babelDio = BabelApi.instance.dio;
+    final originalAdapter = babelDio.httpClientAdapter;
+    babelServerOverride = 'https://example.com';
+    addTearDown(() {
+      babelDio.httpClientAdapter = originalAdapter;
+      babelServerOverride = null;
+    });
     final adapter = _PendingAdapter();
-    request.dio.httpClientAdapter = adapter;
+    babelDio.httpClientAdapter = adapter;
 
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -301,7 +307,7 @@ void main() {
 
     adapter.response.complete(
       ResponseBody.fromString(
-        jsonEncode({'tag_name': 'v0.0.0'}),
+        jsonEncode({'version': '0.0.0', 'files': {}}),
         200,
         headers: {
           Headers.contentTypeHeader: [Headers.jsonContentType],

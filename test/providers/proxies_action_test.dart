@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:drift/native.dart';
+import 'package:fl_clash/babel/models.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
@@ -712,6 +713,44 @@ void main() {
       expect(container.read(pendingDelayTestsProvider), isEmpty);
     });
 
+    test(
+      'signed in, the checkers answer first and the rest run here',
+      () async {
+        final tested = <String>[];
+        when(() => core.testDelay(_delayTest(_testUrl))).thenAnswer((
+          invocation,
+        ) async {
+          final name =
+              (invocation.positionalArguments[0] as TestDelayParams).proxyName;
+          tested.add(name);
+          return Delay(name: name, url: _testUrl, value: 10);
+        });
+        final container = ProviderContainer(
+          overrides: [
+            coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+            profilesProvider.overrideWith(() => TestProfiles([])),
+            currentProfileIdProvider.overrideWithBuild((_, _) => null),
+            babelAccountProvider.overrideWith(_SignedInAccount.new),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.read(patchClashConfigProvider.notifier).value =
+            const PatchClashConfig(testUrl: _testUrl);
+        container.read(babelAccountProvider);
+
+        await actionOf(container).delayTest(const [
+          Proxy(name: 'HK-0', type: 'ss'),
+          Proxy(name: 'HK-1', type: 'ss'),
+        ]);
+
+        expect(tested, ['HK-1']);
+        final delays = container.read(delayDataSourceProvider)[_testUrl];
+        expect(delays?['HK-0'], 42);
+        expect(delays?['HK-1'], 10);
+        expect(container.read(pendingDelayTestsProvider), isEmpty);
+      },
+    );
+
     test('a proxy that answers nothing leaves the rest of the run', () async {
       var calls = 0;
       when(() => core.testDelay(_delayTest(_testUrl))).thenAnswer((
@@ -1079,4 +1118,17 @@ void main() {
       });
     });
   });
+}
+
+class _SignedInAccount extends BabelAccount {
+  @override
+  BabelAccountState build() => const BabelAccountState(
+    status: BabelAccountStatus.loggedIn,
+    username: 'alice',
+  );
+
+  @override
+  Future<Map<String, int>> remoteDelays(Iterable<String> names) async => {
+    if (names.contains('HK-0')) 'HK-0': 42,
+  };
 }

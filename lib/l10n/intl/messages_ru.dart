@@ -699,91 +699,91 @@ class MessageLookup extends MessageLookupByLibrary {
       "Отказ от ответственности",
     ),
     "disclaimerAcceptContent": MessageLookupByLibrary.simpleMessage(
-      "Это заявление описывает характер, риски и ответственность при использовании Программы. Оно не является дополнительным условием к GPL-3.0 и не ограничивает никаких прав, которые даёт вам эта лицензия, включая право запускать, копировать, изменять и распространять Программу. При расхождении действует GPL-3.0.",
+      "This notice explains the nature, risks and responsibilities of the Software and the Service. It is not an additional term beyond GPL-3.0 and does not limit any right that license grants you to run, copy, modify or distribute the Software. Where the two differ, GPL-3.0 prevails.",
     ),
     "disclaimerAcceptTitle": MessageLookupByLibrary.simpleMessage(
-      "Связь с открытой лицензией",
+      "Relationship to the open-source license",
     ),
     "disclaimerAcknowledgeLabel": MessageLookupByLibrary.simpleMessage(
-      "Я прочитал(а) и понимаю это заявление",
+      "I have read and agree to this pledge",
     ),
     "disclaimerAcknowledgeTip": MessageLookupByLibrary.simpleMessage(
-      "Чтобы подтвердить, что вы ознакомились с ним, прочитайте следующее заявление и отметьте пункт ниже:",
+      "To confirm, read the following pledge and tick the option below:",
     ),
     "disclaimerAcknowledgeTitle": MessageLookupByLibrary.simpleMessage(
-      "Подтвердите заявление",
+      "Confirm the pledge",
     ),
     "disclaimerChangesContent": MessageLookupByLibrary.simpleMessage(
-      "Это заявление может меняться в следующих версиях; к каждой версии относится заявление, поставляемое с ней.",
+      "This notice may be revised with new versions; the text shipped with each version applies.",
     ),
     "disclaimerChangesTitle": MessageLookupByLibrary.simpleMessage(
-      "Изменения заявления",
+      "Changes to this notice",
     ),
     "disclaimerDesc": MessageLookupByLibrary.simpleMessage(
-      "Перед использованием FlClash («Программа») внимательно прочитайте это заявление и убедитесь, что понимаете его. Нажимая «Согласен», вы подтверждаете, что прочитали и поняли изложенное ниже. Если не хотите продолжать, нажмите «Выход».",
+      "Before using the Babel Host client (the \"Software\") and the Babel Host service (the \"Service\"), please read this notice carefully. Tap \"Agree\" to confirm that you have read and understood it, or \"Exit\" if you do not agree.",
     ),
     "disclaimerLiabilityContent": MessageLookupByLibrary.simpleMessage(
-      "В максимальной степени, допустимой применимым законодательством, ни разработчики, ни участники проекта не несут ответственности за любой прямой, косвенный, случайный, особый, штрафной или последующий ущерб, возникший в результате использования или невозможности использования Программы, включая, помимо прочего, потерю данных, повреждение устройства, сбои сети, прерывание деятельности, упущенную выгоду или связанные с этим правовые споры, даже если они были предупреждены о возможности такого ущерба.",
+      "To the fullest extent permitted by law, the operators of Babel Host, the developers of the Software and the contributors to upstream projects such as FlClash are not liable for any direct, indirect, incidental, special or consequential damages arising from the use of, or inability to use, the Software or the Service, including data loss, device damage, network problems, account bans, service interruption or resulting legal disputes.",
     ),
     "disclaimerLiabilityTitle": MessageLookupByLibrary.simpleMessage(
-      "Ограничение ответственности",
+      "Limitation of liability",
     ),
     "disclaimerLicenseContent": MessageLookupByLibrary.simpleMessage(
-      "Программа распространяется с открытым исходным кодом по лицензии GPL-3.0. По этой лицензии вы можете запускать, изучать, изменять и распространять её; распространяя Программу или её изменённую версию, вы должны также предоставить исходный код по GPL-3.0 и сохранить исходные уведомления об авторских правах.\n\nСторонние компоненты Программы, включая ядро Clash.Meta, распространяются по своим лицензиям. Исходные авторы не отвечают за проблемы версий, изменённых или распространяемых другими.",
+      "The Software is modified from FlClash, which is licensed under GPL-3.0, and is released under the same license. You may run, study, modify and distribute it under that license and are entitled to the corresponding source code; ask the administrator if you need it.\n\nThe Software is maintained by Babel Host and is not affiliated with the original FlClash authors. Please do not report problems with it to them.",
     ),
     "disclaimerLicenseTitle": MessageLookupByLibrary.simpleMessage(
-      "Лицензия с открытым исходным кодом",
+      "Open-source license",
     ),
     "disclaimerNoServiceStatement": MessageLookupByLibrary.simpleMessage(
-      "Сама Программа не предоставляет прокси-серверы, узлы, подписки или услуги доступа к сети и не состоит в партнёрских, агентских или гарантийных отношениях с поставщиками таких услуг.",
+      "I will follow the laws where I live, will not use Babel Host for anything illegal, and accept the consequences of using this software and service.",
     ),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "Программа не собирает и не отправляет адреса ваших подписок, сведения об узлах, содержимое конфигураций, посещённые сайты, записи о подключениях, содержимое трафика и журналы. Эти данные хранятся только на вашем устройстве, и у разработчиков нет к ним доступа.\n\nПрограмма обращается к сети только при использовании соответствующих функций, например загружает указанный вами адрес подписки при обновлении профиля или обращается к GitHub при проверке обновлений.\n\nПрограмма не содержит никаких сервисов статистики или отчётов о сбоях ни на одной платформе.",
+      "When you sign in, the Software sends your username, password, device name and operating system to the Babel Host server over HTTPS. The server records your signed-in devices, last sync time and subscription fetch times for device management; you can review and sign out devices under \"My devices\" on the website. The website\'s access logs record request IP addresses and times, as usual, for troubleshooting and abuse prevention.\n\nThe Software does not upload the sites you visit, your connections, traffic or logs; they stay on your device. It contains no analytics or crash reporting, and update checks only contact the Babel Host website.",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage(
-      "Сбор данных и конфиденциальность",
+      "Data and privacy",
     ),
     "disclaimerResponsibilityContent": MessageLookupByLibrary.simpleMessage(
-      "Вы самостоятельно убеждаетесь, что использование Программы законно в вашей стране или регионе, и единолично несёте юридическую ответственность за все действия с ней и их последствия.\n\nПодписки, узлы и конфигурации, которые вы импортируете, выбираете вы сами. Законность их источника, безопасность содержимого и надёжность сервиса — вопрос между вами и их поставщиками.",
+      "You are responsible for making sure that using the Software and the Service is legal where you are, and you alone bear the legal consequences of how you use them.\n\nKeep your password safe. You are responsible for anything that happens when someone else uses your account or device.",
     ),
     "disclaimerResponsibilityTitle": MessageLookupByLibrary.simpleMessage(
-      "Ваша ответственность",
+      "Your responsibility",
     ),
     "disclaimerRestateHint": MessageLookupByLibrary.simpleMessage(
-      "Введите заявление выше",
+      "Type the pledge here",
     ),
     "disclaimerRestateMismatch": MessageLookupByLibrary.simpleMessage(
-      "Не совпадает с текстом заявления",
+      "Does not match the pledge",
     ),
     "disclaimerRestateTip": MessageLookupByLibrary.simpleMessage(
-      "Чтобы подтвердить, что вы ознакомились с ним, полностью введите следующее заявление в поле ниже:",
+      "To confirm, type the following pledge in full in the box below:",
     ),
     "disclaimerRestateTitle": MessageLookupByLibrary.simpleMessage(
-      "Повторите заявление",
+      "Type the pledge",
     ),
     "disclaimerSoftwareContent": MessageLookupByLibrary.simpleMessage(
-      "Программа — это клиент сетевого прокси с открытым исходным кодом на основе ядра Clash.Meta (mihomo). Она предоставляет только локальные инструменты: управление конфигурациями, маршрутизацию по правилам и пересылку трафика.",
+      "The Software is the dedicated client for Babel Host, modified from the open-source FlClash project and the Clash.Meta (mihomo) core. After you sign in, it fetches your subscription from the Babel Host server and handles rule-based routing and traffic forwarding on your device.\n\nThe Service is only available to accounts created by the administrator and is not sold to the public.",
     ),
     "disclaimerSoftwareTitle": MessageLookupByLibrary.simpleMessage(
-      "Характер программы",
+      "Software and service",
     ),
     "disclaimerThirdPartyContent": MessageLookupByLibrary.simpleMessage(
-      "Ссылки на подписки, файлы конфигурации, наборы правил, скрипты, внешние ресурсы и внешние ссылки предоставляются третьими лицами. Разработчики не могут проверять и не проверяют их законность, точность, безопасность и доступность и не дают на них никаких гарантий.\n\nУтечка данных, финансовые потери, блокировка аккаунта или иной ущерб, вызванные сторонним контентом, урегулируются между вами и третьим лицом; разработчики не несут за это никакой ответственности.",
+      "Some nodes are operated by third-party providers, and your traffic passes through their servers. Babel Host cannot control their logging or security practices.\n\nPrefer websites that use HTTPS, and do not send unencrypted passwords, identity documents or payment details through the proxy. Babel Host is not liable for data leaks or other losses caused by third-party nodes.",
     ),
     "disclaimerThirdPartyTitle": MessageLookupByLibrary.simpleMessage(
-      "Сторонний контент",
+      "Nodes and third parties",
     ),
     "disclaimerUsageContent": MessageLookupByLibrary.simpleMessage(
-      "Любая коммерческая деятельность с использованием Программы, включая платное распространение, продажу в комплекте или использование в составе коммерческого сервиса, не связана с разработчиками Программы, которые её не одобряют, не поддерживают и не гарантируют.\n\nВы сами отвечаете за соблюдение законов страны или региона, где находитесь, и несёте последствия любого незаконного использования Программы.",
+      "Your account is for your own use only and may not be lent, sold or shared. If the administrator finds abuse, unusual traffic or a breach of this notice, they may disable the account or sign devices out without prior notice.\n\nThe Service may be interrupted by maintenance, network faults or upstream issues. Continuous availability is not guaranteed, nor is access to any particular website or app.",
     ),
     "disclaimerUsageTitle": MessageLookupByLibrary.simpleMessage(
-      "Об использовании",
+      "Account and use",
     ),
     "disclaimerWarrantyContent": MessageLookupByLibrary.simpleMessage(
-      "Программа предоставляется «как есть» и «по мере доступности», без каких-либо явных или подразумеваемых гарантий, включая, помимо прочего, гарантии товарной пригодности, пригодности для определённой цели, ненарушения прав, бесперебойной работы, отсутствия ошибок и уязвимостей.\n\nРазработчики не гарантируют, что Программа будет соответствовать вашим потребностям или работать без сбоев и ошибок.",
+      "The Software and the Service are provided \"as is\" and \"as available\", without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, and uninterrupted, error-free or secure operation.",
     ),
     "disclaimerWarrantyTitle": MessageLookupByLibrary.simpleMessage(
-      "Отсутствие гарантий",
+      "No warranty",
     ),
     "disconnected": MessageLookupByLibrary.simpleMessage("Отключено"),
     "discoverNewVersion": MessageLookupByLibrary.simpleMessage(

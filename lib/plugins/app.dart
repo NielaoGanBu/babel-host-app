@@ -225,6 +225,13 @@ class App {
     return methodChannel.invokeMethod<int>('installPackage', {'path': path});
   }
 
+  /// Where Android's always-on VPN and "block connections without VPN"
+  /// switches live.
+  Future<bool?> openVpnSettings() async {
+    if (!Platform.isAndroid) return false;
+    return methodChannel.invokeMethod<bool>('openVpnSettings');
+  }
+
   Future<bool?> openAppSettings() async {
     if (!Platform.isAndroid) return false;
     return methodChannel.invokeMethod<bool>('openAppSettings');

@@ -2331,60 +2331,60 @@ class AppLocalizations {
     return Intl.message('Disclaimer', name: 'disclaimer', desc: '', args: []);
   }
 
-  /// `Before using FlClash ("the Software"), please read this statement carefully and make sure you understand it. Tapping "Agree" means you have read and understood what follows. If you do not want to continue, tap "Exit".`
+  /// `Before using the Babel Host client (the "Software") and the Babel Host service (the "Service"), please read this notice carefully. Tap "Agree" to confirm that you have read and understood it, or "Exit" if you do not agree.`
   String get disclaimerDesc {
     return Intl.message(
-      'Before using FlClash ("the Software"), please read this statement carefully and make sure you understand it. Tapping "Agree" means you have read and understood what follows. If you do not want to continue, tap "Exit".',
+      'Before using the Babel Host client (the "Software") and the Babel Host service (the "Service"), please read this notice carefully. Tap "Agree" to confirm that you have read and understood it, or "Exit" if you do not agree.',
       name: 'disclaimerDesc',
       desc: '',
       args: [],
     );
   }
 
-  /// `Nature of the software`
+  /// `Software and service`
   String get disclaimerSoftwareTitle {
     return Intl.message(
-      'Nature of the software',
+      'Software and service',
       name: 'disclaimerSoftwareTitle',
       desc: '',
       args: [],
     );
   }
 
-  /// `The Software is an open-source network proxy client built on the Clash.Meta (mihomo) core. It only provides local tooling such as configuration management, rule-based routing, and traffic forwarding.`
+  /// `The Software is the dedicated client for Babel Host, modified from the open-source FlClash project and the Clash.Meta (mihomo) core. After you sign in, it fetches your subscription from the Babel Host server and handles rule-based routing and traffic forwarding on your device.\n\nThe Service is only available to accounts created by the administrator and is not sold to the public.`
   String get disclaimerSoftwareContent {
     return Intl.message(
-      'The Software is an open-source network proxy client built on the Clash.Meta (mihomo) core. It only provides local tooling such as configuration management, rule-based routing, and traffic forwarding.',
+      'The Software is the dedicated client for Babel Host, modified from the open-source FlClash project and the Clash.Meta (mihomo) core. After you sign in, it fetches your subscription from the Babel Host server and handles rule-based routing and traffic forwarding on your device.\n\nThe Service is only available to accounts created by the administrator and is not sold to the public.',
       name: 'disclaimerSoftwareContent',
       desc: '',
       args: [],
     );
   }
 
-  /// `The Software itself does not provide any proxy server, node, subscription, or network access service, and has no partnership, agency, or guarantee relationship with any provider of such services.`
+  /// `I will follow the laws where I live, will not use Babel Host for anything illegal, and accept the consequences of using this software and service.`
   String get disclaimerNoServiceStatement {
     return Intl.message(
-      'The Software itself does not provide any proxy server, node, subscription, or network access service, and has no partnership, agency, or guarantee relationship with any provider of such services.',
+      'I will follow the laws where I live, will not use Babel Host for anything illegal, and accept the consequences of using this software and service.',
       name: 'disclaimerNoServiceStatement',
       desc: '',
       args: [],
     );
   }
 
-  /// `About use`
+  /// `Account and use`
   String get disclaimerUsageTitle {
     return Intl.message(
-      'About use',
+      'Account and use',
       name: 'disclaimerUsageTitle',
       desc: '',
       args: [],
     );
   }
 
-  /// `Any commercial activity anyone carries out with the Software, including paid distribution, bundled sales, or use as part of a commercial service, is unrelated to the Software's developers, who do not endorse, support, or guarantee it.\n\nYou are responsible for complying with the laws where you live, and you bear the consequences of any unlawful use of the Software.`
+  /// `Your account is for your own use only and may not be lent, sold or shared. If the administrator finds abuse, unusual traffic or a breach of this notice, they may disable the account or sign devices out without prior notice.\n\nThe Service may be interrupted by maintenance, network faults or upstream issues. Continuous availability is not guaranteed, nor is access to any particular website or app.`
   String get disclaimerUsageContent {
     return Intl.message(
-      'Any commercial activity anyone carries out with the Software, including paid distribution, bundled sales, or use as part of a commercial service, is unrelated to the Software\'s developers, who do not endorse, support, or guarantee it.\n\nYou are responsible for complying with the laws where you live, and you bear the consequences of any unlawful use of the Software.',
+      'Your account is for your own use only and may not be lent, sold or shared. If the administrator finds abuse, unusual traffic or a breach of this notice, they may disable the account or sign devices out without prior notice.\n\nThe Service may be interrupted by maintenance, network faults or upstream issues. Continuous availability is not guaranteed, nor is access to any particular website or app.',
       name: 'disclaimerUsageContent',
       desc: '',
       args: [],
@@ -2401,30 +2401,30 @@ class AppLocalizations {
     );
   }
 
-  /// `You are responsible for making sure that using the Software is lawful where you live, and you alone bear the legal responsibility for everything you do with it and its consequences.\n\nThe subscriptions, nodes, and configurations you import are your own choice. Whether their source is lawful, their content is safe, and their service is reliable is a matter between you and their providers.`
+  /// `You are responsible for making sure that using the Software and the Service is legal where you are, and you alone bear the legal consequences of how you use them.\n\nKeep your password safe. You are responsible for anything that happens when someone else uses your account or device.`
   String get disclaimerResponsibilityContent {
     return Intl.message(
-      'You are responsible for making sure that using the Software is lawful where you live, and you alone bear the legal responsibility for everything you do with it and its consequences.\n\nThe subscriptions, nodes, and configurations you import are your own choice. Whether their source is lawful, their content is safe, and their service is reliable is a matter between you and their providers.',
+      'You are responsible for making sure that using the Software and the Service is legal where you are, and you alone bear the legal consequences of how you use them.\n\nKeep your password safe. You are responsible for anything that happens when someone else uses your account or device.',
       name: 'disclaimerResponsibilityContent',
       desc: '',
       args: [],
     );
   }
 
-  /// `Third-party content`
+  /// `Nodes and third parties`
   String get disclaimerThirdPartyTitle {
     return Intl.message(
-      'Third-party content',
+      'Nodes and third parties',
       name: 'disclaimerThirdPartyTitle',
       desc: '',
       args: [],
     );
   }
 
-  /// `Subscription links, configuration files, rule sets, scripts, external resources, and external links are all provided by third parties. The developers cannot and do not review or guarantee their legality, accuracy, security, or availability.\n\nAny data leak, financial loss, account ban, or other loss caused by third-party content is to be settled between you and the third party; the developers bear no responsibility for it.`
+  /// `Some nodes are operated by third-party providers, and your traffic passes through their servers. Babel Host cannot control their logging or security practices.\n\nPrefer websites that use HTTPS, and do not send unencrypted passwords, identity documents or payment details through the proxy. Babel Host is not liable for data leaks or other losses caused by third-party nodes.`
   String get disclaimerThirdPartyContent {
     return Intl.message(
-      'Subscription links, configuration files, rule sets, scripts, external resources, and external links are all provided by third parties. The developers cannot and do not review or guarantee their legality, accuracy, security, or availability.\n\nAny data leak, financial loss, account ban, or other loss caused by third-party content is to be settled between you and the third party; the developers bear no responsibility for it.',
+      'Some nodes are operated by third-party providers, and your traffic passes through their servers. Babel Host cannot control their logging or security practices.\n\nPrefer websites that use HTTPS, and do not send unencrypted passwords, identity documents or payment details through the proxy. Babel Host is not liable for data leaks or other losses caused by third-party nodes.',
       name: 'disclaimerThirdPartyContent',
       desc: '',
       args: [],
@@ -2441,10 +2441,10 @@ class AppLocalizations {
     );
   }
 
-  /// `The Software is provided "as is" and "as available", without warranty of any kind, express or implied, including but not limited to warranties of merchantability, fitness for a particular purpose, non-infringement, uninterrupted availability, freedom from errors, or freedom from security vulnerabilities.\n\nThe developers do not guarantee that the Software will meet your needs or that it will run without interruption or error.`
+  /// `The Software and the Service are provided "as is" and "as available", without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, and uninterrupted, error-free or secure operation.`
   String get disclaimerWarrantyContent {
     return Intl.message(
-      'The Software is provided "as is" and "as available", without warranty of any kind, express or implied, including but not limited to warranties of merchantability, fitness for a particular purpose, non-infringement, uninterrupted availability, freedom from errors, or freedom from security vulnerabilities.\n\nThe developers do not guarantee that the Software will meet your needs or that it will run without interruption or error.',
+      'The Software and the Service are provided "as is" and "as available", without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, and uninterrupted, error-free or secure operation.',
       name: 'disclaimerWarrantyContent',
       desc: '',
       args: [],
@@ -2461,30 +2461,30 @@ class AppLocalizations {
     );
   }
 
-  /// `To the maximum extent permitted by applicable law, neither the developers nor any contributor shall be liable for any direct, indirect, incidental, special, punitive, or consequential damages arising from the use of or inability to use the Software, including but not limited to data loss, device damage, network failures, business interruption, lost profits, or any resulting legal dispute, even if advised of the possibility of such damages.`
+  /// `To the fullest extent permitted by law, the operators of Babel Host, the developers of the Software and the contributors to upstream projects such as FlClash are not liable for any direct, indirect, incidental, special or consequential damages arising from the use of, or inability to use, the Software or the Service, including data loss, device damage, network problems, account bans, service interruption or resulting legal disputes.`
   String get disclaimerLiabilityContent {
     return Intl.message(
-      'To the maximum extent permitted by applicable law, neither the developers nor any contributor shall be liable for any direct, indirect, incidental, special, punitive, or consequential damages arising from the use of or inability to use the Software, including but not limited to data loss, device damage, network failures, business interruption, lost profits, or any resulting legal dispute, even if advised of the possibility of such damages.',
+      'To the fullest extent permitted by law, the operators of Babel Host, the developers of the Software and the contributors to upstream projects such as FlClash are not liable for any direct, indirect, incidental, special or consequential damages arising from the use of, or inability to use, the Software or the Service, including data loss, device damage, network problems, account bans, service interruption or resulting legal disputes.',
       name: 'disclaimerLiabilityContent',
       desc: '',
       args: [],
     );
   }
 
-  /// `Data collection and privacy`
+  /// `Data and privacy`
   String get disclaimerPrivacyTitle {
     return Intl.message(
-      'Data collection and privacy',
+      'Data and privacy',
       name: 'disclaimerPrivacyTitle',
       desc: '',
       args: [],
     );
   }
 
-  /// `The Software does not collect or upload your subscription URLs, node details, configuration content, visited websites, connection records, traffic content, or logs. This data stays on your device and the developers have no access to it.\n\nThe Software only reaches the network when you use a feature that needs it, such as fetching the subscription URL you provided when updating a profile, or contacting GitHub when checking for updates.\n\nThe Software includes no analytics or crash reporting service on any platform.`
+  /// `When you sign in, the Software sends your username, password, device name and operating system to the Babel Host server over HTTPS. The server records your signed-in devices, last sync time and subscription fetch times for device management; you can review and sign out devices under "My devices" on the website. The website's access logs record request IP addresses and times, as usual, for troubleshooting and abuse prevention.\n\nThe Software does not upload the sites you visit, your connections, traffic or logs; they stay on your device. It contains no analytics or crash reporting, and update checks only contact the Babel Host website.`
   String get disclaimerPrivacyContent {
     return Intl.message(
-      'The Software does not collect or upload your subscription URLs, node details, configuration content, visited websites, connection records, traffic content, or logs. This data stays on your device and the developers have no access to it.\n\nThe Software only reaches the network when you use a feature that needs it, such as fetching the subscription URL you provided when updating a profile, or contacting GitHub when checking for updates.\n\nThe Software includes no analytics or crash reporting service on any platform.',
+      'When you sign in, the Software sends your username, password, device name and operating system to the Babel Host server over HTTPS. The server records your signed-in devices, last sync time and subscription fetch times for device management; you can review and sign out devices under "My devices" on the website. The website\'s access logs record request IP addresses and times, as usual, for troubleshooting and abuse prevention.\n\nThe Software does not upload the sites you visit, your connections, traffic or logs; they stay on your device. It contains no analytics or crash reporting, and update checks only contact the Babel Host website.',
       name: 'disclaimerPrivacyContent',
       desc: '',
       args: [],
@@ -2501,120 +2501,120 @@ class AppLocalizations {
     );
   }
 
-  /// `The Software is open source under the GPL-3.0 license. Under that license you may run, study, modify, and distribute it; when you distribute the Software or a modified version, you must provide its source code under GPL-3.0 as well and keep the original copyright notices.\n\nThird-party components in the Software, including the Clash.Meta core, follow their own licenses. The original authors are not responsible for any problem arising from versions modified or distributed by others.`
+  /// `The Software is modified from FlClash, which is licensed under GPL-3.0, and is released under the same license. You may run, study, modify and distribute it under that license and are entitled to the corresponding source code; ask the administrator if you need it.\n\nThe Software is maintained by Babel Host and is not affiliated with the original FlClash authors. Please do not report problems with it to them.`
   String get disclaimerLicenseContent {
     return Intl.message(
-      'The Software is open source under the GPL-3.0 license. Under that license you may run, study, modify, and distribute it; when you distribute the Software or a modified version, you must provide its source code under GPL-3.0 as well and keep the original copyright notices.\n\nThird-party components in the Software, including the Clash.Meta core, follow their own licenses. The original authors are not responsible for any problem arising from versions modified or distributed by others.',
+      'The Software is modified from FlClash, which is licensed under GPL-3.0, and is released under the same license. You may run, study, modify and distribute it under that license and are entitled to the corresponding source code; ask the administrator if you need it.\n\nThe Software is maintained by Babel Host and is not affiliated with the original FlClash authors. Please do not report problems with it to them.',
       name: 'disclaimerLicenseContent',
       desc: '',
       args: [],
     );
   }
 
-  /// `Changes to this statement`
+  /// `Changes to this notice`
   String get disclaimerChangesTitle {
     return Intl.message(
-      'Changes to this statement',
+      'Changes to this notice',
       name: 'disclaimerChangesTitle',
       desc: '',
       args: [],
     );
   }
 
-  /// `This statement may be revised in later releases; each release carries the version that applies to it.`
+  /// `This notice may be revised with new versions; the text shipped with each version applies.`
   String get disclaimerChangesContent {
     return Intl.message(
-      'This statement may be revised in later releases; each release carries the version that applies to it.',
+      'This notice may be revised with new versions; the text shipped with each version applies.',
       name: 'disclaimerChangesContent',
       desc: '',
       args: [],
     );
   }
 
-  /// `Relation to the open-source license`
+  /// `Relationship to the open-source license`
   String get disclaimerAcceptTitle {
     return Intl.message(
-      'Relation to the open-source license',
+      'Relationship to the open-source license',
       name: 'disclaimerAcceptTitle',
       desc: '',
       args: [],
     );
   }
 
-  /// `This statement explains the nature, risks, and responsibilities of using the Software. It is not an additional term beyond GPL-3.0 and does not limit any right that license grants you, including to run, copy, modify, and distribute the Software. Where the two differ, GPL-3.0 prevails.`
+  /// `This notice explains the nature, risks and responsibilities of the Software and the Service. It is not an additional term beyond GPL-3.0 and does not limit any right that license grants you to run, copy, modify or distribute the Software. Where the two differ, GPL-3.0 prevails.`
   String get disclaimerAcceptContent {
     return Intl.message(
-      'This statement explains the nature, risks, and responsibilities of using the Software. It is not an additional term beyond GPL-3.0 and does not limit any right that license grants you, including to run, copy, modify, and distribute the Software. Where the two differ, GPL-3.0 prevails.',
+      'This notice explains the nature, risks and responsibilities of the Software and the Service. It is not an additional term beyond GPL-3.0 and does not limit any right that license grants you to run, copy, modify or distribute the Software. Where the two differ, GPL-3.0 prevails.',
       name: 'disclaimerAcceptContent',
       desc: '',
       args: [],
     );
   }
 
-  /// `Restate the statement`
+  /// `Type the pledge`
   String get disclaimerRestateTitle {
     return Intl.message(
-      'Restate the statement',
+      'Type the pledge',
       name: 'disclaimerRestateTitle',
       desc: '',
       args: [],
     );
   }
 
-  /// `To confirm you understand, enter the following statement in full in the field below:`
+  /// `To confirm, type the following pledge in full in the box below:`
   String get disclaimerRestateTip {
     return Intl.message(
-      'To confirm you understand, enter the following statement in full in the field below:',
+      'To confirm, type the following pledge in full in the box below:',
       name: 'disclaimerRestateTip',
       desc: '',
       args: [],
     );
   }
 
-  /// `Enter the statement above`
+  /// `Type the pledge here`
   String get disclaimerRestateHint {
     return Intl.message(
-      'Enter the statement above',
+      'Type the pledge here',
       name: 'disclaimerRestateHint',
       desc: '',
       args: [],
     );
   }
 
-  /// `Does not match the statement`
+  /// `Does not match the pledge`
   String get disclaimerRestateMismatch {
     return Intl.message(
-      'Does not match the statement',
+      'Does not match the pledge',
       name: 'disclaimerRestateMismatch',
       desc: '',
       args: [],
     );
   }
 
-  /// `Confirm the statement`
+  /// `Confirm the pledge`
   String get disclaimerAcknowledgeTitle {
     return Intl.message(
-      'Confirm the statement',
+      'Confirm the pledge',
       name: 'disclaimerAcknowledgeTitle',
       desc: '',
       args: [],
     );
   }
 
-  /// `To confirm you understand, read the following statement and check the box below:`
+  /// `To confirm, read the following pledge and tick the option below:`
   String get disclaimerAcknowledgeTip {
     return Intl.message(
-      'To confirm you understand, read the following statement and check the box below:',
+      'To confirm, read the following pledge and tick the option below:',
       name: 'disclaimerAcknowledgeTip',
       desc: '',
       args: [],
     );
   }
 
-  /// `I have read and understand this statement`
+  /// `I have read and agree to this pledge`
   String get disclaimerAcknowledgeLabel {
     return Intl.message(
-      'I have read and understand this statement',
+      'I have read and agree to this pledge',
       name: 'disclaimerAcknowledgeLabel',
       desc: '',
       args: [],

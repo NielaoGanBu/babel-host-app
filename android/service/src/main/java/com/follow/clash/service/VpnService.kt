@@ -197,6 +197,17 @@ class VpnService : SystemVpnService(), ManagedService {
                 fallbackAddress = NET_ANY6,
                 routeAll = options.routeAddress.isEmpty(),
             )
+        } else {
+            // Without an IPv6 route every app reaches the carrier's IPv6
+            // directly, which is how WebRTC leaks the real address. Route it
+            // into the tunnel instead; the core has no IPv6 there and drops it.
+            try {
+                val ipv6Address = IPV6_ADDRESS.toCIDR()
+                addAddress(ipv6Address.address, ipv6Address.prefixLength)
+                addRoute(NET_ANY6, 0)
+            } catch (_: Exception) {
+                GlobalState.log("IPv6 VPN address is not supported")
+            }
         }
     }
 
@@ -293,11 +304,13 @@ class VpnService : SystemVpnService(), ManagedService {
     }
 
     companion object {
-        // mihomo's own TUN default: 198.18.0.0/15 is benchmarking space no LAN
-        // uses, and its fake-ip pool starts at .4, past this /30.
-        private const val IPV4_ADDRESS = "198.18.0.1/30"
+        // A private range on purpose: browsers list the VPN interface as a WebRTC
+        // host candidate and hide private addresses behind mDNS (xxx.local),
+        // but 198.18.0.0/15 is not private, so it shows up as-is and leak tests
+        // flag it. fake-ip keeps using 198.18.0.1/16; only the interface moved.
+        private const val IPV4_ADDRESS = "172.19.0.1/30"
         private const val IPV6_ADDRESS = "fdfe:dcba:9876::1/126"
-        private const val DNS = "198.18.0.2"
+        private const val DNS = "172.19.0.2"
         private const val DNS6 = "fdfe:dcba:9876::2"
         private const val NET_ANY = "0.0.0.0"
         private const val NET_ANY6 = "::"

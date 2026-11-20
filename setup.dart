@@ -124,8 +124,12 @@ List<String> createFlutterBuildArgs({
   return flutterBuildArgs;
 }
 
-Map<String, String> createBuildEnvironment(String env) {
-  return {'APP_ENV': env};
+Map<String, String> createBuildEnvironment(
+  String env, {
+  Map<String, String>? environment,
+}) {
+  final server = (environment ?? Platform.environment)['BABEL_SERVER'] ?? '';
+  return {'APP_ENV': env, if (server.isNotEmpty) 'BABEL_SERVER': server};
 }
 
 /// Packages whose build hook `pubspec.yaml` turns into a no-op.

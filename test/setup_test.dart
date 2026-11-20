@@ -22,7 +22,16 @@ void main() {
     });
 
     test('Flutter build environment does not depend on Core SHA256', () {
-      expect(setup.createBuildEnvironment('dev'), {'APP_ENV': 'dev'});
+      expect(setup.createBuildEnvironment('dev', environment: const {}), {
+        'APP_ENV': 'dev',
+      });
+      expect(
+        setup.createBuildEnvironment(
+          'stable',
+          environment: const {'BABEL_SERVER': 'https://example.com'},
+        ),
+        {'APP_ENV': 'stable', 'BABEL_SERVER': 'https://example.com'},
+      );
     });
 
     test('omits verbose from flutter build args by default', () {

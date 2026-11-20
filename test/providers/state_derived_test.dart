@@ -373,12 +373,13 @@ void main() {
     final mobile = container.read(currentNavigationItemsStateProvider).value;
     expect(
       mobile.map((item) => item.label),
-      containsAll([PageLabel.dashboard, PageLabel.profiles, PageLabel.tools]),
+      containsAll([
+        PageLabel.dashboard,
+        PageLabel.requests,
+        PageLabel.profiles,
+      ]),
     );
-    expect(
-      mobile.map((item) => item.label),
-      isNot(contains(PageLabel.requests)),
-    );
+    expect(mobile.map((item) => item.label), isNot(contains(PageLabel.tools)));
 
     container
         .read(viewSizeProvider.notifier)
