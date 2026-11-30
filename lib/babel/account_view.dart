@@ -8,6 +8,7 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/views/about.dart';
+import 'package:fl_clash/views/connection/requests.dart';
 import 'package:fl_clash/views/disclaimer.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -177,6 +178,17 @@ class BabelAccountView extends ConsumerWidget {
                   subtitle: const Text('App 被关闭时也不让流量绕过代理'),
                   onTap: _showKillSwitchGuide,
                 ),
+            ],
+          ),
+          generateSection(
+            title: '诊断',
+            items: [
+              ListItem.open(
+                leading: const GlyphIcon(AppGlyphs.requests),
+                title: const Text('连接记录'),
+                subtitle: const Text('每个请求走了哪条规则、哪个节点'),
+                widget: const RequestsView(),
+              ),
             ],
           ),
           generateSection(
