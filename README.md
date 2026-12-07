@@ -96,7 +96,8 @@ Babel Host 的官方客户端，支持 **Android、Windows、macOS**。
 | 层面 | 做法 |
 |---|---|
 | 电脑端 | 连接即 TUN 模式，开启 auto-route 和 strict-route，关闭系统代理。TUN 授权被拒时直接断开，不会退回成只有系统代理的状态 |
-| Android | 强制走 VPN，禁止应用绕过 VPN（`allowBypass` 关），移除分应用代理 |
+| Android | 强制走 VPN，禁止应用绕过 VPN（`allowBypass` 关）。分应用代理的设置入口已移除，只固定排除 B 站（`tv.danmaku.bili`、概念版、HD 版，见 `babelVpnBypassPackages`）：它在 VPN 里会用公共 DNS 拿到不在运营商免流名单里的节点，IPv6 也被丢弃，看视频卡顿且不免流 |
+| 查找进程 | 强制打开，订阅里按程序名分流的规则（AI App 走 AI 出口等）才会生效 |
 | IPv6 | 内核不处理 IPv6；Android 的 VPN 照样接管 `::/0`，IPv6 流量进隧道后被丢弃，而不是从运营商网络直连出去 |
 | DNS | fake-ip，劫持所有 53 端口查询 |
 | VPN 网卡地址 | Android 用私有段 `172.19.0.1/30`（上游 FlClash 用的 `198.18.0.1` 不是私有地址，浏览器会把它原样列进 WebRTC 候选，检测站报成泄露；私有地址会被换成 `xxx.local`） |
