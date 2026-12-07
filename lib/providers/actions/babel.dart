@@ -4,6 +4,15 @@ const _babelTokenKey = 'babel.token';
 const _babelUsernameKey = 'babel.username';
 const _babelProfileIdKey = 'babel.profileId';
 
+/// Domestic apps kept outside the Android VPN. Carriers zero-rate their video
+/// only when it reaches the carrier's own CDN nodes over the carrier's DNS
+/// and IPv6, and their P2P acceleration fails behind a proxy exit.
+const babelVpnBypassPackages = [
+  'tv.danmaku.bili',
+  'com.bilibili.app.blue',
+  'tv.danmaku.bilibilihd',
+];
+
 /// The signed-in Babel Host account and the one profile it manages: the
 /// subscription the server hands out, kept current and selected.
 @Riverpod(keepAlive: true)
@@ -206,8 +215,9 @@ class BabelGuard extends _$BabelGuard {
             ipv6: false,
             allowBypass: false,
             dnsHijacking: true,
-            accessControlProps: state.accessControlProps.copyWith(
-              enable: false,
+            accessControlProps: const AccessControlProps(
+              enable: true,
+              rejectList: babelVpnBypassPackages,
             ),
           ),
         );
@@ -220,6 +230,7 @@ class BabelGuard extends _$BabelGuard {
           (state) => state.copyWith(
             ipv6: false,
             allowLan: false,
+            findProcessMode: FindProcessMode.always,
             tun: state.tun.copyWith(
               enable: system.isDesktop || state.tun.enable,
               device: appSlug,
