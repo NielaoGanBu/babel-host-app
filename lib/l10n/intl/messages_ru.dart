@@ -623,7 +623,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "customResources": MessageLookupByLibrary.simpleMessage("Пользовательские"),
     "cut": MessageLookupByLibrary.simpleMessage("Вырезать"),
     "dark": MessageLookupByLibrary.simpleMessage("Тёмная"),
-    "dashboard": MessageLookupByLibrary.simpleMessage("Панель"),
+    "dashboard": MessageLookupByLibrary.simpleMessage("Главная"),
     "dashboardAddableSection": MessageLookupByLibrary.simpleMessage(
       "Можно добавить",
     ),

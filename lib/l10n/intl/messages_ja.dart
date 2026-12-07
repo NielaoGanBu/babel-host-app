@@ -510,7 +510,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "customResources": MessageLookupByLibrary.simpleMessage("カスタム"),
     "cut": MessageLookupByLibrary.simpleMessage("切り取り"),
     "dark": MessageLookupByLibrary.simpleMessage("ダーク"),
-    "dashboard": MessageLookupByLibrary.simpleMessage("ダッシュボード"),
+    "dashboard": MessageLookupByLibrary.simpleMessage("ホーム"),
     "dashboardAddableSection": MessageLookupByLibrary.simpleMessage("追加できるカード"),
     "databaseWriteFailedTip": MessageLookupByLibrary.simpleMessage(
       "変更の保存に失敗したため、元に戻しました",

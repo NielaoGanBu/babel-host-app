@@ -642,7 +642,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "customResources": MessageLookupByLibrary.simpleMessage("Personalizado"),
     "cut": MessageLookupByLibrary.simpleMessage("Cortar"),
     "dark": MessageLookupByLibrary.simpleMessage("Oscuro"),
-    "dashboard": MessageLookupByLibrary.simpleMessage("Panel"),
+    "dashboard": MessageLookupByLibrary.simpleMessage("Inicio"),
     "dashboardAddableSection": MessageLookupByLibrary.simpleMessage(
       "Disponibles para añadir",
     ),
