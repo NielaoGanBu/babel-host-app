@@ -1,5 +1,8 @@
 part of '../action.dart';
 
+typedef UpdatePresenter =
+    Future<bool?> Function(String title, String message, String confirm);
+
 @Riverpod(keepAlive: true)
 class CommonAction extends _$CommonAction {
   CoreController get _core => ref.read(coreHandlerProvider);
@@ -83,7 +86,7 @@ class CommonAction extends _$CommonAction {
     }
   }
 
-  Future<bool> autoCheckUpdate() async {
+  Future<bool> autoCheckUpdate({UpdatePresenter? present}) async {
     if (!ref.read(appSettingProvider).autoCheckUpdate) return false;
     final Map<String, dynamic>? res;
     try {
@@ -95,7 +98,7 @@ class CommonAction extends _$CommonAction {
       );
       return false;
     }
-    await checkUpdateResultHandle(data: res);
+    await checkUpdateResultHandle(data: res, present: present);
     return res != null;
   }
 
@@ -146,19 +149,34 @@ class CommonAction extends _$CommonAction {
   Future<void> checkUpdateResultHandle({
     Map<String, dynamic>? data,
     bool isUser = false,
+    UpdatePresenter? present,
   }) async {
     if (data != null) {
-      final context = globalState.navigatorKey.currentContext!;
       final tag = data['tag_name'] as String;
       final suffix = selfUpdateSuffix;
-      final res = await dialogs.showMessage(
-        title: currentAppLocalizations.discoverNewVersion,
-        message: _releaseSpan(context, tag, data['body'] as String?),
-        confirmText: suffix == null
-            ? currentAppLocalizations.goDownload
-            : currentAppLocalizations.update,
-        cancelText: isUser ? null : currentAppLocalizations.noLongerRemind,
-      );
+      final title = currentAppLocalizations.discoverNewVersion;
+      final confirm = suffix == null
+          ? currentAppLocalizations.goDownload
+          : currentAppLocalizations.update;
+      final body = data['body'] as String?;
+      final res = present == null
+          ? await dialogs.showMessage(
+              title: title,
+              message: _releaseSpan(
+                globalState.navigatorKey.currentContext!,
+                tag,
+                body,
+              ),
+              confirmText: confirm,
+              cancelText: isUser
+                  ? null
+                  : currentAppLocalizations.noLongerRemind,
+            )
+          : await present(
+              title,
+              [tag, ...parseReleaseBody(body)].join('\n'),
+              confirm,
+            );
       if (res == true) {
         if (suffix == null) {
           _openReleasePage();
@@ -170,6 +188,12 @@ class CommonAction extends _$CommonAction {
             .read(appSettingProvider.notifier)
             .update((state) => state.copyWith(autoCheckUpdate: false));
       }
+    } else if (isUser && present != null) {
+      await present(
+        currentAppLocalizations.checkUpdate,
+        currentAppLocalizations.checkUpdateError,
+        currentAppLocalizations.close,
+      );
     } else if (isUser) {
       unawaited(
         dialogs.showAlert(

@@ -1,45 +1,48 @@
-import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/features/form/form.dart';
+import 'package:fl_clash/common/context.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'api.dart';
-import 'brand.dart';
 import 'config.dart';
+import 'tidal/ui/fields.dart';
+import 'tidal/ui/icons.dart';
+import 'tidal/ui/lens_orb.dart';
+import 'tidal/ui/primitives.dart';
+import 'tidal/ui/tokens.dart';
+import 'tidal/ui/typography.dart';
 
 class BabelLoginPage extends ConsumerStatefulWidget {
   const BabelLoginPage({super.key});
-
   @override
   ConsumerState<BabelLoginPage> createState() => _BabelLoginPageState();
 }
 
 class _BabelLoginPageState extends ConsumerState<BabelLoginPage> {
-  static const _maxCardWidth = 400.0;
-
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _usernameFocus = FocusNode();
   final _passwordFocus = FocusNode();
   bool _submitting = false;
   String? _error;
-
   @override
   void dispose() {
     _usernameController.dispose();
     _passwordController.dispose();
+    _usernameFocus.dispose();
     _passwordFocus.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
-    if (_submitting) return;
+    if (_submitting || !babelServerConfigured) return;
+    final l = context.appLocalizations;
     final username = _usernameController.text.trim();
     final password = _passwordController.text;
     if (username.isEmpty || password.isEmpty) {
-      setState(() => _error = '请输入用户名和密码');
+      setState(() => _error = l.tidalCredentials);
+      (username.isEmpty ? _usernameFocus : _passwordFocus).requestFocus();
       return;
     }
     setState(() {
@@ -48,10 +51,11 @@ class _BabelLoginPageState extends ConsumerState<BabelLoginPage> {
     });
     try {
       await ref.read(babelAccountProvider.notifier).login(username, password);
+      TextInput.finishAutofillContext();
     } on BabelApiException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } catch (_) {
-      if (mounted) setState(() => _error = '登录失败，请稍后再试');
+      if (mounted) setState(() => _error = l.tidalLoginFailed);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -59,125 +63,90 @@ class _BabelLoginPageState extends ConsumerState<BabelLoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
+    final l = context.appLocalizations;
+    final c = context.tidal;
     final configured = babelServerConfigured;
-    final error = configured ? _error : '此版本没有配置服务器地址，请从官网重新下载';
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.alphaBlend(
-              colorScheme.primary.withValues(alpha: 0.16),
-              colorScheme.surface,
-            ),
-            colorScheme.surface,
-            Color.alphaBlend(
-              colorScheme.tertiary.withValues(alpha: 0.10),
-              colorScheme.surface,
-            ),
-          ],
-          stops: const [0, 0.55, 1],
+    final wide = MediaQuery.sizeOf(context).width >= TidalSpace.desktop;
+    final art = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TidalLensOrb(state: TidalLensState.brand, size: wide ? 300 : 192),
+        Text('Babel Host', style: TidalType.brand.copyWith(color: c.ink)),
+        const SizedBox(height: 8),
+        Text(
+          l.tidalLoginHint,
+          textAlign: TextAlign.center,
+          style: TidalType.body.copyWith(color: c.muted),
         ),
+      ],
+    );
+    final form = AutofillGroup(
+      onDisposeAction: AutofillContextAction.cancel,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [
+          TidalTextField(
+            controller: _usernameController,
+            focusNode: _usernameFocus,
+            autofocus: wide,
+            readOnly: _submitting,
+            hint: l.username,
+            glyph: TidalGlyph.user,
+            clearLabel: l.tidalClear,
+            autofillHints: const [AutofillHints.username],
+            action: TextInputAction.next,
+            onSubmitted: (_) => _passwordFocus.requestFocus(),
+          ),
+          TidalSecretField(
+            controller: _passwordController,
+            focusNode: _passwordFocus,
+            hint: l.password,
+            readOnly: _submitting,
+            showLabel: l.showPassword,
+            hideLabel: l.hidePassword,
+            onSubmitted: (_) => _submit(),
+            error: configured ? _error : l.tidalNoServer,
+          ),
+          TidalButton(
+            label: l.tidalLogin,
+            busy: _submitting,
+            onPressed: configured ? _submit : null,
+          ),
+          Text(
+            l.tidalAccountHelp,
+            textAlign: TextAlign.center,
+            style: TidalType.label.copyWith(color: c.muted),
+          ),
+        ],
       ),
+    );
+    return ColoredBox(
+      color: c.canvas,
       child: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 32),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: _maxCardWidth),
-              child: AutofillGroup(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Center(child: BabelLogo(size: 72)),
-                    const SizedBox(height: 20),
-                    Text(
-                      'Babel Host',
-                      textAlign: TextAlign.center,
-                      style: AppTextStyle.title1.of(context, emphasized: true),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '登录后自动同步你的订阅，打开即可使用',
-                      textAlign: TextAlign.center,
-                      style: AppTextStyle.subheadline
-                          .of(context)
-                          .copyWith(color: colorScheme.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: 28),
-                    generateSection(
-                      items: [
-                        FormRow(
-                          title: '用户名',
-                          invalid:
-                              _error != null &&
-                              _usernameController.text.trim().isEmpty,
-                          trailing: FormRowTextField(
-                            controller: _usernameController,
-                            hintText: '请输入用户名',
-                            textInputAction: TextInputAction.next,
-                            autocorrect: false,
-                            autofocus: system.isDesktop,
-                            onFieldSubmitted: (_) =>
-                                _passwordFocus.requestFocus(),
-                          ),
-                        ),
-                        FormRow(
-                          title: '密码',
-                          invalid:
-                              _error != null &&
-                              _passwordController.text.isEmpty,
-                          trailing: FormRowSecretTextField(
-                            controller: _passwordController,
-                            focusNode: _passwordFocus,
-                            hintText: '请输入密码',
-                            textInputAction: TextInputAction.done,
-                            onFieldSubmitted: (_) => _submit(),
-                          ),
-                        ),
-                      ],
-                    ),
-                    AnimatedSize(
-                      duration: const Duration(milliseconds: 180),
-                      curve: Curves.easeOut,
-                      child: error == null
-                          ? const SizedBox(width: double.infinity)
-                          : Padding(
-                              padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
-                              child: Semantics(
-                                liveRegion: true,
-                                child: Text(
-                                  error,
-                                  style: AppTextStyle.footnote
-                                      .of(context, emphasized: true)
-                                      .copyWith(color: colorScheme.error),
-                                ),
-                              ),
-                            ),
-                    ),
-                    const SizedBox(height: 20),
-                    SizedBox(
-                      height: 48,
-                      child: FilledButton(
-                        onPressed: configured && !_submitting ? _submit : null,
-                        child: _submitting
-                            ? ActivityIndicator(color: colorScheme.onPrimary)
-                            : const Text('登录'),
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: wide ? 878 : 360),
+                child: wide
+                    ? Row(
+                        spacing: 48,
+                        children: [
+                          Expanded(child: art),
+                          Expanded(child: form),
+                        ],
+                      )
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 28,
+                        children: [art, form],
                       ),
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      '账号由管理员开通。忘记密码请联系管理员。',
-                      textAlign: TextAlign.center,
-                      style: AppTextStyle.footnote
-                          .of(context)
-                          .copyWith(color: colorScheme.onSurfaceVariant),
-                    ),
-                  ],
-                ),
               ),
             ),
           ),

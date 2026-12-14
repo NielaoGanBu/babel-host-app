@@ -2152,6 +2152,149 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("Тема"),
     "themeColor": MessageLookupByLibrary.simpleMessage("Цвет темы"),
     "themeMode": MessageLookupByLibrary.simpleMessage("Режим темы"),
+    "tidalAccountHelp": MessageLookupByLibrary.simpleMessage(
+      "Для создания аккаунта или сброса пароля обратитесь к администратору.",
+    ),
+    "tidalAll": MessageLookupByLibrary.simpleMessage("Все"),
+    "tidalAllGroups": MessageLookupByLibrary.simpleMessage("Все группы"),
+    "tidalAlways": MessageLookupByLibrary.simpleMessage(
+      "В настройках Babel Host включите постоянную VPN.",
+    ),
+    "tidalAuto": MessageLookupByLibrary.simpleMessage("Самый быстрый"),
+    "tidalBalance": MessageLookupByLibrary.simpleMessage("Балансировка"),
+    "tidalBlock": MessageLookupByLibrary.simpleMessage(
+      "Включите блокировку соединений без VPN. При обрыве доступ в интернет прекратится.",
+    ),
+    "tidalBlocked": MessageLookupByLibrary.simpleMessage("Заблокировано"),
+    "tidalClear": MessageLookupByLibrary.simpleMessage("Очистить"),
+    "tidalCloseAll": MessageLookupByLibrary.simpleMessage("Закрыть все"),
+    "tidalCloseHint": MessageLookupByLibrary.simpleMessage(
+      "Закрыть все подключения? Передача данных прервётся.",
+    ),
+    "tidalConnectHint": MessageLookupByLibrary.simpleMessage(
+      "Нажмите кнопку питания для подключения",
+    ),
+    "tidalConnecting": MessageLookupByLibrary.simpleMessage("Подключение"),
+    "tidalCredentials": MessageLookupByLibrary.simpleMessage(
+      "Введите имя пользователя и пароль",
+    ),
+    "tidalCurrent": MessageLookupByLibrary.simpleMessage("Текущий узел"),
+    "tidalDefault": MessageLookupByLibrary.simpleMessage("По умолчанию"),
+    "tidalDirectEmpty": MessageLookupByLibrary.simpleMessage(
+      "В прямом режиме правила и узлы не используются.",
+    ),
+    "tidalDirectHint": MessageLookupByLibrary.simpleMessage(
+      "Все запросы идут в обход прокси.",
+    ),
+    "tidalDisconnected": MessageLookupByLibrary.simpleMessage(
+      "Нет подключения",
+    ),
+    "tidalError": MessageLookupByLibrary.simpleMessage(
+      "Ошибка. Повторите попытку.",
+    ),
+    "tidalExit": MessageLookupByLibrary.simpleMessage("Выходной IP"),
+    "tidalExitHint": MessageLookupByLibrary.simpleMessage(
+      "Данные о выходе появятся после проверки.",
+    ),
+    "tidalFailed": MessageLookupByLibrary.simpleMessage("Сбой подключения"),
+    "tidalFallback": MessageLookupByLibrary.simpleMessage("Резервирование"),
+    "tidalFastest": MessageLookupByLibrary.simpleMessage("Самый быстрый узел"),
+    "tidalGlobalHint": MessageLookupByLibrary.simpleMessage(
+      "Все запросы идут через прокси.",
+    ),
+    "tidalGroup": MessageLookupByLibrary.simpleMessage("Группа"),
+    "tidalHide": MessageLookupByLibrary.simpleMessage("Скрыть тайм-ауты"),
+    "tidalKillSwitch": MessageLookupByLibrary.simpleMessage(
+      "Блокировка при обрыве",
+    ),
+    "tidalLastSync": MessageLookupByLibrary.simpleMessage(
+      "Последняя синхронизация",
+    ),
+    "tidalLatency": MessageLookupByLibrary.simpleMessage("По задержке"),
+    "tidalLeak": MessageLookupByLibrary.simpleMessage("Проверка утечек WebRTC"),
+    "tidalLeakHint": MessageLookupByLibrary.simpleMessage(
+      "Сравните публичный IP на странице теста с выходным IP. При различии проверьте настройки браузера и VPN.",
+    ),
+    "tidalLive": MessageLookupByLibrary.simpleMessage("Активные"),
+    "tidalLogin": MessageLookupByLibrary.simpleMessage("Войти"),
+    "tidalLoginFailed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось войти. Повторите попытку позже.",
+    ),
+    "tidalLoginHint": MessageLookupByLibrary.simpleMessage(
+      "При входе подписка синхронизируется автоматически",
+    ),
+    "tidalLogout": MessageLookupByLibrary.simpleMessage("Выйти"),
+    "tidalLogoutHint": MessageLookupByLibrary.simpleMessage(
+      "Выйти, отключиться и удалить подписку с устройства?",
+    ),
+    "tidalManual": MessageLookupByLibrary.simpleMessage("Вручную"),
+    "tidalMe": MessageLookupByLibrary.simpleMessage("Профиль"),
+    "tidalNeedsSync": MessageLookupByLibrary.simpleMessage(
+      "Нужна синхронизация",
+    ),
+    "tidalNoServer": MessageLookupByLibrary.simpleMessage(
+      "Адрес сервера не задан. Загрузите приложение с официального сайта.",
+    ),
+    "tidalNodes": MessageLookupByLibrary.simpleMessage("Узлы"),
+    "tidalNotice": MessageLookupByLibrary.simpleMessage("Объявление сервера"),
+    "tidalOpenTest": MessageLookupByLibrary.simpleMessage("Открыть тест"),
+    "tidalPass": MessageLookupByLibrary.simpleMessage("Пропустить"),
+    "tidalPauseHint": MessageLookupByLibrary.simpleMessage(
+      "Система приостановила VPN. При возобновлении он подключится автоматически.",
+    ),
+    "tidalPaused": MessageLookupByLibrary.simpleMessage("Приостановлено"),
+    "tidalProtected": MessageLookupByLibrary.simpleMessage("Защищено"),
+    "tidalProxied": MessageLookupByLibrary.simpleMessage("Через прокси"),
+    "tidalRecent": MessageLookupByLibrary.simpleMessage("Недавние"),
+    "tidalRecords": MessageLookupByLibrary.simpleMessage("Журнал подключений"),
+    "tidalReject": MessageLookupByLibrary.simpleMessage("Блокировать"),
+    "tidalRelay": MessageLookupByLibrary.simpleMessage("Ретрансляция"),
+    "tidalResetPin": MessageLookupByLibrary.simpleMessage(
+      "Закреплено · Вернуть автовыбор",
+    ),
+    "tidalRuleHint": MessageLookupByLibrary.simpleMessage(
+      "Правила определяют, какие запросы идут через прокси, а какие напрямую.",
+    ),
+    "tidalSafety": MessageLookupByLibrary.simpleMessage(
+      "Безопасность и защита от утечек",
+    ),
+    "tidalScopedVpn": MessageLookupByLibrary.simpleMessage(
+      "VPN активна с исключениями для приложений или маршрутов",
+    ),
+    "tidalSearchRecords": MessageLookupByLibrary.simpleMessage(
+      "Домен, IP, процесс, правило или цепочка",
+    ),
+    "tidalSettings": MessageLookupByLibrary.simpleMessage(
+      "Открыть настройки VPN",
+    ),
+    "tidalShowIp": MessageLookupByLibrary.simpleMessage("Показать IP"),
+    "tidalSmart": MessageLookupByLibrary.simpleMessage("Умная маршрутизация"),
+    "tidalStatus": MessageLookupByLibrary.simpleMessage(
+      "Сведения о подключении",
+    ),
+    "tidalStop": MessageLookupByLibrary.simpleMessage("Отключить"),
+    "tidalStrict": MessageLookupByLibrary.simpleMessage(
+      "Строгая маршрутизация активна",
+    ),
+    "tidalSync": MessageLookupByLibrary.simpleMessage("Синхронизировать"),
+    "tidalSyncHint": MessageLookupByLibrary.simpleMessage(
+      "Синхронизируйте подписку в профиле",
+    ),
+    "tidalSynced": MessageLookupByLibrary.simpleMessage("Синхронизировано"),
+    "tidalSyncing": MessageLookupByLibrary.simpleMessage(
+      "Синхронизация подписки…",
+    ),
+    "tidalTest": MessageLookupByLibrary.simpleMessage("Проверить группу"),
+    "tidalTunnel": MessageLookupByLibrary.simpleMessage("Состояние туннеля"),
+    "tidalUnconfirmed": MessageLookupByLibrary.simpleMessage(
+      "Выход не подтверждён",
+    ),
+    "tidalVerifying": MessageLookupByLibrary.simpleMessage(
+      "Проверка выходного IP",
+    ),
+    "tidalVpn": MessageLookupByLibrary.simpleMessage(
+      "Полное туннелирование VPN активно",
+    ),
     "tight": MessageLookupByLibrary.simpleMessage("Плотный"),
     "time": MessageLookupByLibrary.simpleMessage("Время"),
     "timeToFirstByte": MessageLookupByLibrary.simpleMessage(

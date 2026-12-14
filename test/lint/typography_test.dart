@@ -24,11 +24,13 @@ void main() {
     final offenders = <String>[];
 
     for (final entity in sourceEntities()) {
-      final path = p.relative(entity.path);
+      final path = p.relative(entity.path).replaceAll('\\', '/');
       if (entity is! File || !path.endsWith('.dart') || _isGenerated(path)) {
         continue;
       }
-      final checksSize = !_editorSizes.any(path.startsWith);
+      final checksSize =
+          path != 'lib/babel/tidal/ui/typography.dart' &&
+          !_editorSizes.any(path.startsWith);
       final lines = entity.readAsLinesSync();
       for (var i = 0; i < lines.length; i++) {
         final line = lines[i];

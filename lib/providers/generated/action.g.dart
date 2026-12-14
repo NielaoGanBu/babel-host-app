@@ -40,7 +40,7 @@ final class CommonActionProvider extends $NotifierProvider<CommonAction, void> {
   }
 }
 
-String _$commonActionHash() => r'd21ed9918ad86a934258690665f158a21ce3fca7';
+String _$commonActionHash() => r'73994ffc7007602c041a60a561497ee066f0a66c';
 
 abstract class _$CommonAction extends $Notifier<void> {
   void build();
@@ -398,7 +398,7 @@ final class ProxiesActionProvider
   }
 }
 
-String _$proxiesActionHash() => r'09ba0ec4e7776a78aebca8ed2c54579bfdc59f8c';
+String _$proxiesActionHash() => r'3fa616ba3a06b9eeb28da42458994311f09cf756';
 
 abstract class _$ProxiesAction extends $Notifier<void> {
   void build();
@@ -874,7 +874,7 @@ final class BabelAccountProvider
   }
 }
 
-String _$babelAccountHash() => r'644ab5189f632cbf9eca5eb5e41f18c80be10524';
+String _$babelAccountHash() => r'16d8aaa1103556a72b4b95c1d0383b9165e5e534';
 
 /// The signed-in Babel Host account and the one profile it manages: the
 /// subscription the server hands out, kept current and selected.
@@ -938,7 +938,7 @@ final class BabelGuardProvider extends $NotifierProvider<BabelGuard, void> {
   }
 }
 
-String _$babelGuardHash() => r'85e343dd56b0eeb45932784e7c8a9b1e4991815a';
+String _$babelGuardHash() => r'fabc1cb63ab703c3d23bc3369a31b0462f7dd792';
 
 /// Keeps every connection inside the tunnel so WebRTC cannot reach the
 /// network around the proxy. The screens that changed these settings are

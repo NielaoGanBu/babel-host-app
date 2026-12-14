@@ -9072,6 +9072,621 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Sign in`
+  String get tidalLogin {
+    return Intl.message('Sign in', name: 'tidalLogin', desc: '', args: []);
+  }
+
+  /// `Your subscription syncs when you sign in`
+  String get tidalLoginHint {
+    return Intl.message(
+      'Your subscription syncs when you sign in',
+      name: 'tidalLoginHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Contact your administrator for an account or to reset your password.`
+  String get tidalAccountHelp {
+    return Intl.message(
+      'Contact your administrator for an account or to reset your password.',
+      name: 'tidalAccountHelp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter your username and password`
+  String get tidalCredentials {
+    return Intl.message(
+      'Enter your username and password',
+      name: 'tidalCredentials',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sign-in failed. Try again later.`
+  String get tidalLoginFailed {
+    return Intl.message(
+      'Sign-in failed. Try again later.',
+      name: 'tidalLoginFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This build has no server address. Download it again from the official website.`
+  String get tidalNoServer {
+    return Intl.message(
+      'This build has no server address. Download it again from the official website.',
+      name: 'tidalNoServer',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nodes`
+  String get tidalNodes {
+    return Intl.message('Nodes', name: 'tidalNodes', desc: '', args: []);
+  }
+
+  /// `Account`
+  String get tidalMe {
+    return Intl.message('Account', name: 'tidalMe', desc: '', args: []);
+  }
+
+  /// `Server notice`
+  String get tidalNotice {
+    return Intl.message(
+      'Server notice',
+      name: 'tidalNotice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sync required`
+  String get tidalNeedsSync {
+    return Intl.message(
+      'Sync required',
+      name: 'tidalNeedsSync',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Syncing subscription…`
+  String get tidalSyncing {
+    return Intl.message(
+      'Syncing subscription…',
+      name: 'tidalSyncing',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sync your subscription in Account`
+  String get tidalSyncHint {
+    return Intl.message(
+      'Sync your subscription in Account',
+      name: 'tidalSyncHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not connected`
+  String get tidalDisconnected {
+    return Intl.message(
+      'Not connected',
+      name: 'tidalDisconnected',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connecting`
+  String get tidalConnecting {
+    return Intl.message(
+      'Connecting',
+      name: 'tidalConnecting',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Checking exit IP`
+  String get tidalVerifying {
+    return Intl.message(
+      'Checking exit IP',
+      name: 'tidalVerifying',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Protected`
+  String get tidalProtected {
+    return Intl.message(
+      'Protected',
+      name: 'tidalProtected',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Exit unconfirmed`
+  String get tidalUnconfirmed {
+    return Intl.message(
+      'Exit unconfirmed',
+      name: 'tidalUnconfirmed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Paused`
+  String get tidalPaused {
+    return Intl.message('Paused', name: 'tidalPaused', desc: '', args: []);
+  }
+
+  /// `Connection failed`
+  String get tidalFailed {
+    return Intl.message(
+      'Connection failed',
+      name: 'tidalFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tap power to connect`
+  String get tidalConnectHint {
+    return Intl.message(
+      'Tap power to connect',
+      name: 'tidalConnectHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The system paused the VPN. It will reconnect when resumed.`
+  String get tidalPauseHint {
+    return Intl.message(
+      'The system paused the VPN. It will reconnect when resumed.',
+      name: 'tidalPauseHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Rules decide which requests use the proxy and which go direct.`
+  String get tidalRuleHint {
+    return Intl.message(
+      'Rules decide which requests use the proxy and which go direct.',
+      name: 'tidalRuleHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `All requests use the proxy.`
+  String get tidalGlobalHint {
+    return Intl.message(
+      'All requests use the proxy.',
+      name: 'tidalGlobalHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `All requests bypass the proxy.`
+  String get tidalDirectHint {
+    return Intl.message(
+      'All requests bypass the proxy.',
+      name: 'tidalDirectHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Exit IP`
+  String get tidalExit {
+    return Intl.message('Exit IP', name: 'tidalExit', desc: '', args: []);
+  }
+
+  /// `Show IP`
+  String get tidalShowIp {
+    return Intl.message('Show IP', name: 'tidalShowIp', desc: '', args: []);
+  }
+
+  /// `Exit details appear after verification.`
+  String get tidalExitHint {
+    return Intl.message(
+      'Exit details appear after verification.',
+      name: 'tidalExitHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Current node`
+  String get tidalCurrent {
+    return Intl.message(
+      'Current node',
+      name: 'tidalCurrent',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `All groups`
+  String get tidalAllGroups {
+    return Intl.message(
+      'All groups',
+      name: 'tidalAllGroups',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Disconnect`
+  String get tidalStop {
+    return Intl.message('Disconnect', name: 'tidalStop', desc: '', args: []);
+  }
+
+  /// `Clear`
+  String get tidalClear {
+    return Intl.message('Clear', name: 'tidalClear', desc: '', args: []);
+  }
+
+  /// `Connection details`
+  String get tidalStatus {
+    return Intl.message(
+      'Connection details',
+      name: 'tidalStatus',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Direct mode bypasses routing rules and nodes.`
+  String get tidalDirectEmpty {
+    return Intl.message(
+      'Direct mode bypasses routing rules and nodes.',
+      name: 'tidalDirectEmpty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Smart routing`
+  String get tidalSmart {
+    return Intl.message(
+      'Smart routing',
+      name: 'tidalSmart',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Manual`
+  String get tidalManual {
+    return Intl.message('Manual', name: 'tidalManual', desc: '', args: []);
+  }
+
+  /// `Fastest`
+  String get tidalAuto {
+    return Intl.message('Fastest', name: 'tidalAuto', desc: '', args: []);
+  }
+
+  /// `Failover`
+  String get tidalFallback {
+    return Intl.message('Failover', name: 'tidalFallback', desc: '', args: []);
+  }
+
+  /// `Load balancing`
+  String get tidalBalance {
+    return Intl.message(
+      'Load balancing',
+      name: 'tidalBalance',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Relay`
+  String get tidalRelay {
+    return Intl.message('Relay', name: 'tidalRelay', desc: '', args: []);
+  }
+
+  /// `Pinned · Return to auto`
+  String get tidalResetPin {
+    return Intl.message(
+      'Pinned · Return to auto',
+      name: 'tidalResetPin',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Group`
+  String get tidalGroup {
+    return Intl.message('Group', name: 'tidalGroup', desc: '', args: []);
+  }
+
+  /// `Block`
+  String get tidalReject {
+    return Intl.message('Block', name: 'tidalReject', desc: '', args: []);
+  }
+
+  /// `Pass`
+  String get tidalPass {
+    return Intl.message('Pass', name: 'tidalPass', desc: '', args: []);
+  }
+
+  /// `All`
+  String get tidalAll {
+    return Intl.message('All', name: 'tidalAll', desc: '', args: []);
+  }
+
+  /// `Fastest node`
+  String get tidalFastest {
+    return Intl.message(
+      'Fastest node',
+      name: 'tidalFastest',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Default order`
+  String get tidalDefault {
+    return Intl.message(
+      'Default order',
+      name: 'tidalDefault',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Lowest latency`
+  String get tidalLatency {
+    return Intl.message(
+      'Lowest latency',
+      name: 'tidalLatency',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hide timeouts`
+  String get tidalHide {
+    return Intl.message('Hide timeouts', name: 'tidalHide', desc: '', args: []);
+  }
+
+  /// `Test group`
+  String get tidalTest {
+    return Intl.message('Test group', name: 'tidalTest', desc: '', args: []);
+  }
+
+  /// `Sync now`
+  String get tidalSync {
+    return Intl.message('Sync now', name: 'tidalSync', desc: '', args: []);
+  }
+
+  /// `Last sync`
+  String get tidalLastSync {
+    return Intl.message('Last sync', name: 'tidalLastSync', desc: '', args: []);
+  }
+
+  /// `Synced`
+  String get tidalSynced {
+    return Intl.message('Synced', name: 'tidalSynced', desc: '', args: []);
+  }
+
+  /// `Security and leak protection`
+  String get tidalSafety {
+    return Intl.message(
+      'Security and leak protection',
+      name: 'tidalSafety',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tunnel status`
+  String get tidalTunnel {
+    return Intl.message(
+      'Tunnel status',
+      name: 'tidalTunnel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Strict routing active`
+  String get tidalStrict {
+    return Intl.message(
+      'Strict routing active',
+      name: 'tidalStrict',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Full-tunnel VPN active`
+  String get tidalVpn {
+    return Intl.message(
+      'Full-tunnel VPN active',
+      name: 'tidalVpn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `WebRTC leak test`
+  String get tidalLeak {
+    return Intl.message(
+      'WebRTC leak test',
+      name: 'tidalLeak',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Compare the public IP on the test page with the exit IP. If they differ, check your browser and VPN settings.`
+  String get tidalLeakHint {
+    return Intl.message(
+      'Compare the public IP on the test page with the exit IP. If they differ, check your browser and VPN settings.',
+      name: 'tidalLeakHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Open test page`
+  String get tidalOpenTest {
+    return Intl.message(
+      'Open test page',
+      name: 'tidalOpenTest',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Kill switch`
+  String get tidalKillSwitch {
+    return Intl.message(
+      'Kill switch',
+      name: 'tidalKillSwitch',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Open settings next to Babel Host and enable Always-on VPN.`
+  String get tidalAlways {
+    return Intl.message(
+      'Open settings next to Babel Host and enable Always-on VPN.',
+      name: 'tidalAlways',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enable Block connections without VPN. Internet access stops if the VPN disconnects.`
+  String get tidalBlock {
+    return Intl.message(
+      'Enable Block connections without VPN. Internet access stops if the VPN disconnects.',
+      name: 'tidalBlock',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Open VPN settings`
+  String get tidalSettings {
+    return Intl.message(
+      'Open VPN settings',
+      name: 'tidalSettings',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sign out`
+  String get tidalLogout {
+    return Intl.message('Sign out', name: 'tidalLogout', desc: '', args: []);
+  }
+
+  /// `Sign out, disconnect and remove the subscription from this device?`
+  String get tidalLogoutHint {
+    return Intl.message(
+      'Sign out, disconnect and remove the subscription from this device?',
+      name: 'tidalLogoutHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connection records`
+  String get tidalRecords {
+    return Intl.message(
+      'Connection records',
+      name: 'tidalRecords',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Live`
+  String get tidalLive {
+    return Intl.message('Live', name: 'tidalLive', desc: '', args: []);
+  }
+
+  /// `Recent`
+  String get tidalRecent {
+    return Intl.message('Recent', name: 'tidalRecent', desc: '', args: []);
+  }
+
+  /// `Proxied`
+  String get tidalProxied {
+    return Intl.message('Proxied', name: 'tidalProxied', desc: '', args: []);
+  }
+
+  /// `Blocked`
+  String get tidalBlocked {
+    return Intl.message('Blocked', name: 'tidalBlocked', desc: '', args: []);
+  }
+
+  /// `Close all`
+  String get tidalCloseAll {
+    return Intl.message('Close all', name: 'tidalCloseAll', desc: '', args: []);
+  }
+
+  /// `Close all live connections? Active transfers will stop.`
+  String get tidalCloseHint {
+    return Intl.message(
+      'Close all live connections? Active transfers will stop.',
+      name: 'tidalCloseHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Search host, IP, process, rule or chain`
+  String get tidalSearchRecords {
+    return Intl.message(
+      'Search host, IP, process, rule or chain',
+      name: 'tidalSearchRecords',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Operation failed. Try again.`
+  String get tidalError {
+    return Intl.message(
+      'Operation failed. Try again.',
+      name: 'tidalError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `VPN active with app or route exceptions`
+  String get tidalScopedVpn {
+    return Intl.message(
+      'VPN active with app or route exceptions',
+      name: 'tidalScopedVpn',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

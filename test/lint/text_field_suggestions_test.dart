@@ -8,7 +8,10 @@ final _passwordInputType = RegExp(
   r'\benableSuggestions:\s*false\b|\bTextInputType\.visiblePassword\b',
 );
 
-const _secretFields = {'lib/features/form/form_row.dart'};
+const _secretFields = {
+  'lib/features/form/form_row.dart',
+  'lib/babel/tidal/ui/fields.dart',
+};
 
 void main() {
   test('only secret fields ask Android for a password keyboard', () {
@@ -18,7 +21,7 @@ void main() {
       if (entity is! File ||
           !entity.path.endsWith('.dart') ||
           entity.path.contains('/generated/') ||
-          _secretFields.contains(entity.path)) {
+          _secretFields.contains(entity.path.replaceAll('\\', '/'))) {
         continue;
       }
       final lines = entity.readAsLinesSync();

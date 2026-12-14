@@ -2211,6 +2211,149 @@ class MessageLookup extends MessageLookupByLibrary {
     "theme": MessageLookupByLibrary.simpleMessage("Tema"),
     "themeColor": MessageLookupByLibrary.simpleMessage("Color del tema"),
     "themeMode": MessageLookupByLibrary.simpleMessage("Modo del tema"),
+    "tidalAccountHelp": MessageLookupByLibrary.simpleMessage(
+      "Contacta con el administrador para crear una cuenta o restablecer tu contraseña.",
+    ),
+    "tidalAll": MessageLookupByLibrary.simpleMessage("Todo"),
+    "tidalAllGroups": MessageLookupByLibrary.simpleMessage("Todos los grupos"),
+    "tidalAlways": MessageLookupByLibrary.simpleMessage(
+      "Abre los ajustes de Babel Host y activa VPN siempre activa.",
+    ),
+    "tidalAuto": MessageLookupByLibrary.simpleMessage("Más rápido"),
+    "tidalBalance": MessageLookupByLibrary.simpleMessage("Balanceo de carga"),
+    "tidalBlock": MessageLookupByLibrary.simpleMessage(
+      "Activa Bloquear conexiones sin VPN. Sin VPN no habrá acceso a Internet.",
+    ),
+    "tidalBlocked": MessageLookupByLibrary.simpleMessage("Bloqueado"),
+    "tidalClear": MessageLookupByLibrary.simpleMessage("Borrar"),
+    "tidalCloseAll": MessageLookupByLibrary.simpleMessage("Cerrar todas"),
+    "tidalCloseHint": MessageLookupByLibrary.simpleMessage(
+      "¿Cerrar todas las conexiones? Se detendrán las transferencias activas.",
+    ),
+    "tidalConnectHint": MessageLookupByLibrary.simpleMessage(
+      "Pulsa el botón de encendido para conectar",
+    ),
+    "tidalConnecting": MessageLookupByLibrary.simpleMessage("Conectando"),
+    "tidalCredentials": MessageLookupByLibrary.simpleMessage(
+      "Introduce tu nombre de usuario y contraseña",
+    ),
+    "tidalCurrent": MessageLookupByLibrary.simpleMessage("Nodo actual"),
+    "tidalDefault": MessageLookupByLibrary.simpleMessage("Orden original"),
+    "tidalDirectEmpty": MessageLookupByLibrary.simpleMessage(
+      "El modo directo omite las reglas y los nodos.",
+    ),
+    "tidalDirectHint": MessageLookupByLibrary.simpleMessage(
+      "Todas las solicitudes omiten el proxy.",
+    ),
+    "tidalDisconnected": MessageLookupByLibrary.simpleMessage("Sin conexión"),
+    "tidalError": MessageLookupByLibrary.simpleMessage(
+      "Error. Inténtalo de nuevo.",
+    ),
+    "tidalExit": MessageLookupByLibrary.simpleMessage("IP de salida"),
+    "tidalExitHint": MessageLookupByLibrary.simpleMessage(
+      "Los datos de salida aparecerán tras la verificación.",
+    ),
+    "tidalFailed": MessageLookupByLibrary.simpleMessage("Error de conexión"),
+    "tidalFallback": MessageLookupByLibrary.simpleMessage("Conmutación"),
+    "tidalFastest": MessageLookupByLibrary.simpleMessage("Nodo más rápido"),
+    "tidalGlobalHint": MessageLookupByLibrary.simpleMessage(
+      "Todas las solicitudes usan el proxy.",
+    ),
+    "tidalGroup": MessageLookupByLibrary.simpleMessage("Grupo"),
+    "tidalHide": MessageLookupByLibrary.simpleMessage("Ocultar sin respuesta"),
+    "tidalKillSwitch": MessageLookupByLibrary.simpleMessage(
+      "Bloqueo al desconectar",
+    ),
+    "tidalLastSync": MessageLookupByLibrary.simpleMessage(
+      "Última sincronización",
+    ),
+    "tidalLatency": MessageLookupByLibrary.simpleMessage("Menor latencia"),
+    "tidalLeak": MessageLookupByLibrary.simpleMessage("Prueba de fugas WebRTC"),
+    "tidalLeakHint": MessageLookupByLibrary.simpleMessage(
+      "Compara la IP pública de la prueba con la IP de salida. Si difieren, revisa el navegador y la VPN.",
+    ),
+    "tidalLive": MessageLookupByLibrary.simpleMessage("En vivo"),
+    "tidalLogin": MessageLookupByLibrary.simpleMessage("Iniciar sesión"),
+    "tidalLoginFailed": MessageLookupByLibrary.simpleMessage(
+      "No se pudo iniciar sesión. Inténtalo más tarde.",
+    ),
+    "tidalLoginHint": MessageLookupByLibrary.simpleMessage(
+      "Tu suscripción se sincroniza al iniciar sesión",
+    ),
+    "tidalLogout": MessageLookupByLibrary.simpleMessage("Cerrar sesión"),
+    "tidalLogoutHint": MessageLookupByLibrary.simpleMessage(
+      "¿Cerrar sesión, desconectar y eliminar la suscripción de este dispositivo?",
+    ),
+    "tidalManual": MessageLookupByLibrary.simpleMessage("Manual"),
+    "tidalMe": MessageLookupByLibrary.simpleMessage("Cuenta"),
+    "tidalNeedsSync": MessageLookupByLibrary.simpleMessage(
+      "Sincronización pendiente",
+    ),
+    "tidalNoServer": MessageLookupByLibrary.simpleMessage(
+      "Falta la dirección del servidor. Descarga la aplicación del sitio oficial.",
+    ),
+    "tidalNodes": MessageLookupByLibrary.simpleMessage("Nodos"),
+    "tidalNotice": MessageLookupByLibrary.simpleMessage("Aviso del servidor"),
+    "tidalOpenTest": MessageLookupByLibrary.simpleMessage("Abrir prueba"),
+    "tidalPass": MessageLookupByLibrary.simpleMessage("Permitir"),
+    "tidalPauseHint": MessageLookupByLibrary.simpleMessage(
+      "El sistema pausó la VPN. Se reconectará al reanudarse.",
+    ),
+    "tidalPaused": MessageLookupByLibrary.simpleMessage("En pausa"),
+    "tidalProtected": MessageLookupByLibrary.simpleMessage("Protegido"),
+    "tidalProxied": MessageLookupByLibrary.simpleMessage("Por proxy"),
+    "tidalRecent": MessageLookupByLibrary.simpleMessage("Recientes"),
+    "tidalRecords": MessageLookupByLibrary.simpleMessage(
+      "Registro de conexiones",
+    ),
+    "tidalReject": MessageLookupByLibrary.simpleMessage("Bloquear"),
+    "tidalRelay": MessageLookupByLibrary.simpleMessage("Relevo"),
+    "tidalResetPin": MessageLookupByLibrary.simpleMessage(
+      "Fijado · Volver a automático",
+    ),
+    "tidalRuleHint": MessageLookupByLibrary.simpleMessage(
+      "Las reglas determinan qué solicitudes usan el proxy o la conexión directa.",
+    ),
+    "tidalSafety": MessageLookupByLibrary.simpleMessage(
+      "Seguridad y protección contra fugas",
+    ),
+    "tidalScopedVpn": MessageLookupByLibrary.simpleMessage(
+      "VPN activa con excepciones de aplicaciones o rutas",
+    ),
+    "tidalSearchRecords": MessageLookupByLibrary.simpleMessage(
+      "Buscar dominio, IP, proceso, regla o cadena",
+    ),
+    "tidalSettings": MessageLookupByLibrary.simpleMessage(
+      "Abrir ajustes de VPN",
+    ),
+    "tidalShowIp": MessageLookupByLibrary.simpleMessage("Mostrar IP"),
+    "tidalSmart": MessageLookupByLibrary.simpleMessage(
+      "Enrutamiento inteligente",
+    ),
+    "tidalStatus": MessageLookupByLibrary.simpleMessage("Detalles de conexión"),
+    "tidalStop": MessageLookupByLibrary.simpleMessage("Desconectar"),
+    "tidalStrict": MessageLookupByLibrary.simpleMessage(
+      "Enrutamiento estricto activo",
+    ),
+    "tidalSync": MessageLookupByLibrary.simpleMessage("Sincronizar"),
+    "tidalSyncHint": MessageLookupByLibrary.simpleMessage(
+      "Sincroniza tu suscripción en Cuenta",
+    ),
+    "tidalSynced": MessageLookupByLibrary.simpleMessage("Sincronizado"),
+    "tidalSyncing": MessageLookupByLibrary.simpleMessage(
+      "Sincronizando suscripción…",
+    ),
+    "tidalTest": MessageLookupByLibrary.simpleMessage("Probar grupo"),
+    "tidalTunnel": MessageLookupByLibrary.simpleMessage("Estado del túnel"),
+    "tidalUnconfirmed": MessageLookupByLibrary.simpleMessage(
+      "Salida sin confirmar",
+    ),
+    "tidalVerifying": MessageLookupByLibrary.simpleMessage(
+      "Verificando IP de salida",
+    ),
+    "tidalVpn": MessageLookupByLibrary.simpleMessage(
+      "VPN de túnel completo activa",
+    ),
     "tight": MessageLookupByLibrary.simpleMessage("Ajustado"),
     "time": MessageLookupByLibrary.simpleMessage("Hora"),
     "timeToFirstByte": MessageLookupByLibrary.simpleMessage(

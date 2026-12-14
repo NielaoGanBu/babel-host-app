@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:fl_clash/babel/tidal/screens/terms.dart';
+import 'package:fl_clash/babel/tidal/ui/overlays.dart';
 import 'package:fl_clash/common/boot_guard.dart';
 import 'package:fl_clash/common/boot_record.dart';
 import 'package:fl_clash/common/common.dart';
@@ -14,7 +16,6 @@ import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
-import 'package:fl_clash/views/disclaimer.dart';
 import 'package:fl_clash/views/navigation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
@@ -153,7 +154,6 @@ class Bootstrap {
       _container.read(profilesActionProvider.notifier).autoUpdateProfiles(),
     );
     unawaited(clearUpdateDownloads());
-    unawaited(_container.read(commonActionProvider.notifier).autoCheckUpdate());
     unawaited(
       autoLaunch?.updateStatus(_container.read(appSettingProvider).autoLaunch),
     );
@@ -167,6 +167,19 @@ class Bootstrap {
       return;
     }
     await _showCrashRecoveryTip();
+    unawaited(
+      _container
+          .read(commonActionProvider.notifier)
+          .autoCheckUpdate(
+            present: (title, message, confirm) => TidalDialog.choice(
+              globalState.navigatorKey.currentContext!,
+              title: title,
+              message: message,
+              confirmLabel: confirm,
+              cancelLabel: currentAppLocalizations.noLongerRemind,
+            ),
+          ),
+    );
     await _container.read(coreActionProvider.notifier).startCore();
     if (!_bootDecision.isDegraded) {
       await _container.read(setupActionProvider.notifier).initStatus();
@@ -238,7 +251,13 @@ class Bootstrap {
       return true;
     }
     final isDisclaimerAccepted =
-        _isDisclaimerAcceptedByEnvironment || await requestDisclaimerConsent();
+        _isDisclaimerAcceptedByEnvironment ||
+        await globalState.navigatorKey.currentState!.push<bool>(
+              PageRouteBuilder<bool>(
+                pageBuilder: (_, _, _) => const TidalConsentPage(),
+              ),
+            ) ==
+            true;
     if (!isDisclaimerAccepted) {
       await _container.read(systemActionProvider.notifier).handleExit();
       return false;

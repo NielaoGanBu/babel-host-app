@@ -1,11 +1,12 @@
-import 'package:fl_clash/pages/home.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'login_page.dart';
 import 'models.dart';
+import 'tidal/shell.dart';
+import 'tidal/ui/lens_orb.dart';
+import 'tidal/ui/tokens.dart';
 
 class BabelGate extends ConsumerWidget {
   const BabelGate({super.key});
@@ -15,19 +16,27 @@ class BabelGate extends ConsumerWidget {
     final status = ref.watch(
       babelAccountProvider.select((state) => state.status),
     );
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 240),
-      child: switch (status) {
-        BabelAccountStatus.restoring => ColoredBox(
-          key: const ValueKey('restoring'),
-          color: context.colorScheme.surface,
-          child: const SizedBox.expand(),
+    final colors = ref.watch(currentBrightnessProvider) == Brightness.dark
+        ? TidalColors.dark
+        : TidalColors.light;
+    return TidalTheme(
+      colors: colors,
+      child: ColoredBox(
+        color: colors.canvas,
+        child: TickerMode(
+          enabled: ref.watch(appVisibleProvider),
+          child: AnimatedSwitcher(
+            duration: TidalMotion.of(context, TidalMotion.press),
+            child: switch (status) {
+              BabelAccountStatus.restoring => const Center(
+                child: TidalLensOrb(state: TidalLensState.brand, size: 112),
+              ),
+              BabelAccountStatus.loggedOut => const BabelLoginPage(),
+              BabelAccountStatus.loggedIn => const TidalShell(),
+            },
+          ),
         ),
-        BabelAccountStatus.loggedOut => const BabelLoginPage(
-          key: ValueKey('login'),
-        ),
-        BabelAccountStatus.loggedIn => const HomePage(key: ValueKey('home')),
-      },
+      ),
     );
   }
 }
