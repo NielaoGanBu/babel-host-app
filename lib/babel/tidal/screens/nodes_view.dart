@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart' show lowerBound;
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -5,11 +6,13 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:prism_ui/builder.dart' show WidthBuilder;
 import 'package:prism_ui/inherited.dart' show sheetScrollController;
 import 'package:prism_ui/prism_list.dart';
 
 import '../state.dart';
 import '../ui/fields.dart';
+import '../ui/glass_dock.dart';
 import '../ui/icons.dart';
 import '../ui/overlays.dart';
 import '../ui/primitives.dart';
@@ -34,26 +37,63 @@ class TidalNodesView extends ConsumerStatefulWidget {
   ConsumerState<TidalNodesView> createState() => _TidalNodesViewState();
 }
 
-class _TidalNodesViewState extends ConsumerState<TidalNodesView> {
+class _TidalNodesViewState extends ConsumerState<TidalNodesView>
+    with AutomaticKeepAliveClientMixin {
   final _search = TextEditingController();
+  final _focus = FocusNode();
+  late final ScrollController _scroll;
+  final _list = ListController();
+  final _anchor = GlobalKey();
+  final _expanded = <String, bool>{};
+  final _searchExpanded = <String, bool>{};
+  final _regions = <String, String>{};
+  late String? _target = widget.initialGroupName;
+  late String? _pending = widget.initialGroupName;
+  bool _searching = false, _filters = false;
+  VoidCallback? _dismiss;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
     super.initState();
+    _scroll = sheetScrollController(context);
     _search.text = ref.read(queryProvider(QueryTag.proxies));
+    _searching = _search.text.isNotEmpty;
     _search.addListener(_searchChanged);
+    final initial = _target;
+    if (initial != null && _searching) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _target == initial) _show(initial);
+      });
+    }
   }
 
-  final _focus = FocusNode();
-  late String? _target = widget.initialGroupName;
-  String? _region;
-  VoidCallback? _dismiss;
+  @override
+  void didUpdateWidget(TidalNodesView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final name = widget.initialGroupName;
+    if (name != null && name != oldWidget.initialGroupName) {
+      _target = _pending = name;
+      _expanded[name] = true;
+      _searching = false;
+      _regions.remove(name);
+      if (_search.text.isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _target == name) _show(name);
+        });
+      }
+    }
+  }
 
   @override
   void dispose() {
     _dismiss?.call();
     _search.dispose();
     _focus.dispose();
+    _scroll.dispose();
+    _list.dispose();
     super.dispose();
   }
 
@@ -61,41 +101,55 @@ class _TidalNodesViewState extends ConsumerState<TidalNodesView> {
     final query = _search.text.trim();
     final provider = queryProvider(QueryTag.proxies);
     if (ref.read(provider) == query) return;
-    _region = null;
+    _regions.clear();
+    _searchExpanded.clear();
+    if (_scroll.hasClients) _scroll.jumpTo(0);
     ref.read(provider.notifier).value = query;
   }
 
-  void _show(String name, {bool reset = false}) {
+  void _show(String name, {bool reset = true}) {
     if (reset) _search.clear();
     _focus.unfocus();
     setState(() {
-      _target = name;
-      _region = null;
+      _target = _pending = name;
+      if (reset) _searching = false;
+      _expansion[name] = true;
+      _regions.remove(name);
     });
     ref.read(proxiesActionProvider.notifier).updateCurrentGroupName(name);
   }
 
-  Future<void> _overview(String? current) async {
-    final l = context.appLocalizations;
-    final name = await TidalSheet.show<String>(
-      context,
-      title: l.tidalAllGroups,
-      closeLabel: l.close,
-      scrollable: false,
-      builder: (context) => Consumer(
-        builder: (context, ref, _) => _GroupStrip(
-          groups: ref.watch(visibleGroupsStateProvider).value,
-          current: current,
-          vertical: true,
-          onSelect: (name) => Navigator.pop(context, name),
-        ),
-      ),
-    );
-    if (mounted &&
-        name != null &&
-        ref.read(visibleGroupsStateProvider).value.getGroup(name) != null) {
-      _show(name, reset: true);
-    }
+  void _reveal(int index, String name) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          _pending != name ||
+          !_list.isAttached ||
+          !_scroll.hasClients) {
+        return;
+      }
+      _pending = null;
+      void align() {
+        if (!mounted || _target != name || !_scroll.hasClients) return;
+        final header = _anchor.currentContext?.findRenderObject();
+        if (header == null || !header.attached) return;
+        _scroll.position.ensureVisible(
+          header,
+          duration: TidalMotion.of(context, TidalMotion.panel),
+          curve: Curves.easeOutCubic,
+        );
+      }
+
+      if (_anchor.currentContext != null) {
+        align();
+      } else {
+        _list.jumpToItem(
+          index: index,
+          scrollController: _scroll,
+          alignment: .22,
+        );
+        WidgetsBinding.instance.addPostFrameCallback((_) => align());
+      }
+    });
   }
 
   void _select(Group group, String name, {bool toggle = true}) {
@@ -120,15 +174,18 @@ class _TidalNodesViewState extends ConsumerState<TidalNodesView> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final c = context.tidal;
     final l = context.appLocalizations;
-    final direct = ref.watch(tidalModeProvider) == Mode.direct;
+    final mode = ref.watch(tidalModeProvider);
+    final direct = mode == Mode.direct;
     final visible = ref.watch(visibleGroupsStateProvider).value;
     final groups = ref.watch(tidalNodeGroupsProvider);
+    final bottom = widget.panel ? 24.0 : TidalGlassDock.clearance(context);
     if (direct || visible.isEmpty) {
       return Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(22),
+          padding: EdgeInsets.fromLTRB(22, 22, 22, bottom),
           child: Column(
             spacing: 18,
             children: [
@@ -142,7 +199,7 @@ class _TidalNodesViewState extends ConsumerState<TidalNodesView> {
                 textAlign: TextAlign.center,
                 style: TidalType.body.copyWith(color: c.muted),
               ),
-              if (direct)
+              if (mode != Mode.rule)
                 TidalChip(
                   label: l.tidalSmart,
                   selected: true,
@@ -159,114 +216,275 @@ class _TidalNodesViewState extends ConsumerState<TidalNodesView> {
     final profileName = ref.watch(
       currentProfileProvider.select((p) => p?.currentGroupName),
     );
-    final group =
-        groups.getGroup(_target ?? profileName ?? '') ?? groups.firstOrNull;
-    final wide =
-        !widget.panel && MediaQuery.sizeOf(context).width >= TidalSpace.desktop;
-    final strip = _GroupStrip(
-      groups: groups,
-      current: group?.name,
-      vertical: wide,
-      onSelect: _show,
-    );
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: TidalTextField(
-                controller: _search,
-                focusNode: _focus,
-                hint: l.search,
-                glyph: TidalGlyph.search,
-                clearLabel: l.clearSearch,
-              ),
-            ),
-            if (visible.length > 1)
-              TidalIconButton(
-                glyph: TidalGlyph.filter,
-                tooltip: l.tidalAllGroups,
-                color: c.blue,
-                onPressed: () => _overview(group?.name),
-              ),
-          ],
-        ),
-        if (!wide && group != null)
-          SizedBox(
-            height: MediaQuery.textScalerOf(context).scale(44) + 22,
-            child: strip,
-          ),
-        Expanded(
-          child: group == null
-              ? Center(
-                  child: Text(
-                    l.noSearchResults,
-                    style: TidalType.body.copyWith(color: c.muted),
-                  ),
-                )
-              : _Choices(
-                  key: ValueKey(group.name),
-                  group: group,
-                  region: _region,
-                  onRegion: (region) => setState(() => _region = region),
-                  onSelect: (name) => _select(group, name),
-                  onFastest: (name) => _select(group, name, toggle: false),
-                  onOpen: (name) => _show(name, reset: true),
-                ),
-        ),
-      ],
-    );
+    final active =
+        groups.getGroup(_target ?? profileName ?? '')?.name ??
+        groups.firstOrNull?.name;
+    final all = ref.watch(currentGroupsStateProvider).value;
+    final style = ref.watch(proxiesStyleSettingProvider);
+    final sorted = style.sortType == ProxiesSortType.delay;
     return Padding(
       padding: widget.panel
           ? EdgeInsets.zero
-          : const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: wide
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 20,
-              children: [
-                SizedBox(
-                  width: 256,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 14,
-                    children: [
-                      Text(
-                        l.tidalAllGroups,
-                        style: TidalType.title.copyWith(color: c.ink),
-                      ),
-                      Expanded(child: strip),
-                    ],
+          : const EdgeInsets.fromLTRB(14, 6, 14, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            spacing: 3,
+            children: [
+              if (!widget.panel)
+                Text(
+                  l.tidalNodes,
+                  style: TidalType.title.copyWith(color: c.ink),
+                ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 6),
+                  child: Text(
+                    l.tidalGroupCount(groups.length),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TidalType.caption.copyWith(color: c.muted),
                   ),
                 ),
-                Expanded(child: content),
+              ),
+              TidalIconButton(
+                glyph: _searching ? TidalGlyph.close : TidalGlyph.search,
+                tooltip: _searching ? l.clearSearch : l.search,
+                onPressed: () {
+                  setState(() => _searching = !_searching);
+                  if (!_searching) {
+                    _focus.unfocus();
+                    _search.clear();
+                  }
+                },
+              ),
+              TidalIconButton(
+                glyph: TidalGlyph.filter,
+                tooltip: '${l.sort} · ${l.filter}',
+                color: _filters || sorted || style.hideTimeoutProxies
+                    ? c.blue
+                    : c.muted,
+                onPressed: () => setState(() => _filters = !_filters),
+              ),
+              _TestButton(groups: groups),
+            ],
+          ),
+          AnimatedSize(
+            duration: TidalMotion.of(context, TidalMotion.press),
+            alignment: Alignment.topCenter,
+            curve: Curves.easeOut,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_searching)
+                  TidalTextField(
+                    controller: _search,
+                    focusNode: _focus,
+                    autofocus: true,
+                    hint: l.search,
+                    glyph: TidalGlyph.search,
+                    clearLabel: l.clearSearch,
+                  ),
+                if (_filters)
+                  Wrap(
+                    children: [
+                      TidalChip(
+                        label: sorted ? l.tidalLatency : l.tidalDefault,
+                        glyph: TidalGlyph.swap,
+                        selected: sorted,
+                        onPressed: () => ref
+                            .read(proxiesStyleSettingProvider.notifier)
+                            .update(
+                              (s) => s.copyWith(
+                                sortType: sorted
+                                    ? ProxiesSortType.none
+                                    : ProxiesSortType.delay,
+                              ),
+                            ),
+                      ),
+                      TidalChip(
+                        label: l.tidalHide,
+                        selected: style.hideTimeoutProxies,
+                        glyph: style.hideTimeoutProxies
+                            ? TidalGlyph.check
+                            : TidalGlyph.filter,
+                        onPressed: () => ref
+                            .read(proxiesStyleSettingProvider.notifier)
+                            .update(
+                              (s) => s.copyWith(
+                                hideTimeoutProxies: !s.hideTimeoutProxies,
+                              ),
+                            ),
+                      ),
+                    ],
+                  ),
               ],
-            )
-          : content,
+            ),
+          ),
+          if (groups.length > 3)
+            _Anchors(
+              groups: groups,
+              current: active,
+              onSelect: (name) => _show(name, reset: false),
+            ),
+          Expanded(
+            child: groups.isEmpty
+                ? Center(
+                    child: Text(
+                      l.noSearchResults,
+                      style: TidalType.body.copyWith(color: c.muted),
+                    ),
+                  )
+                : WidthBuilder(
+                    builder: (_, width) =>
+                        _groupList(groups, all, active, width, bottom),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Map<String, bool> get _expansion =>
+      _search.text.trim().isEmpty ? _expanded : _searchExpanded;
+
+  Widget _groupList(
+    List<Group> groups,
+    List<Group> all,
+    String? active,
+    double width,
+    double bottom,
+  ) {
+    final columns =
+        widget.panel || MediaQuery.sizeOf(context).width < TidalSpace.desktop
+        ? 2
+        : width >= 980
+        ? 4
+        : width >= 700
+        ? 3
+        : 2;
+    final small =
+        all.fold<int>(0, (n, g) => n + g.all.length) <= 36 ||
+        (all.length <= 10 && all.every((g) => g.all.length <= 8));
+    final searching = _search.text.trim().isNotEmpty;
+    final sections = <_GroupSection>[];
+    final ends = <int>[];
+    var count = 0;
+    for (final group in groups) {
+      final name = group.name;
+      final full = all.getGroup(name) ?? group;
+      final open =
+          full.all.length > 1 &&
+          (_expansion[name] ?? (searching || small || name == active));
+      final region = _regions[name];
+      final choices =
+          open && region != null && regionsFor(full).contains(region)
+          ? group.all.where((p) => nodeRegion(p) == region).toList()
+          : group.all;
+      if (_pending == name) _reveal(count, name);
+      sections.add((
+        group: group,
+        full: full,
+        choices: choices,
+        open: open,
+        first: count,
+      ));
+      count += 1 + (open ? (choices.length + columns - 1) ~/ columns : 0);
+      ends.add(count - 1);
+    }
+    return CustomScrollView(
+      controller: _scroll,
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      slivers: [
+        SliverPrismList(
+          listController: _list,
+          estimatedItemExtent: 82,
+          itemCount: count,
+          itemBuilder: (_, index) {
+            final section = sections[lowerBound(ends, index)];
+            if (section.first == index) return _header(section);
+            final start = (index - section.first - 1) * columns;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                spacing: 7,
+                children: [
+                  for (var i = start; i < start + columns; i++)
+                    Expanded(
+                      child: i >= section.choices.length
+                          ? const SizedBox.shrink()
+                          : _NodeTile(
+                              group: section.group,
+                              proxy: section.choices[i],
+                              onOpen: _show,
+                              onSelect: (name) => _select(section.group, name),
+                            ),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+        SliverToBoxAdapter(child: SizedBox(height: bottom)),
+      ],
+    );
+  }
+
+  Widget _header(_GroupSection section) {
+    final name = section.group.name;
+    return _Header(
+      key: name == _target ? _anchor : ValueKey(name),
+      group: section.group,
+      full: section.full,
+      choices: section.choices,
+      open: section.open,
+      multiple: section.full.all.length > 1,
+      region: _regions[name],
+      onRegion: (code) => setState(() {
+        if (code == null) {
+          _regions.remove(name);
+        } else {
+          _regions[name] = code;
+        }
+      }),
+      onToggle: () {
+        if (section.open) {
+          setState(() => _expansion[name] = false);
+        } else {
+          _show(name, reset: false);
+        }
+      },
+      onSelect: (proxy) => _select(section.group, proxy, toggle: false),
+      onOpen: _show,
     );
   }
 }
 
-class _GroupStrip extends StatefulWidget {
-  const _GroupStrip({
+typedef _GroupSection = ({
+  Group group,
+  Group full,
+  List<Proxy> choices,
+  bool open,
+  int first,
+});
+
+class _Anchors extends StatefulWidget {
+  const _Anchors({
     required this.groups,
     required this.current,
-    required this.vertical,
     required this.onSelect,
   });
   final List<Group> groups;
   final String? current;
-  final bool vertical;
   final ValueChanged<String> onSelect;
   @override
-  State<_GroupStrip> createState() => _GroupStripState();
+  State<_Anchors> createState() => _AnchorsState();
 }
 
-class _GroupStripState extends State<_GroupStrip> {
+class _AnchorsState extends State<_Anchors> {
   late final _scroll = sheetScrollController(context);
-  (int, double, bool)? _last;
+  int? _last;
   @override
   void dispose() {
     _scroll.dispose();
@@ -275,269 +493,337 @@ class _GroupStripState extends State<_GroupStrip> {
 
   @override
   Widget build(BuildContext context) {
-    final extent = widget.vertical
-        ? MediaQuery.textScalerOf(context).scale(44) + 28
-        : 178.0;
+    const extent = 110.0;
     final index = widget.groups.indexWhere((g) => g.name == widget.current);
-    final location = (index, extent, widget.vertical);
-    if (index >= 0 && _last != location) {
-      _last = location;
+    if (_last != index && index >= 0) {
+      _last = index;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !_scroll.hasClients || location != _last) return;
-        final position = _scroll.position;
-        final start = extent * index;
-        if (start < position.pixels ||
-            start + extent > position.pixels + position.viewportDimension) {
-          _scroll.jumpTo(
-            (start - (position.viewportDimension - extent) / 2).clamp(
-              0.0,
-              position.maxScrollExtent,
-            ),
-          );
-        }
+        if (!mounted || !_scroll.hasClients || index != _last) return;
+        final p = _scroll.position;
+        final offset = (extent * (index + .5) - p.viewportDimension / 2).clamp(
+          0.0,
+          p.maxScrollExtent,
+        );
+        if (offset != p.pixels) _scroll.jumpTo(offset);
       });
     }
-    return PrismListView(
-      controller: _scroll,
-      scrollDirection: widget.vertical ? Axis.vertical : Axis.horizontal,
-      itemExtent: extent,
-      itemCount: widget.groups.length,
-      itemBuilder: (context, i) {
-        final group = widget.groups[i];
-        final c = context.tidal;
-        final active = group.name == widget.current;
-        return Padding(
-          padding: const EdgeInsets.all(3),
-          child: TidalPressable(
-            selected: active,
-            onPressed: () => widget.onSelect(group.name),
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                shape: TidalRadius.shape(TidalRadius.control),
-                color: active ? c.active : c.fill,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 3,
-                  children: [
-                    Text(
-                      group.name,
+    return SizedBox(
+      height: MediaQuery.textScalerOf(context).scale(18) + 20,
+      child: PrismListView(
+        scrollDirection: Axis.horizontal,
+        controller: _scroll,
+        itemExtent: extent,
+        itemCount: widget.groups.length,
+        itemBuilder: (context, i) {
+          final name = widget.groups[i].name;
+          final c = context.tidal;
+          return Padding(
+            padding: const EdgeInsets.only(right: 5, bottom: 5),
+            child: TidalPressable(
+              key: ValueKey(('anchor', name)),
+              onPressed: () => widget.onSelect(name),
+              selected: i == index,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  shape: TidalRadius.shape(TidalRadius.pill),
+                  color: i == index ? c.active : c.fill,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Center(
+                    child: Text(
+                      name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TidalType.body.copyWith(
-                        color: active ? c.blue : c.ink,
+                      style: TidalType.label.copyWith(
+                        color: i == index ? c.blue : c.muted,
                       ),
                     ),
-                    Row(
-                      spacing: 6,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            _typeLabel(context.appLocalizations, group.type),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TidalType.label.copyWith(color: c.violet),
-                          ),
-                        ),
-                        Expanded(
-                          child: Consumer(
-                            builder: (context, ref, _) {
-                              final now = ref.watch(
-                                selectedProxyNameProvider(group.name),
-                              );
-                              return Text(
-                                now == null || now.isEmpty
-                                    ? '× ${group.all.length}'
-                                    : now,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TidalType.label.copyWith(color: c.muted),
-                              );
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
 
-class _Choices extends ConsumerWidget {
-  const _Choices({
+class _TestButton extends ConsumerWidget {
+  const _TestButton({this.group, this.groups});
+  final Group? group;
+  final List<Group>? groups;
+
+  Future<void> _test(WidgetRef ref) async {
+    final actions = ref.read(proxiesActionProvider.notifier);
+    if (group != null) {
+      await actions.delayTestPageGroup(group!.name);
+      return;
+    }
+    final testing = ref.read(delayTestingGroupsProvider.notifier);
+    final targets = groups!.where((g) => testing.start(g.name)).toList();
+    try {
+      await actions.delayTestGroups(targets);
+    } finally {
+      for (final g in targets) {
+        testing.stop(g.name);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.tidal;
+    final l = context.appLocalizations;
+    final busy = ref.watch(
+      delayTestingGroupsProvider.select(
+        (s) => group == null ? s.isNotEmpty : s.contains(group!.name),
+      ),
+    );
+    final cancel =
+        busy ||
+        (group == null &&
+            ref.watch(pendingDelayTestsProvider.select((s) => s.isNotEmpty)));
+    return TidalIconButton(
+      glyph: cancel ? TidalGlyph.close : TidalGlyph.speed,
+      color: cancel ? c.failure : c.blue,
+      tooltip: cancel
+          ? l.cancel
+          : group == null
+          ? l.tidalTestAll
+          : l.tidalTest,
+      onPressed: cancel
+          ? ref.read(proxiesActionProvider.notifier).cancelDelayTests
+          : groups?.isEmpty == true
+          ? null
+          : () => _test(ref),
+    );
+  }
+}
+
+String? _exitLabel(AppLocalizations l, String name) => switch (name) {
+  'DIRECT' => l.direct,
+  'REJECT' || 'REJECT-DROP' => l.tidalReject,
+  'PASS' => l.tidalPass,
+  _ => null,
+};
+
+class _Header extends ConsumerWidget {
+  const _Header({
     super.key,
     required this.group,
+    required this.full,
+    required this.choices,
+    required this.open,
+    required this.multiple,
     required this.region,
     required this.onRegion,
-    required this.onOpen,
+    required this.onToggle,
     required this.onSelect,
-    required this.onFastest,
+    required this.onOpen,
   });
-  final Group group;
+  final Group group, full;
+  final List<Proxy> choices;
+  final bool open, multiple;
   final String? region;
   final ValueChanged<String?> onRegion;
-  final ValueChanged<String> onOpen, onSelect, onFastest;
+  final VoidCallback onToggle;
+  final ValueChanged<String> onSelect, onOpen;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.appLocalizations;
     final c = context.tidal;
-    final full =
-        ref.watch(
-          currentGroupsStateProvider.select(
-            (s) => s.value.getGroup(group.name),
-          ),
-        ) ??
-        group;
-    final regions = regionsFor(full);
-    final filter = regions.contains(region) ? region : null;
-    final choices = filter == null
-        ? group.all
-        : group.all.where((p) => nodeRegion(p) == filter).toList();
+    final name = group.name;
+    final only = full.all.length == 1 ? full.all.single : null;
+    final current =
+        only?.name ?? ref.watch(selectedProxyNameProvider(name)) ?? '';
+    final target = current.isEmpty
+        ? ''
+        : ref.watch(realSelectedProxyStateProvider(current)).proxyName;
+    final label = _exitLabel(l, target) ?? target;
+    final route = current.isEmpty
+        ? '× ${group.all.length}'
+        : target == current
+        ? label
+        : '$current → $label';
     final pinned =
         group.type.isComputedSelected &&
         ref.watch(
-          proxyNameProvider(group.name).select((v) => v?.isNotEmpty ?? false),
+          proxyNameProvider(name).select((v) => v?.isNotEmpty ?? false),
         );
-    return PrismListView(
-      key: ValueKey((
-        group.name,
-        filter,
-        ref.watch(queryProvider(QueryTag.proxies)),
-      )),
-      padding: const EdgeInsets.only(bottom: 24),
-      estimatedItemExtent: 74,
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      itemCount: choices.length + 2,
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (regions.isNotEmpty)
-                SingleChildScrollView(
-                  key: const ValueKey('regions'),
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    spacing: 5,
+    final regions = open ? regionsFor(full) : const <String>[];
+    final jump =
+        only != null &&
+        isNodeGroup(only) &&
+        ref.watch(
+          visibleGroupsStateProvider.select(
+            (s) => s.value.getGroup(current) != null,
+          ),
+        );
+    final title = WidthBuilder(
+      builder: (_, width) => Row(
+        spacing: 5,
+        children: [
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: width < 100 ? 60 : width - 40,
+                ),
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TidalType.strong.copyWith(color: c.ink),
+                ),
+              ),
+            ),
+          ),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: (width * .44).clamp(24.0, 90.0),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: TidalBadge(_typeLabel(l, group.type), color: c.violet),
+            ),
+          ),
+        ],
+      ),
+    );
+    final summary = Text(
+      only == null ? route : label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TidalType.caption.copyWith(color: c.muted),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, bottom: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DecoratedBox(
+            decoration: ShapeDecoration(
+              shape: TidalRadius.shape(TidalRadius.control),
+              gradient: c.glass,
+            ),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: TidalPressable(
+                        key: ValueKey(('group', name)),
+                        onPressed: multiple
+                            ? onToggle
+                            : jump
+                            ? () => onOpen(current)
+                            : null,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 9, 4, 9),
+                          child: Row(
+                            spacing: 6,
+                            children: [
+                              Expanded(
+                                child: multiple
+                                    ? Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        spacing: 2,
+                                        children: [title, summary],
+                                      )
+                                    : Row(
+                                        spacing: 6,
+                                        children: [
+                                          Expanded(flex: 3, child: title),
+                                          TidalIcon(
+                                            TidalGlyph.right,
+                                            size: 12,
+                                            color: c.muted,
+                                          ),
+                                          Expanded(flex: 2, child: summary),
+                                        ],
+                                      ),
+                              ),
+                              if (target.isNotEmpty && !isBuiltin(target))
+                                _DelayLabel(name: current, url: group.testUrl),
+                              if (multiple)
+                                AnimatedRotation(
+                                  turns: open ? .25 : 0,
+                                  duration: TidalMotion.of(
+                                    context,
+                                    TidalMotion.press,
+                                  ),
+                                  child: TidalIcon(
+                                    TidalGlyph.right,
+                                    size: 15,
+                                    color: c.muted,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    _TestButton(group: group),
+                  ],
+                ),
+                if (pinned ||
+                    (open &&
+                        (group.type == GroupType.Selector ||
+                            group.type.isComputedSelected)))
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      for (final code in <String?>[null, ...regions])
+                      if (pinned)
                         TidalChip(
-                          label: code ?? l.tidalAll,
-                          selected: filter == code,
-                          onPressed: () => onRegion(code),
+                          glyph: TidalGlyph.pin,
+                          label: l.tidalResetPin,
+                          selected: true,
+                          tone: c.violet,
+                          onPressed: () => onSelect(''),
+                        ),
+                      if (open &&
+                          (group.type == GroupType.Selector ||
+                              group.type.isComputedSelected))
+                        _Fastest(
+                          group: group,
+                          choices: choices,
+                          onSelect: onSelect,
                         ),
                     ],
                   ),
-                ),
-              _Tools(group: group),
-              if (pinned)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TidalChip(
-                    glyph: TidalGlyph.pin,
-                    label: l.tidalResetPin,
-                    selected: true,
-                    tone: c.violet,
-                    onPressed: () => onSelect(''),
-                  ),
-                ),
-            ],
-          );
-        }
-        if (index == 1) {
-          if (choices.isEmpty) {
-            return Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(
-                l.noSearchResults,
-                style: TidalType.body.copyWith(color: c.muted),
+              ],
+            ),
+          ),
+          if (regions.isNotEmpty)
+            SingleChildScrollView(
+              key: const ValueKey('regions'),
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                spacing: 4,
+                children: [
+                  for (final code in <String?>[null, ...regions])
+                    TidalChip(
+                      label: code ?? l.tidalAll,
+                      selected:
+                          code == (regions.contains(region) ? region : null),
+                      onPressed: () => onRegion(code),
+                    ),
+                ],
               ),
-            );
-          }
-          if (group.type != GroupType.Selector &&
-              !group.type.isComputedSelected) {
-            return const SizedBox.shrink();
-          }
-          return _Fastest(group: group, choices: choices, onSelect: onFastest);
-        }
-        final proxy = choices[index - 2];
-        return _NodeRow(
-          group: group,
-          proxy: proxy,
-          onOpen: () => onOpen(proxy.name),
-          onSelect: () => onSelect(proxy.name),
-        );
-      },
-    );
-  }
-}
-
-class _Tools extends ConsumerWidget {
-  const _Tools({required this.group});
-  final Group group;
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.appLocalizations;
-    final c = context.tidal;
-    final style = ref.watch(proxiesStyleSettingProvider);
-    final testing = ref.watch(
-      delayTestingGroupsProvider.select((s) => s.contains(group.name)),
-    );
-    final sorted = style.sortType == ProxiesSortType.delay;
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        TidalChip(
-          label: sorted ? l.tidalLatency : l.tidalDefault,
-          glyph: TidalGlyph.swap,
-          selected: sorted,
-          onPressed: () => ref
-              .read(proxiesStyleSettingProvider.notifier)
-              .update(
-                (s) => s.copyWith(
-                  sortType: sorted
-                      ? ProxiesSortType.none
-                      : ProxiesSortType.delay,
-                ),
-              ),
-        ),
-        TidalChip(
-          label: l.tidalHide,
-          glyph: style.hideTimeoutProxies
-              ? TidalGlyph.check
-              : TidalGlyph.filter,
-          selected: style.hideTimeoutProxies,
-          onPressed: () => ref
-              .read(proxiesStyleSettingProvider.notifier)
-              .update(
-                (s) => s.copyWith(hideTimeoutProxies: !s.hideTimeoutProxies),
-              ),
-        ),
-        TidalChip(
-          label: testing ? l.cancel : l.tidalTest,
-          glyph: testing ? TidalGlyph.close : TidalGlyph.speed,
-          selected: true,
-          tone: testing ? c.failure : c.blue,
-          onPressed: () {
-            final actions = ref.read(proxiesActionProvider.notifier);
-            if (testing) {
-              actions.cancelDelayTests();
-            } else {
-              actions.delayTestPageGroup(group.name);
-            }
-          },
-        ),
-      ],
+            ),
+          if (open && choices.isEmpty)
+            Text(
+              l.noSearchResults,
+              style: TidalType.caption.copyWith(color: c.muted),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -582,56 +868,47 @@ class _Fastest extends ConsumerWidget {
         return fastest;
       }),
     );
-    if (best == null) return const SizedBox.shrink();
+    if (best == null ||
+        (group.type == GroupType.Selector &&
+            ref.watch(selectedProxyNameProvider(group.name)) == best.$1)) {
+      return const SizedBox.shrink();
+    }
     final c = context.tidal;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      child: TidalPressable(
-        onPressed: () => onSelect(best.$1),
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            shape: TidalRadius.shape(TidalRadius.control),
-            color: c.active,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              spacing: 10,
-              children: [
-                TidalIcon(TidalGlyph.speed, color: c.blue),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.appLocalizations.tidalFastest,
-                        style: TidalType.body.copyWith(color: c.blue),
-                      ),
-                      Text(
-                        best.$1,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TidalType.caption.copyWith(color: c.muted),
-                      ),
-                    ],
-                  ),
-                ),
-                Text(
-                  '${best.$2} ms',
-                  style: TidalType.digits.copyWith(color: c.mint),
-                ),
-                TidalIcon(TidalGlyph.right, color: c.blue, size: 16),
-              ],
+
+    return TidalPressable(
+      onPressed: () => onSelect(best.$1),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 6,
+          children: [
+            TidalIcon(TidalGlyph.speed, size: 14, color: c.blue),
+            Text(
+              context.appLocalizations.tidalFastest,
+              style: TidalType.label.copyWith(color: c.blue),
             ),
-          ),
+            Flexible(
+              child: Text(
+                best.$1,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TidalType.label.copyWith(color: c.muted),
+              ),
+            ),
+            Text(
+              '${best.$2} ms',
+              style: TidalType.digits.copyWith(color: c.mint),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _NodeRow extends ConsumerWidget {
-  const _NodeRow({
+class _NodeTile extends ConsumerWidget {
+  const _NodeTile({
     required this.group,
     required this.proxy,
     required this.onOpen,
@@ -639,7 +916,8 @@ class _NodeRow extends ConsumerWidget {
   });
   final Group group;
   final Proxy proxy;
-  final VoidCallback onOpen, onSelect;
+  final ValueChanged<String> onOpen, onSelect;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.appLocalizations;
@@ -658,12 +936,7 @@ class _NodeRow extends ConsumerWidget {
             realSelectedProxyStateProvider(name).select((s) => s.proxyName),
           )
         : name;
-    final exit = switch (target) {
-      'DIRECT' => l.direct,
-      'REJECT' || 'REJECT-DROP' => l.tidalReject,
-      'PASS' => l.tidalPass,
-      _ => null,
-    };
+    final exit = _exitLabel(l, target);
     final jump =
         nested &&
         ref.watch(
@@ -671,75 +944,164 @@ class _NodeRow extends ConsumerWidget {
             (s) => s.value.getGroup(name) != null,
           ),
         );
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: TidalPressable(
-        selected: selected,
-        onPressed: onSelect,
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            shape: TidalRadius.shape(TidalRadius.control),
-            color: selected ? c.mint.withValues(alpha: .10) : c.base,
+
+    final badge = nested ? l.tidalGroup : exit ?? region;
+    final tint = selected ? c.mint : c.violet;
+    final compact = MediaQuery.sizeOf(context).width < 360;
+    final scale = MediaQuery.textScalerOf(context);
+    final marker = badge == null
+        ? null
+        : ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: compact ? 41 : 52),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: TidalBadge(badge, color: nested ? c.violet : c.blue),
+            ),
+          );
+    return TidalPressable(
+      key: ValueKey((group.name, name)),
+      selected: selected,
+      onPressed: () => onSelect(name),
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: TidalRadius.shape(
+            TidalRadius.control,
+            side: selected || pinned
+                ? BorderSide(color: tint.withValues(alpha: .65))
+                : BorderSide.none,
           ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 9, 6, 9),
-            child: Row(
-              spacing: 7,
-              children: [
-                if (region != null)
-                  TidalBadge(region)
-                else
-                  TidalIcon(
-                    nested
-                        ? TidalGlyph.rule
-                        : exit == null
-                        ? TidalGlyph.globe
-                        : TidalGlyph.shield,
-                    color: nested ? c.violet : c.muted,
+          gradient: selected
+              ? LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color.alphaBlend(c.mint.withValues(alpha: .13), c.top),
+                    Color.alphaBlend(c.blue.withValues(alpha: .07), c.base),
+                  ],
+                )
+              : c.glass,
+          shadows: selected
+              ? [
+                  BoxShadow(
+                    color: c.mint.withValues(alpha: .12),
+                    blurRadius: 10,
                   ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 3,
-                    children: [
-                      Text(
+                ]
+              : null,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 7, 8, 3),
+          child: Column(
+            children: [
+              SizedBox(
+                height: scale.scale(42).clamp(34.0, double.infinity),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4,
+                  children: [
+                    Expanded(
+                      child: Text(
                         name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TidalType.body.copyWith(color: c.ink),
                       ),
-                      Text(
+                    ),
+                    if (jump)
+                      RawTooltip(
+                        semanticsTooltip: '${l.tidalGroup} · $name',
+                        tooltipBuilder: (_, _) => TidalBadge(name),
+                        child: TidalPressable(
+                          onPressed: () => onOpen(name),
+                          child: SizedBox(
+                            height: 34,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                marker!,
+                                TidalIcon(
+                                  TidalGlyph.right,
+                                  size: 12,
+                                  color: c.violet,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      ?marker,
+                  ],
+                ),
+              ),
+              SizedBox(
+                height: scale.scale(18).clamp(30.0, double.infinity),
+                child: Row(
+                  spacing: 3,
+                  children: [
+                    if (selected)
+                      Semantics(
+                        label: l.tidalCurrent,
+                        child: TidalIcon(
+                          TidalGlyph.check,
+                          color: c.mint,
+                          size: 16,
+                        ),
+                      ),
+                    if (pinned)
+                      Semantics(
+                        label: l.preferred,
+                        child: TidalIcon(
+                          TidalGlyph.pin,
+                          color: c.violet,
+                          size: 15,
+                        ),
+                      ),
+                    Expanded(
+                      child: Text(
                         nested
-                            ? '${l.tidalGroup} · ${exit ?? target}'
-                            : exit ?? proxy.type,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                            ? exit ?? target
+                            : exit == null
+                            ? proxy.type
+                            : '',
                         style: TidalType.label.copyWith(
                           color: nested ? c.violet : c.muted,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ],
-                  ),
+                    ),
+                    if (exit == null)
+                      TidalPressable(
+                        label: l.delayTest,
+                        onPressed: () {
+                          if (ref.read(
+                                delayTestPhaseProvider(
+                                  proxyName: name,
+                                  testUrl: group.testUrl,
+                                ),
+                              ) ==
+                              null) {
+                            ref
+                                .read(proxiesActionProvider.notifier)
+                                .proxyDelayTest(proxy, group.testUrl);
+                          }
+                        },
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minWidth: 46,
+                            maxWidth: compact ? 56 : 76,
+                          ),
+                          child: Center(
+                            widthFactor: 1,
+                            child: _DelayLabel(name: name, url: group.testUrl),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-                if (pinned)
-                  Semantics(
-                    label: l.preferred,
-                    child: TidalIcon(TidalGlyph.pin, color: c.violet, size: 17),
-                  ),
-                if (selected)
-                  Semantics(
-                    label: l.tidalCurrent,
-                    child: TidalIcon(TidalGlyph.check, color: c.mint, size: 20),
-                  ),
-                if (exit == null) _Delay(proxy: proxy, url: group.testUrl),
-                if (jump)
-                  TidalIconButton(
-                    glyph: TidalGlyph.right,
-                    tooltip: '${l.tidalGroup} · $name',
-                    onPressed: onOpen,
-                  ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -747,47 +1109,66 @@ class _NodeRow extends ConsumerWidget {
   }
 }
 
-class _Delay extends ConsumerWidget {
-  const _Delay({required this.proxy, required this.url});
-  final Proxy proxy;
+class _DelayLabel extends ConsumerWidget {
+  const _DelayLabel({required this.name, required this.url});
+  final String name;
   final String? url;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final delay = ref.watch(delayProvider(proxyName: proxy.name, testUrl: url));
-    final testing =
-        ref.watch(
-          delayTestPhaseProvider(proxyName: proxy.name, testUrl: url),
-        ) !=
+    final delay = ref.watch(delayProvider(proxyName: name, testUrl: url));
+    final busy =
+        ref.watch(delayTestPhaseProvider(proxyName: name, testUrl: url)) !=
         null;
+    if (busy) return const RepaintBoundary(child: TidalSpinner(size: 15));
     final c = context.tidal;
-    final l = context.appLocalizations;
-    return TidalPressable(
-      label: l.delayTest,
-      onPressed: testing
-          ? null
-          : () => ref
-                .read(proxiesActionProvider.notifier)
-                .proxyDelayTest(proxy, url),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minWidth: 46,
-          minHeight: 44,
-          maxWidth: 96,
-        ),
-        child: Center(
-          widthFactor: 1,
-          child: testing
-              ? const TidalSpinner(size: 16)
-              : delay == null
-              ? TidalIcon(TidalGlyph.speed, color: c.muted)
-              : TidalBadge(
-                  delay > 0 ? '$delay ms' : delayFailureText(delay, l),
-                  color: delay <= 0
-                      ? c.failure
-                      : delay < 175
-                      ? c.mint
-                      : c.warning,
-                ),
+    final bars = delay == null || delay <= 0
+        ? 0
+        : delay < 175
+        ? 3
+        : delay < 600
+        ? 2
+        : 1;
+    final color = delay == null
+        ? c.muted
+        : delay <= 0
+        ? c.failure
+        : bars == 3
+        ? c.mint
+        : c.warning;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 76),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 5,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: 2,
+              children: [
+                for (var i = 0; i < 3; i++)
+                  SizedBox(
+                    width: 3,
+                    height: 5.0 + 3 * i,
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        shape: TidalRadius.shape(TidalRadius.pill),
+                        color: i < bars ? color : color.withValues(alpha: .3),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            Text(
+              delay == null
+                  ? '—'
+                  : delay > 0
+                  ? '$delay ms'
+                  : delayFailureText(delay, context.appLocalizations),
+              style: TidalType.digits.copyWith(color: color),
+            ),
+          ],
         ),
       ),
     );

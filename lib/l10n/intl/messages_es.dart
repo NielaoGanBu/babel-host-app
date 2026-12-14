@@ -266,20 +266,24 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m94(label) => "${label} debe ser un solo elemento";
 
-  static String m95(value) => "Pico: ${value}";
+  static String m95(count) => "Grupos · ${count}";
 
-  static String m96(value) => "Total: ${value}";
+  static String m96(hours) => "${hours} h";
 
-  static String m97(transport) => "Encabezados ${transport}";
+  static String m97(value) => "Pico: ${value}";
 
-  static String m98(label) => "${label} debe ser una URL";
+  static String m98(value) => "Total: ${value}";
 
-  static String m99(date) => "Válido hasta el ${date}";
+  static String m99(transport) => "Encabezados ${transport}";
 
-  static String m100(count) =>
+  static String m100(label) => "${label} debe ser una URL";
+
+  static String m101(date) => "Válido hasta el ${date}";
+
+  static String m102(count) =>
       "${Intl.plural(count, one: 'hace 1 año', other: 'hace ${count} años')}";
 
-  static String m101(count) =>
+  static String m103(count) =>
       "${Intl.plural(count, other: 'hace ${count} a')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
@@ -2219,8 +2223,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalAlways": MessageLookupByLibrary.simpleMessage(
       "Abre los ajustes de Babel Host y activa VPN siempre activa.",
     ),
-    "tidalAuto": MessageLookupByLibrary.simpleMessage("Más rápido"),
-    "tidalBalance": MessageLookupByLibrary.simpleMessage("Balanceo de carga"),
+    "tidalAppearance": MessageLookupByLibrary.simpleMessage("Apariencia"),
+    "tidalAuto": MessageLookupByLibrary.simpleMessage("Auto"),
+    "tidalBalance": MessageLookupByLibrary.simpleMessage("Equilibrio"),
     "tidalBlock": MessageLookupByLibrary.simpleMessage(
       "Activa Bloquear conexiones sin VPN. Sin VPN no habrá acceso a Internet.",
     ),
@@ -2260,7 +2265,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Todas las solicitudes usan el proxy.",
     ),
     "tidalGroup": MessageLookupByLibrary.simpleMessage("Grupo"),
+    "tidalGroupCount": m95,
     "tidalHide": MessageLookupByLibrary.simpleMessage("Ocultar sin respuesta"),
+    "tidalHours": m96,
     "tidalKillSwitch": MessageLookupByLibrary.simpleMessage(
       "Bloqueo al desconectar",
     ),
@@ -2314,15 +2321,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalRuleHint": MessageLookupByLibrary.simpleMessage(
       "Las reglas determinan qué solicitudes usan el proxy o la conexión directa.",
     ),
-    "tidalSafety": MessageLookupByLibrary.simpleMessage(
-      "Seguridad y protección contra fugas",
-    ),
+    "tidalSafety": MessageLookupByLibrary.simpleMessage("Protección"),
     "tidalScopedVpn": MessageLookupByLibrary.simpleMessage(
       "VPN activa con excepciones de aplicaciones o rutas",
     ),
     "tidalSearchRecords": MessageLookupByLibrary.simpleMessage(
       "Buscar dominio, IP, proceso, regla o cadena",
     ),
+    "tidalSecured": MessageLookupByLibrary.simpleMessage("Activa"),
     "tidalSettings": MessageLookupByLibrary.simpleMessage(
       "Abrir ajustes de VPN",
     ),
@@ -2333,7 +2339,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalStatus": MessageLookupByLibrary.simpleMessage("Detalles de conexión"),
     "tidalStop": MessageLookupByLibrary.simpleMessage("Desconectar"),
     "tidalStrict": MessageLookupByLibrary.simpleMessage(
-      "Enrutamiento estricto activo",
+      "Enrutamiento estricto",
     ),
     "tidalSync": MessageLookupByLibrary.simpleMessage("Sincronizar"),
     "tidalSyncHint": MessageLookupByLibrary.simpleMessage(
@@ -2344,16 +2350,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "Sincronizando suscripción…",
     ),
     "tidalTest": MessageLookupByLibrary.simpleMessage("Probar grupo"),
-    "tidalTunnel": MessageLookupByLibrary.simpleMessage("Estado del túnel"),
+    "tidalTestAll": MessageLookupByLibrary.simpleMessage(
+      "Probar todos los grupos",
+    ),
+    "tidalTunnel": MessageLookupByLibrary.simpleMessage("Protección del túnel"),
     "tidalUnconfirmed": MessageLookupByLibrary.simpleMessage(
       "Salida sin confirmar",
     ),
+    "tidalVerified": MessageLookupByLibrary.simpleMessage("Salida verificada"),
     "tidalVerifying": MessageLookupByLibrary.simpleMessage(
       "Verificando IP de salida",
     ),
-    "tidalVpn": MessageLookupByLibrary.simpleMessage(
-      "VPN de túnel completo activa",
-    ),
+    "tidalVpn": MessageLookupByLibrary.simpleMessage("VPN estricta"),
+    "tidalWaiting": MessageLookupByLibrary.simpleMessage("En espera"),
     "tight": MessageLookupByLibrary.simpleMessage("Ajustado"),
     "time": MessageLookupByLibrary.simpleMessage("Hora"),
     "timeToFirstByte": MessageLookupByLibrary.simpleMessage(
@@ -2372,11 +2381,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "totalUpload": MessageLookupByLibrary.simpleMessage("Subido"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("Puerto TProxy"),
     "traffic": MessageLookupByLibrary.simpleMessage("Tráfico"),
-    "trafficPeak": m95,
-    "trafficTotal": m96,
+    "trafficPeak": m97,
+    "trafficTotal": m98,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("Uso de tráfico"),
     "transport": MessageLookupByLibrary.simpleMessage("Transporte"),
-    "transportHeaders": m97,
+    "transportHeaders": m99,
     "trustCertificate": MessageLookupByLibrary.simpleMessage(
       "Confiar en el certificado",
     ),
@@ -2439,7 +2448,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlRewrite": MessageLookupByLibrary.simpleMessage("Reescritura de URL"),
-    "urlTip": m98,
+    "urlTip": m100,
     "useHosts": MessageLookupByLibrary.simpleMessage("Usar hosts"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage(
       "Usar hosts del sistema",
@@ -2448,7 +2457,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "usedTraffic": MessageLookupByLibrary.simpleMessage("Tráfico usado"),
     "userAgent": MessageLookupByLibrary.simpleMessage("User-Agent"),
     "username": MessageLookupByLibrary.simpleMessage("Usuario"),
-    "validUntil": m99,
+    "validUntil": m101,
     "value": MessageLookupByLibrary.simpleMessage("Valor"),
     "view": MessageLookupByLibrary.simpleMessage("Ver"),
     "viewAll": MessageLookupByLibrary.simpleMessage("Ver todo"),
@@ -2467,8 +2476,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "Escribir en el sistema también ajusta el reloj del sistema; Android lo ignora.",
     ),
-    "yearsAgo": m100,
-    "yearsAgoShort": m101,
+    "yearsAgo": m102,
+    "yearsAgoShort": m103,
     "yes": MessageLookupByLibrary.simpleMessage("Sí"),
     "zhCN": MessageLookupByLibrary.simpleMessage("Chino simplificado"),
   };

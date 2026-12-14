@@ -236,19 +236,23 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m94(label) => "${label}은(는) 하나만 입력해야 합니다";
 
-  static String m95(value) => "최고 ${value}";
+  static String m95(count) => "그룹 ${count}개";
 
-  static String m96(value) => "합계 ${value}";
+  static String m96(hours) => "${hours}시간";
 
-  static String m97(transport) => "${transport} 요청 헤더";
+  static String m97(value) => "최고 ${value}";
 
-  static String m98(label) => "${label}은(는) URL이어야 합니다";
+  static String m98(value) => "합계 ${value}";
 
-  static String m99(date) => "${date}까지 유효";
+  static String m99(transport) => "${transport} 요청 헤더";
 
-  static String m100(count) => "${Intl.plural(count, other: '${count}년 전')}";
+  static String m100(label) => "${label}은(는) URL이어야 합니다";
 
-  static String m101(count) => "${Intl.plural(count, other: '${count}년 전')}";
+  static String m101(date) => "${date}까지 유효";
+
+  static String m102(count) => "${Intl.plural(count, other: '${count}년 전')}";
+
+  static String m103(count) => "${Intl.plural(count, other: '${count}년 전')}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -1744,8 +1748,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalAlways": MessageLookupByLibrary.simpleMessage(
       "Babel Host 설정에서 항상 연결 VPN을 켜세요.",
     ),
-    "tidalAuto": MessageLookupByLibrary.simpleMessage("가장 빠른 노드"),
-    "tidalBalance": MessageLookupByLibrary.simpleMessage("부하 분산"),
+    "tidalAppearance": MessageLookupByLibrary.simpleMessage("화면 모드"),
+    "tidalAuto": MessageLookupByLibrary.simpleMessage("자동"),
+    "tidalBalance": MessageLookupByLibrary.simpleMessage("분산"),
     "tidalBlock": MessageLookupByLibrary.simpleMessage(
       "VPN 없는 연결 차단을 켜세요. 연결이 끊기면 인터넷도 차단됩니다.",
     ),
@@ -1779,7 +1784,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "모든 요청에 프록시를 사용합니다",
     ),
     "tidalGroup": MessageLookupByLibrary.simpleMessage("그룹"),
+    "tidalGroupCount": m95,
     "tidalHide": MessageLookupByLibrary.simpleMessage("시간 초과 숨기기"),
+    "tidalHours": m96,
     "tidalKillSwitch": MessageLookupByLibrary.simpleMessage("연결 끊김 보호"),
     "tidalLastSync": MessageLookupByLibrary.simpleMessage("마지막 동기화"),
     "tidalLatency": MessageLookupByLibrary.simpleMessage("지연 시간순"),
@@ -1799,7 +1806,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalLogoutHint": MessageLookupByLibrary.simpleMessage(
       "로그아웃하고 연결을 끊은 후 이 기기에서 구독을 삭제할까요?",
     ),
-    "tidalManual": MessageLookupByLibrary.simpleMessage("수동 선택"),
+    "tidalManual": MessageLookupByLibrary.simpleMessage("수동"),
     "tidalMe": MessageLookupByLibrary.simpleMessage("내 정보"),
     "tidalNeedsSync": MessageLookupByLibrary.simpleMessage("동기화 필요"),
     "tidalNoServer": MessageLookupByLibrary.simpleMessage(
@@ -1823,28 +1830,32 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalRuleHint": MessageLookupByLibrary.simpleMessage(
       "규칙에 따라 프록시 또는 직접 연결을 사용합니다",
     ),
-    "tidalSafety": MessageLookupByLibrary.simpleMessage("보안 및 유출 방지"),
+    "tidalSafety": MessageLookupByLibrary.simpleMessage("보호"),
     "tidalScopedVpn": MessageLookupByLibrary.simpleMessage(
       "VPN 보호 중 (일부 앱 또는 경로 제외)",
     ),
     "tidalSearchRecords": MessageLookupByLibrary.simpleMessage(
       "도메인, IP, 프로세스, 규칙, 경로 검색",
     ),
+    "tidalSecured": MessageLookupByLibrary.simpleMessage("활성"),
     "tidalSettings": MessageLookupByLibrary.simpleMessage("VPN 설정 열기"),
     "tidalShowIp": MessageLookupByLibrary.simpleMessage("IP 표시"),
     "tidalSmart": MessageLookupByLibrary.simpleMessage("스마트 라우팅"),
     "tidalStatus": MessageLookupByLibrary.simpleMessage("연결 세부 정보"),
     "tidalStop": MessageLookupByLibrary.simpleMessage("연결 해제"),
-    "tidalStrict": MessageLookupByLibrary.simpleMessage("엄격한 라우팅 사용 중"),
+    "tidalStrict": MessageLookupByLibrary.simpleMessage("엄격한 라우팅"),
     "tidalSync": MessageLookupByLibrary.simpleMessage("지금 동기화"),
     "tidalSyncHint": MessageLookupByLibrary.simpleMessage("내 정보에서 구독을 동기화하세요"),
     "tidalSynced": MessageLookupByLibrary.simpleMessage("동기화됨"),
     "tidalSyncing": MessageLookupByLibrary.simpleMessage("구독 동기화 중…"),
     "tidalTest": MessageLookupByLibrary.simpleMessage("그룹 테스트"),
-    "tidalTunnel": MessageLookupByLibrary.simpleMessage("터널 상태"),
+    "tidalTestAll": MessageLookupByLibrary.simpleMessage("전체 그룹 테스트"),
+    "tidalTunnel": MessageLookupByLibrary.simpleMessage("터널 보호"),
     "tidalUnconfirmed": MessageLookupByLibrary.simpleMessage("출구 미확인"),
+    "tidalVerified": MessageLookupByLibrary.simpleMessage("출구 확인됨"),
     "tidalVerifying": MessageLookupByLibrary.simpleMessage("출구 IP 확인 중"),
-    "tidalVpn": MessageLookupByLibrary.simpleMessage("전체 터널 VPN 사용 중"),
+    "tidalVpn": MessageLookupByLibrary.simpleMessage("엄격한 VPN"),
+    "tidalWaiting": MessageLookupByLibrary.simpleMessage("연결 대기"),
     "tight": MessageLookupByLibrary.simpleMessage("좁게"),
     "time": MessageLookupByLibrary.simpleMessage("시간"),
     "timeToFirstByte": MessageLookupByLibrary.simpleMessage("첫 바이트까지 시간"),
@@ -1861,11 +1872,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "totalUpload": MessageLookupByLibrary.simpleMessage("업로드량"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("TProxy 포트"),
     "traffic": MessageLookupByLibrary.simpleMessage("트래픽"),
-    "trafficPeak": m95,
-    "trafficTotal": m96,
+    "trafficPeak": m97,
+    "trafficTotal": m98,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("트래픽 사용량"),
     "transport": MessageLookupByLibrary.simpleMessage("전송"),
-    "transportHeaders": m97,
+    "transportHeaders": m99,
     "trustCertificate": MessageLookupByLibrary.simpleMessage("인증서 신뢰"),
     "tun": MessageLookupByLibrary.simpleMessage("TUN"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
@@ -1918,14 +1929,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("업로드 대역폭"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlRewrite": MessageLookupByLibrary.simpleMessage("URL 재작성"),
-    "urlTip": m98,
+    "urlTip": m100,
     "useHosts": MessageLookupByLibrary.simpleMessage("hosts 사용"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("시스템 hosts 사용"),
     "usedShort": MessageLookupByLibrary.simpleMessage("사용"),
     "usedTraffic": MessageLookupByLibrary.simpleMessage("사용한 트래픽"),
     "userAgent": MessageLookupByLibrary.simpleMessage("User-Agent"),
     "username": MessageLookupByLibrary.simpleMessage("사용자 이름"),
-    "validUntil": m99,
+    "validUntil": m101,
     "value": MessageLookupByLibrary.simpleMessage("값"),
     "view": MessageLookupByLibrary.simpleMessage("보기"),
     "viewAll": MessageLookupByLibrary.simpleMessage("모두 보기"),
@@ -1940,8 +1951,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "시스템에 기록하면 시스템 시계도 설정합니다. Android에서는 무시됩니다.",
     ),
-    "yearsAgo": m100,
-    "yearsAgoShort": m101,
+    "yearsAgo": m102,
+    "yearsAgoShort": m103,
     "yes": MessageLookupByLibrary.simpleMessage("예"),
     "zhCN": MessageLookupByLibrary.simpleMessage("중국어 간체"),
   };

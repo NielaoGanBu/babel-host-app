@@ -10,22 +10,18 @@ import 'package:prism_ui/keyboard_inset_hold.dart';
 import '../account_view.dart';
 import '../home_view.dart';
 import 'screens/nodes_view.dart';
+import 'ui/glass_dock.dart';
 import 'ui/icons.dart';
 import 'ui/overlays.dart';
 import 'ui/primitives.dart';
 import 'ui/tokens.dart';
 import 'ui/typography.dart';
 
-class TidalShell extends ConsumerStatefulWidget {
+class TidalShell extends ConsumerWidget {
   const TidalShell({super.key});
-  @override
-  ConsumerState<TidalShell> createState() => _TidalShellState();
-}
 
-class _TidalShellState extends ConsumerState<TidalShell> {
-  String? _group;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.tidal;
     if (!ref.watch(viewSizeProvider.select((size) => !size.isEmpty))) {
       return ColoredBox(color: c.canvas);
@@ -36,138 +32,244 @@ class _TidalShellState extends ConsumerState<TidalShell> {
       PageLabel.proxies: (l.tidalNodes, TidalGlyph.globe),
       PageLabel.profiles: (l.tidalMe, TidalGlyph.user),
     };
-    final current = ref.watch(currentPageLabelProvider);
-    final page = tabs.containsKey(current) ? current : PageLabel.dashboard;
     final wide = MediaQuery.sizeOf(context).width >= TidalSpace.desktop;
-    void select(PageLabel label) {
-      if (label != PageLabel.proxies) _group = null;
-      ref.read(currentPageLabelProvider.notifier).toPage(label);
-    }
-
-    void openGroup(String name) {
-      if (wide) {
-        TidalSheet.show<void>(
-          context,
-          title: l.tidalNodes,
-          closeLabel: l.close,
-          scrollable: false,
-          builder: (_) => TidalNodesView(initialGroupName: name, panel: true),
-        );
-        return;
-      }
-      ref.read(proxiesActionProvider.notifier).updateCurrentGroupName(name);
-      _group = name;
-      select(PageLabel.proxies);
-    }
-
-    final view = switch (page) {
-      PageLabel.proxies => TidalNodesView(initialGroupName: _group),
-      PageLabel.profiles => const BabelAccountView(),
-      _ => BabelHomeView(onOpenGroup: openGroup),
-    };
     final active = ref.watch(appVisibleProvider);
+    final current = wide
+        ? ref.watch(currentPageLabelProvider)
+        : PageLabel.dashboard;
+    final page = tabs.containsKey(current) ? current : PageLabel.dashboard;
+
     return HomeBackScopeContainer(
       child: ColoredBox(
         color: c.canvas,
         child: SafeArea(
-          child: Column(
-            children: [
-              if (wide || page == PageLabel.dashboard)
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: wide ? 28 : 20,
-                    vertical: wide ? 14 : 10,
-                  ),
-                  child: Row(
-                    spacing: 9,
-                    children: [
-                      TidalIcon(TidalGlyph.tower, size: 27, color: c.blue),
-                      Expanded(
-                        child: Text(
-                          'Babel Host',
-                          style: TidalType.title.copyWith(color: c.ink),
-                        ),
-                      ),
-                      if (wide) ...[
-                        SizedBox(
-                          width: 342,
-                          child: TidalSegmented(
-                            options: tabs,
-                            value: page,
-                            onChanged: select,
+          bottom: wide,
+          child: PageActivityScope(
+            isActive: active,
+            child: TickerMode(
+              enabled: active,
+              child: KeyboardInsetHold(
+                child: wide
+                    ? Column(
+                        children: [
+                          _BrandBar(
+                            tabs: TidalSegmented(
+                              options: tabs,
+                              value: page,
+                              onChanged: ref
+                                  .read(currentPageLabelProvider.notifier)
+                                  .toPage,
+                            ),
                           ),
-                        ),
-                        const Spacer(),
-                      ],
-                    ],
-                  ),
-                ),
-              Expanded(
-                child: PageActivityScope(
-                  isActive: active,
-                  child: TickerMode(
-                    enabled: active,
-                    child: KeyboardInsetHold(
-                      child: TweenAnimationBuilder<double>(
-                        key: ValueKey(page),
-                        tween: Tween(begin: 0, end: 1),
-                        duration: TidalMotion.of(context, TidalMotion.panel),
-                        curve: Curves.easeOutCubic,
-                        builder: (_, t, child) => Transform.translate(
-                          offset: Offset(0, 6 * (1 - t)),
-                          child: Opacity(opacity: t, child: child),
-                        ),
-                        child: RepaintBoundary(
-                          key: GlobalObjectKey(page),
-                          child: view,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              if (!wide)
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: c.drawer,
-                    border: Border(top: BorderSide(color: c.line)),
-                  ),
-                  child: Row(
-                    children: [
-                      for (final entry in tabs.entries)
-                        Expanded(
-                          child: TidalPressable(
-                            onPressed: () => select(entry.key),
-                            selected: page == entry.key,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 9),
-                              child: Column(
-                                spacing: 4,
-                                children: [
-                                  TidalIcon(
-                                    entry.value.$2,
-                                    color: page == entry.key ? c.blue : c.muted,
-                                    size: 23,
+                          Expanded(
+                            child: TweenAnimationBuilder<double>(
+                              key: ValueKey(page),
+                              tween: Tween(begin: 0, end: 1),
+                              duration: TidalMotion.of(
+                                context,
+                                TidalMotion.panel,
+                              ),
+                              curve: Curves.easeOutCubic,
+                              builder: (_, t, child) => Transform.translate(
+                                offset: Offset(0, 6 * (1 - t)),
+                                child: Opacity(opacity: t, child: child),
+                              ),
+                              child: RepaintBoundary(
+                                key: GlobalObjectKey(page),
+                                child: switch (page) {
+                                  PageLabel.proxies => const TidalNodesView(),
+                                  PageLabel.profiles =>
+                                    const BabelAccountView(),
+                                  _ => BabelHomeView(
+                                    onOpenGroup: (name) =>
+                                        TidalSheet.show<void>(
+                                          context,
+                                          title: l.tidalNodes,
+                                          closeLabel: l.close,
+                                          scrollable: false,
+                                          builder: (_) => TidalNodesView(
+                                            initialGroupName: name,
+                                            panel: true,
+                                          ),
+                                        ),
                                   ),
-                                  Text(
-                                    entry.value.$1,
-                                    style: TidalType.label.copyWith(
-                                      color: page == entry.key
-                                          ? c.blue
-                                          : c.muted,
-                                    ),
-                                  ),
-                                ],
+                                },
                               ),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                ),
-            ],
+                        ],
+                      )
+                    : _MobilePages(tabs: tabs),
+              ),
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _BrandBar extends StatelessWidget {
+  const _BrandBar({this.tabs});
+  final Widget? tabs;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tidal;
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: tabs == null ? 20 : 28,
+        vertical: tabs == null ? 10 : 14,
+      ),
+      child: Row(
+        spacing: 9,
+        children: [
+          TidalIcon(TidalGlyph.tower, size: 27, color: c.blue),
+          Expanded(
+            child: Text(
+              'Babel Host',
+              style: TidalType.title.copyWith(color: c.ink),
+            ),
+          ),
+          if (tabs != null) ...[
+            SizedBox(width: 342, child: tabs),
+            const Spacer(),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _MobilePages extends ConsumerStatefulWidget {
+  const _MobilePages({required this.tabs});
+  final Map<PageLabel, (String, TidalGlyph)> tabs;
+  @override
+  ConsumerState<_MobilePages> createState() => _MobilePagesState();
+}
+
+class _MobilePagesState extends ConsumerState<_MobilePages> {
+  late final _labels = widget.tabs.keys.toList();
+  late final _pages = PageController(
+    initialPage: _index(ref.read(currentPageLabelProvider)),
+    keepPage: false,
+  );
+  String? _group;
+
+  int _index(PageLabel label) =>
+      _labels.indexOf(label).clamp(0, _labels.length - 1);
+
+  void _select(int index) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final duration = TidalMotion.of(context, TidalMotion.panel);
+    if (duration == Duration.zero) {
+      _pages.jumpToPage(index);
+    } else {
+      _pages.animateToPage(
+        index,
+        duration: duration,
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  void _open(String name) {
+    ref.read(proxiesActionProvider.notifier).updateCurrentGroupName(name);
+    setState(() => _group = name);
+    _select(_index(PageLabel.proxies));
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(currentPageLabelProvider, (_, label) {
+      final index = _index(label);
+      if (_pages.hasClients && _pages.page?.round() != index) _select(index);
+    });
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        PageView(
+          controller: _pages,
+          onPageChanged: (i) {
+            if (_labels[i] != PageLabel.proxies) {
+              FocusManager.instance.primaryFocus?.unfocus();
+              if (_group != null) setState(() => _group = null);
+            }
+            ref.read(currentPageLabelProvider.notifier).toPage(_labels[i]);
+          },
+          children: [
+            _Page(
+              label: PageLabel.dashboard,
+              child: Column(
+                children: [
+                  const _BrandBar(),
+                  Expanded(child: BabelHomeView(onOpenGroup: _open)),
+                ],
+              ),
+            ),
+            _Page(
+              label: PageLabel.proxies,
+              child: TidalNodesView(initialGroupName: _group),
+            ),
+            const _Page(label: PageLabel.profiles, child: BabelAccountView()),
+          ],
+        ),
+        Positioned(
+          left: 22,
+          right: 22,
+          bottom: TidalGlassDock.margin + MediaQuery.paddingOf(context).bottom,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 340),
+              child: RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation: _pages,
+                  builder: (context, _) => TidalGlassDock(
+                    items: widget.tabs.values.toList(),
+                    page:
+                        (_pages.hasClients &&
+                                _pages.position.hasContentDimensions
+                            ? _pages.page
+                            : null) ??
+                        _pages.initialPage.toDouble(),
+                    onSelect: _select,
+                    onDrag: (page) {
+                      _pages.jumpTo(page * _pages.position.viewportDimension);
+                      _pages.position.hold(() {});
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Page extends ConsumerWidget {
+  const _Page({required this.label, required this.child});
+  final PageLabel label;
+  final Widget child;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final active =
+        PageActivityScope.isActiveOf(context) &&
+        ref.watch(
+          currentPageLabelProvider.select((current) => current == label),
+        );
+    return PageActivityScope(
+      isActive: active,
+      child: TickerMode(
+        enabled: active,
+        child: RepaintBoundary(key: GlobalObjectKey(label), child: child),
       ),
     );
   }

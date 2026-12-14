@@ -9378,9 +9378,9 @@ class AppLocalizations {
     return Intl.message('Manual', name: 'tidalManual', desc: '', args: []);
   }
 
-  /// `Fastest`
+  /// `Auto`
   String get tidalAuto {
-    return Intl.message('Fastest', name: 'tidalAuto', desc: '', args: []);
+    return Intl.message('Auto', name: 'tidalAuto', desc: '', args: []);
   }
 
   /// `Failover`
@@ -9388,14 +9388,9 @@ class AppLocalizations {
     return Intl.message('Failover', name: 'tidalFallback', desc: '', args: []);
   }
 
-  /// `Load balancing`
+  /// `Balance`
   String get tidalBalance {
-    return Intl.message(
-      'Load balancing',
-      name: 'tidalBalance',
-      desc: '',
-      args: [],
-    );
+    return Intl.message('Balance', name: 'tidalBalance', desc: '', args: []);
   }
 
   /// `Relay`
@@ -9488,44 +9483,34 @@ class AppLocalizations {
     return Intl.message('Synced', name: 'tidalSynced', desc: '', args: []);
   }
 
-  /// `Security and leak protection`
+  /// `Protection`
   String get tidalSafety {
-    return Intl.message(
-      'Security and leak protection',
-      name: 'tidalSafety',
-      desc: '',
-      args: [],
-    );
+    return Intl.message('Protection', name: 'tidalSafety', desc: '', args: []);
   }
 
-  /// `Tunnel status`
+  /// `Tunnel protection`
   String get tidalTunnel {
     return Intl.message(
-      'Tunnel status',
+      'Tunnel protection',
       name: 'tidalTunnel',
       desc: '',
       args: [],
     );
   }
 
-  /// `Strict routing active`
+  /// `Strict routing`
   String get tidalStrict {
     return Intl.message(
-      'Strict routing active',
+      'Strict routing',
       name: 'tidalStrict',
       desc: '',
       args: [],
     );
   }
 
-  /// `Full-tunnel VPN active`
+  /// `Strict VPN`
   String get tidalVpn {
-    return Intl.message(
-      'Full-tunnel VPN active',
-      name: 'tidalVpn',
-      desc: '',
-      args: [],
-    );
+    return Intl.message('Strict VPN', name: 'tidalVpn', desc: '', args: []);
   }
 
   /// `WebRTC leak test`
@@ -9683,6 +9668,66 @@ class AppLocalizations {
     return Intl.message(
       'VPN active with app or route exceptions',
       name: 'tidalScopedVpn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Groups · {count}`
+  String tidalGroupCount(Object count) {
+    return Intl.message(
+      'Groups · $count',
+      name: 'tidalGroupCount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Test all groups`
+  String get tidalTestAll {
+    return Intl.message(
+      'Test all groups',
+      name: 'tidalTestAll',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Active`
+  String get tidalSecured {
+    return Intl.message('Active', name: 'tidalSecured', desc: '', args: []);
+  }
+
+  /// `Waiting`
+  String get tidalWaiting {
+    return Intl.message('Waiting', name: 'tidalWaiting', desc: '', args: []);
+  }
+
+  /// `Appearance`
+  String get tidalAppearance {
+    return Intl.message(
+      'Appearance',
+      name: 'tidalAppearance',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{hours}h`
+  String tidalHours(Object hours) {
+    return Intl.message(
+      '${hours}h',
+      name: 'tidalHours',
+      desc: '',
+      args: [hours],
+    );
+  }
+
+  /// `Exit verified`
+  String get tidalVerified {
+    return Intl.message(
+      'Exit verified',
+      name: 'tidalVerified',
       desc: '',
       args: [],
     );

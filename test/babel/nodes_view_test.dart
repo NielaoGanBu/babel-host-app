@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fl_clash/babel/models.dart';
 import 'package:fl_clash/babel/tidal/screens/nodes_view.dart';
 import 'package:fl_clash/babel/tidal/shell.dart';
@@ -52,6 +54,14 @@ const _hidden = Group(
 class _Actions extends ProxiesAction {
   final changes = <(String, String)>[];
   String? tested;
+  final batch = Completer<void>();
+  List<String>? names;
+  @override
+  Future<void> delayTestGroups(List<Group> groups) {
+    names = groups.map((g) => g.name).toList();
+    return batch.future;
+  }
+
   (String, String?)? single;
   @override
   void changeProxyDebounce(String groupName, String proxyName) {
@@ -81,6 +91,7 @@ class _Actions extends ProxiesAction {
       ref.read(delayTestingGroupsProvider.notifier).stop(tested!);
     }
     tested = null;
+    if (names != null) batch.complete();
   }
 }
 
@@ -147,28 +158,65 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
   }
 
-  testWidgets('live cloud membership, order, renamed groups and modes', (
+  Finder tile(Group group, String name) =>
+      find.byKey(ValueKey((group.name, name)));
+  Finder header(Group group) => find.byKey(ValueKey(('group', group.name)));
+  Future<void> press(WidgetTester tester, Finder finder) async {
+    await tester.tap(finder);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
+  }
+
+  testWidgets('compact policies share one lazy grid with single-line routes', (
     tester,
   ) async {
+    final single = _manual.copyWith(name: '中转', now: _sg.name, all: [_sg]);
+    await mount(tester, groups: [_manual, _policy, single, _hidden]);
+    expect(find.byType(SliverPrismList), findsOneWidget);
+    expect(find.byType(EditableText), findsNothing);
+    expect(find.text('3 个分组'), findsOneWidget);
+    expect(header(_hidden), findsNothing);
+    expect(tester.getSize(header(single)).height, lessThan(52));
+    expect(tile(single, _sg.name), findsNothing);
+    expect(
+      find.descendant(of: header(single), matching: find.text(_sg.name)),
+      findsOneWidget,
+    );
+    expect(
+      tester.getCenter(tile(_manual, _jp.name)).dy,
+      tester.getCenter(tile(_manual, _hk.name)).dy,
+    );
+    expect(
+      tester.getCenter(tile(_manual, _sg.name)).dy,
+      greaterThan(tester.getCenter(tile(_manual, _hk.name)).dy),
+    );
+    expect(tile(_policy, 'REJECT').hitTestable(), findsOneWidget);
+    await press(tester, tile(_manual, _hk.name));
+    await press(tester, tile(_policy, 'REJECT'));
+    expect(actions.changes, [
+      (_manual.name, _hk.name),
+      (_policy.name, 'REJECT'),
+    ]);
+    await press(tester, header(_manual));
+    expect(tile(_manual, _hk.name), findsNothing);
+    expect(tile(_policy, 'REJECT'), findsOneWidget);
+    await press(tester, header(_manual));
+    expect(tile(_manual, _hk.name), findsOneWidget);
+  });
+
+  testWidgets('membership follows server renames and modes', (tester) async {
     await mount(tester);
-    expect(find.text(_manual.name), findsOneWidget);
-    expect(find.text(_policy.name), findsOneWidget);
-    expect(find.text('GLOBAL'), findsNothing);
-    expect(find.byType(PrismListView), findsWidgets);
     scope
         .read(patchClashConfigProvider.notifier)
         .update((s) => s.copyWith(mode: Mode.global));
     await tester.pump();
-    expect(find.text('GLOBAL'), findsOneWidget);
-    scope.read(groupsProvider.notifier).value = [
-      _manual.copyWith(name: 'new', all: [_hk]),
-      _hidden,
-      _policy,
-    ];
+    expect(header(_hidden), findsOneWidget);
+    final renamed = _manual.copyWith(name: '应用', all: [_hk]);
+    scope.read(groupsProvider.notifier).value = [renamed, _hidden, _policy];
     await tester.pump();
-    expect(find.text('new'), findsOneWidget);
-    expect(find.text(_manual.name), findsNothing);
-    expect(find.text(_sg.name), findsNothing);
+    expect(header(renamed), findsOneWidget);
+    expect(header(_manual), findsNothing);
     scope
         .read(patchClashConfigProvider.notifier)
         .update((s) => s.copyWith(mode: Mode.direct));
@@ -176,96 +224,109 @@ void main() {
     expect(find.text('直连模式下流量不经分流规则与节点'), findsOneWidget);
     await tap(tester, '智能分流');
     expect(scope.read(tidalModeProvider), Mode.rule);
-    expect(find.text('GLOBAL'), findsNothing);
+    expect(header(_hidden), findsNothing);
   });
 
   testWidgets(
-    'selector writes a member, filters regions and tests only the tapped node',
+    'testing a leaf, a group or all visible groups uses the correct action',
     (tester) async {
       await mount(tester, delays: {_jp.name: 62, _hk.name: 12, _sg.name: -1});
-      expect(find.byKey(const ValueKey('regions')), findsOneWidget);
-      await tap(tester, '最快节点');
+      expect(find.byKey(const ValueKey('regions')), findsNothing);
+      await press(tester, find.text('最快节点').first);
       expect(actions.changes.single, (_manual.name, _hk.name));
-      await tap(tester, '62 ms');
+      final leaf = tile(_manual, _jp.name);
+      await press(
+        tester,
+        find.descendant(of: leaf, matching: find.text('62 ms')),
+      );
       expect(actions.single, (_jp.name, _url));
       final pending = scope.read(pendingDelayTestsProvider.notifier);
       final key = delayTestKey(_url, _jp.name);
       pending.apply(acquired: [key], started: [key]);
       await tester.pump();
-      expect(find.byType(TidalSpinner), findsOneWidget);
+      expect(
+        find.descendant(of: leaf, matching: find.byType(TidalSpinner)),
+        findsOneWidget,
+      );
       pending.apply(finished: [key]);
       await tester.pump();
-      expect(find.byType(TidalSpinner), findsNothing);
       expect(actions.changes, hasLength(1));
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(const ValueKey('regions')),
-          matching: find.text('JP'),
-        ),
-      );
-      await tester.pump();
-      expect(find.text(_sg.name), findsNothing);
-      await tap(tester, '全部');
-      await tap(tester, _sg.name);
-      expect(scope.read(selectedProxyNameProvider(_manual.name)), _sg.name);
-      await tap(tester, '分组测速');
+      await press(tester, find.byTooltip('分组测速').first);
       expect(actions.tested, _manual.name);
-      await tap(tester, '取消');
+      await press(tester, find.byTooltip('取消').first);
       expect(actions.tested, isNull);
+      await press(tester, find.byTooltip('全部测速'));
+      expect(actions.names, [_manual.name, _policy.name]);
+      await press(tester, find.byTooltip('取消').first);
+      expect(scope.read(delayTestingGroupsProvider), isEmpty);
     },
   );
 
-  testWidgets(
-    'nested group resolves its test URL and exits stay independent of regions',
-    (tester) async {
-      await mount(tester, initial: _policy.name, delays: {_jp.name: 35});
-      expect(find.byKey(const ValueKey('regions')), findsNothing);
-      expect(find.text('分组 · 东京 01'), findsOneWidget);
-      expect(find.text('35 ms'), findsWidgets);
-      expect(find.text('直连'), findsOneWidget);
-      expect(find.text('拦截'), findsNWidgets(2));
-      expect(find.text('放行'), findsOneWidget);
-      await tap(tester, 'REJECT');
-      expect(actions.changes.single, (_policy.name, 'REJECT'));
-      await tester.tap(find.byTooltip('分组 · 云端选择'));
-      await tester.pump();
-      expect(find.byKey(const ValueKey('regions')), findsOneWidget);
-      expect(find.text('分组 · 东京 01'), findsNothing);
-    },
-  );
+  testWidgets('nested tiles show their resolved destination and builtins', (
+    tester,
+  ) async {
+    await mount(tester, initial: _policy.name, delays: {_jp.name: 35});
+    final sub = tile(_policy, _manual.name);
+    expect(
+      find.descendant(of: sub, matching: find.text(_jp.name)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sub, matching: find.text('35 ms')),
+      findsOneWidget,
+    );
+    for (final entry in {
+      'DIRECT': '直连',
+      'REJECT': '拦截',
+      'REJECT-DROP': '拦截',
+      'PASS': '放行',
+    }.entries) {
+      expect(
+        find.descendant(
+          of: tile(_policy, entry.key),
+          matching: find.text(entry.value),
+        ),
+        findsOneWidget,
+      );
+    }
+    await press(tester, header(_manual));
+    expect(tile(_manual, _jp.name), findsNothing);
+    await press(tester, find.byTooltip('分组 · 云端选择'));
+    expect(tile(_manual, _jp.name), findsOneWidget);
+    expect(actions.changes, isEmpty);
+  });
 
   for (final type in [GroupType.URLTest, GroupType.Fallback]) {
-    testWidgets(
-      '$type distinguishes the active member and the pin and restores automatic selection',
-      (tester) async {
-        final auto = _manual.copyWith(type: type);
-        await mount(tester, groups: [auto], pins: {auto.name: _hk.name});
-        Finder icon(TidalGlyph glyph) =>
-            find.byWidgetPredicate((w) => w is TidalIcon && w.glyph == glyph);
-        expect(
-          tester.getCenter(icon(TidalGlyph.check)).dy,
-          closeTo(tester.getCenter(find.text(_jp.name).last).dy, 16),
-        );
-        expect(
-          tester.getCenter(icon(TidalGlyph.pin).last).dy,
-          closeTo(tester.getCenter(find.text(_hk.name)).dy, 16),
-        );
-        await tap(tester, _hk.name);
-        expect(actions.changes.last, (auto.name, ''));
-        expect(find.text('已固定 · 恢复自动'), findsNothing);
-        await tap(tester, _sg.name);
-        expect(actions.changes.last, (auto.name, _sg.name));
-        expect(scope.read(selectedProxyNameProvider(auto.name)), _jp.name);
-        await tap(tester, '已固定 · 恢复自动');
-        expect(actions.changes.last, (auto.name, ''));
-      },
-    );
+    testWidgets('$type marks the active route separately from the pin', (
+      tester,
+    ) async {
+      final auto = _manual.copyWith(type: type);
+      await mount(tester, groups: [auto], pins: {auto.name: _hk.name});
+      Finder icon(String name, TidalGlyph glyph) => find.descendant(
+        of: tile(auto, name),
+        matching: find.byWidgetPredicate(
+          (w) => w is TidalIcon && w.glyph == glyph,
+        ),
+      );
+      expect(icon(_jp.name, TidalGlyph.check), findsOneWidget);
+      expect(icon(_hk.name, TidalGlyph.pin), findsOneWidget);
+      expect(icon(_hk.name, TidalGlyph.check), findsNothing);
+      await press(tester, tile(auto, _hk.name));
+      expect(actions.changes.last, (auto.name, ''));
+      expect(find.text('已固定 · 恢复自动'), findsNothing);
+      await press(tester, tile(auto, _sg.name));
+      expect(actions.changes.last, (auto.name, _sg.name));
+      expect(scope.read(selectedProxyNameProvider(auto.name)), _jp.name);
+      await tap(tester, '已固定 · 恢复自动');
+      expect(actions.changes.last, (auto.name, ''));
+    });
   }
 
   testWidgets('query, sort and timeout controls stay in shared proxy state', (
     tester,
   ) async {
     await mount(tester, groups: [_manual], delays: {_sg.name: -1});
+    await press(tester, find.byTooltip('排序 · 筛选'));
     await tap(tester, '隐藏超时');
     expect(scope.read(proxiesStyleSettingProvider).hideTimeoutProxies, isTrue);
     expect(find.text(_sg.name), findsNothing);
@@ -274,6 +335,7 @@ void main() {
       scope.read(proxiesStyleSettingProvider).sortType,
       ProxiesSortType.delay,
     );
+    await press(tester, find.byTooltip('搜索'));
     await tester.enterText(find.byType(EditableText), 'Harbor');
     await tester.pump();
     expect(find.text(_hk.name), findsOneWidget);
@@ -296,61 +358,93 @@ void main() {
     await tap(tester, '关闭');
   });
 
-  testWidgets(
-    'the overview jumps to an offscreen rule and preserves lazy rows',
-    (tester) async {
-      final groups = [
-        for (var i = 0; i < 20; i++)
-          _manual.copyWith(
-            name: 'Policy #$i',
-            all: [
-              for (var j = 0; j < 300; j++)
-                Proxy(name: 'edge-$i-$j', type: 'ss'),
-            ],
-          ),
-      ];
-      await mount(tester, groups: groups, initial: 'Policy #19');
-      expect(find.text('Policy #19').hitTestable(), findsOneWidget);
-      expect(find.text('edge-19-0'), findsOneWidget);
-      expect(find.text('edge-19-200'), findsNothing);
-      final otherRow = tester.widget<Text>(find.text('edge-19-1'));
-      scope
-          .read(delayDataSourceProvider.notifier)
-          .setDelay(const Delay(url: _url, name: 'edge-19-0', value: 23));
-      await tester.pump();
-      expect(find.text('23 ms'), findsNWidgets(2));
-      expect(tester.widget<Text>(find.text('edge-19-1')), same(otherRow));
-      await tester.tap(find.byTooltip('全部分组'));
-      await tester.pumpAndSettle();
-      await tap(tester, 'Policy #15');
-      await tester.pumpAndSettle();
-      expect(find.text('edge-15-0'), findsOneWidget);
-    },
-  );
+  testWidgets('20 groups of 300 build only visible rows and jump by anchor', (
+    tester,
+  ) async {
+    final groups = [
+      for (var i = 0; i < 20; i++)
+        _manual.copyWith(
+          name: '分组 $i',
+          now: '专线 $i-0',
+          all: [
+            for (var j = 0; j < 300; j++) Proxy(name: '专线 $i-$j', type: 'ss'),
+          ],
+        ),
+    ];
+    await mount(tester, groups: groups, initial: '分组 19');
+    await tester.pumpAndSettle();
+    expect(header(groups.last).hitTestable(), findsOneWidget);
+    expect(tile(groups.last, '专线 19-0'), findsOneWidget);
+    expect(tile(groups.last, '专线 19-200'), findsNothing);
+    expect(find.textContaining('专线 ').evaluate().length, lessThan(40));
+    final other = tester.widget<Text>(find.text('专线 19-1'));
+    scope
+        .read(delayDataSourceProvider.notifier)
+        .setDelay(const Delay(url: _url, name: '专线 19-0', value: 23));
+    await tester.pump();
+    expect(find.text('23 ms'), findsWidgets);
+    expect(tester.widget<Text>(find.text('专线 19-1')), same(other));
+    await press(tester, find.byKey(const ValueKey(('anchor', '分组 18'))));
+    await tester.pumpAndSettle();
+    expect(tile(groups[18], '专线 18-0').hitTestable(), findsOneWidget);
+    expect(tile(groups.last, '专线 19-0'), findsNothing);
+    await press(tester, find.byKey(const ValueKey(('anchor', '分组 19'))));
+    await tester.pumpAndSettle();
+    expect(tile(groups.last, '专线 19-0').hitTestable(), findsOneWidget);
+    await press(tester, find.byTooltip('搜索'));
+    await tester.enterText(find.byType(EditableText), '专线 5-299');
+    await tester.pumpAndSettle();
+    expect(tile(groups[5], '专线 5-299').hitTestable(), findsOneWidget);
+  });
 
   testWidgets(
-    'exactly half recognized leaves enables filters and subscription edits can remove them',
+    'regions require eight leaves and half recognized, ignoring policy references',
     (tester) async {
-      final half = _manual.copyWith(
+      final group = _manual.copyWith(
         all: [
           _jp,
-          const Proxy(name: 'plain', type: 'ss'),
+          _hk,
+          _sg,
+          const Proxy(name: 'JP-2', type: 'ss'),
+          for (var i = 0; i < 4; i++) Proxy(name: '专线 $i', type: 'ss'),
+          const Proxy(name: 'DIRECT', type: 'Direct'),
+          const Proxy(name: '应用', type: 'Selector'),
         ],
       );
-      await mount(tester, groups: [half]);
-      expect(find.byKey(const ValueKey('regions')), findsOneWidget);
+      await mount(tester, groups: [group]);
+      final chips = find.byKey(const ValueKey('regions'));
+      expect(chips, findsOneWidget);
+      await press(
+        tester,
+        find.descendant(of: chips, matching: find.text('JP')),
+      );
+      expect(tile(group, _sg.name), findsNothing);
+      expect(tile(group, _jp.name), findsOneWidget);
+      await tap(tester, '全部');
+      expect(tile(group, _sg.name), findsOneWidget);
       scope.read(groupsProvider.notifier).value = [
-        half.copyWith(
+        group.copyWith(
           all: [
-            ...half.all,
-            const Proxy(name: 'DIRECT', type: 'Direct'),
+            ...group.all,
+            const Proxy(name: '出口', type: 'ss'),
           ],
         ),
       ];
       await tester.pump();
-      expect(find.byKey(const ValueKey('regions')), findsNothing);
+      expect(chips, findsNothing);
     },
   );
+
+  for (final width in [800.0, 1100.0]) {
+    testWidgets('desktop grid responds to width $width', (tester) async {
+      await mount(tester, groups: [_policy], width: width);
+      final columns = width < 1000 ? 3 : 4;
+      double top(int i) =>
+          tester.getTopLeft(tile(_policy, _policy.all[i].name)).dy;
+      expect(top(columns - 1), top(0));
+      expect(top(columns), greaterThan(top(0)));
+    });
+  }
 
   for (final width in [402.0, 1100.0]) {
     testWidgets('home opens the exact server group at $width', (tester) async {
@@ -360,7 +454,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 360));
       await tester.pump();
       expect(find.byType(TidalNodesView), findsOneWidget);
-      expect(find.text('分组 · 东京 01'), findsOneWidget);
+      expect(tile(_policy, _manual.name).hitTestable(), findsOneWidget);
       expect(
         scope.read(currentPageLabelProvider),
         width < 760 ? PageLabel.proxies : PageLabel.dashboard,

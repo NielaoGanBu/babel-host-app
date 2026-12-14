@@ -78,12 +78,15 @@ List<String> regionsFor(Group group) => _regionLists[group] ??= _regions(group);
 List<String> _regions(Group group) {
   final codes = <String>{};
   var count = 0;
+  var leaves = 0;
   for (final proxy in group.all) {
+    if (isBuiltin(proxy.name) || isNodeGroup(proxy)) continue;
+    leaves++;
     final code = nodeRegion(proxy);
     if (code != null) {
       count++;
       codes.add(code);
     }
   }
-  return count * 2 >= group.all.length ? codes.toList() : const [];
+  return leaves >= 8 && count * 2 >= leaves ? codes.toList() : const [];
 }

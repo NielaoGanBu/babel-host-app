@@ -232,19 +232,23 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m94(label) => "${label}は1項目のみ指定できます";
 
-  static String m95(value) => "ピーク ${value}";
+  static String m95(count) => "${count} グループ";
 
-  static String m96(value) => "累計 ${value}";
+  static String m96(hours) => "${hours}時間";
 
-  static String m97(transport) => "${transport} リクエストヘッダー";
+  static String m97(value) => "ピーク ${value}";
 
-  static String m98(label) => "${label}はURLである必要があります";
+  static String m98(value) => "累計 ${value}";
 
-  static String m99(date) => "有効期限 ${date}";
+  static String m99(transport) => "${transport} リクエストヘッダー";
 
-  static String m100(count) => "${count} 年前";
+  static String m100(label) => "${label}はURLである必要があります";
 
-  static String m101(count) => "${count} 年前";
+  static String m101(date) => "有効期限 ${date}";
+
+  static String m102(count) => "${count} 年前";
+
+  static String m103(count) => "${count} 年前";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -1774,8 +1778,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalAlways": MessageLookupByLibrary.simpleMessage(
       "Babel Host の設定で「常時接続 VPN」を有効にします。",
     ),
-    "tidalAuto": MessageLookupByLibrary.simpleMessage("最速を自動選択"),
-    "tidalBalance": MessageLookupByLibrary.simpleMessage("負荷分散"),
+    "tidalAppearance": MessageLookupByLibrary.simpleMessage("外観"),
+    "tidalAuto": MessageLookupByLibrary.simpleMessage("自動"),
+    "tidalBalance": MessageLookupByLibrary.simpleMessage("分散"),
     "tidalBlock": MessageLookupByLibrary.simpleMessage(
       "「VPN 以外の接続をブロック」を有効にします。切断時は通信できません。",
     ),
@@ -1809,7 +1814,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "すべてのリクエストにプロキシを使用します",
     ),
     "tidalGroup": MessageLookupByLibrary.simpleMessage("グループ"),
+    "tidalGroupCount": m95,
     "tidalHide": MessageLookupByLibrary.simpleMessage("タイムアウトを隠す"),
+    "tidalHours": m96,
     "tidalKillSwitch": MessageLookupByLibrary.simpleMessage("キルスイッチ"),
     "tidalLastSync": MessageLookupByLibrary.simpleMessage("前回の同期"),
     "tidalLatency": MessageLookupByLibrary.simpleMessage("低遅延順"),
@@ -1829,7 +1836,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalLogoutHint": MessageLookupByLibrary.simpleMessage(
       "ログアウトして接続を切り、この端末からサブスクリプションを削除しますか？",
     ),
-    "tidalManual": MessageLookupByLibrary.simpleMessage("手動選択"),
+    "tidalManual": MessageLookupByLibrary.simpleMessage("手動"),
     "tidalMe": MessageLookupByLibrary.simpleMessage("マイページ"),
     "tidalNeedsSync": MessageLookupByLibrary.simpleMessage("同期待ち"),
     "tidalNoServer": MessageLookupByLibrary.simpleMessage(
@@ -1853,28 +1860,32 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalRuleHint": MessageLookupByLibrary.simpleMessage(
       "ルールによりプロキシまたは直接接続を選びます",
     ),
-    "tidalSafety": MessageLookupByLibrary.simpleMessage("セキュリティと漏えい対策"),
+    "tidalSafety": MessageLookupByLibrary.simpleMessage("保護"),
     "tidalScopedVpn": MessageLookupByLibrary.simpleMessage(
       "VPN 保護中（一部のアプリまたは経路を除く）",
     ),
     "tidalSearchRecords": MessageLookupByLibrary.simpleMessage(
       "ドメイン、IP、プロセス、ルール、経路を検索",
     ),
+    "tidalSecured": MessageLookupByLibrary.simpleMessage("有効"),
     "tidalSettings": MessageLookupByLibrary.simpleMessage("VPN 設定を開く"),
     "tidalShowIp": MessageLookupByLibrary.simpleMessage("IP を表示"),
     "tidalSmart": MessageLookupByLibrary.simpleMessage("スマートルーティング"),
     "tidalStatus": MessageLookupByLibrary.simpleMessage("接続の詳細"),
     "tidalStop": MessageLookupByLibrary.simpleMessage("切断"),
-    "tidalStrict": MessageLookupByLibrary.simpleMessage("厳格なルーティングが有効"),
+    "tidalStrict": MessageLookupByLibrary.simpleMessage("厳格なルーティング"),
     "tidalSync": MessageLookupByLibrary.simpleMessage("今すぐ同期"),
     "tidalSyncHint": MessageLookupByLibrary.simpleMessage("マイページで同期してください"),
     "tidalSynced": MessageLookupByLibrary.simpleMessage("同期済み"),
     "tidalSyncing": MessageLookupByLibrary.simpleMessage("同期中…"),
     "tidalTest": MessageLookupByLibrary.simpleMessage("グループをテスト"),
-    "tidalTunnel": MessageLookupByLibrary.simpleMessage("トンネル状態"),
+    "tidalTestAll": MessageLookupByLibrary.simpleMessage("全グループを測定"),
+    "tidalTunnel": MessageLookupByLibrary.simpleMessage("トンネル保護"),
     "tidalUnconfirmed": MessageLookupByLibrary.simpleMessage("出口未確認"),
+    "tidalVerified": MessageLookupByLibrary.simpleMessage("出口を確認済み"),
     "tidalVerifying": MessageLookupByLibrary.simpleMessage("出口 IP を確認中"),
-    "tidalVpn": MessageLookupByLibrary.simpleMessage("フルトンネル VPN が有効"),
+    "tidalVpn": MessageLookupByLibrary.simpleMessage("厳格な VPN"),
+    "tidalWaiting": MessageLookupByLibrary.simpleMessage("接続待ち"),
     "tight": MessageLookupByLibrary.simpleMessage("コンパクト"),
     "time": MessageLookupByLibrary.simpleMessage("時刻"),
     "timeToFirstByte": MessageLookupByLibrary.simpleMessage("最初のバイトまでの時間"),
@@ -1891,11 +1902,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "totalUpload": MessageLookupByLibrary.simpleMessage("アップロード量"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("TProxyポート"),
     "traffic": MessageLookupByLibrary.simpleMessage("通信量"),
-    "trafficPeak": m95,
-    "trafficTotal": m96,
+    "trafficPeak": m97,
+    "trafficTotal": m98,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("トラフィック統計"),
     "transport": MessageLookupByLibrary.simpleMessage("トランスポート"),
-    "transportHeaders": m97,
+    "transportHeaders": m99,
     "trustCertificate": MessageLookupByLibrary.simpleMessage("証明書を信頼"),
     "tun": MessageLookupByLibrary.simpleMessage("TUN"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
@@ -1948,14 +1959,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("アップロード帯域幅"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlRewrite": MessageLookupByLibrary.simpleMessage("URL 書き換え"),
-    "urlTip": m98,
+    "urlTip": m100,
     "useHosts": MessageLookupByLibrary.simpleMessage("Hostsを使用"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("システムのHostsを使用"),
     "usedShort": MessageLookupByLibrary.simpleMessage("使用済み"),
     "usedTraffic": MessageLookupByLibrary.simpleMessage("使用済みトラフィック"),
     "userAgent": MessageLookupByLibrary.simpleMessage("User-Agent"),
     "username": MessageLookupByLibrary.simpleMessage("ユーザー名"),
-    "validUntil": m99,
+    "validUntil": m101,
     "value": MessageLookupByLibrary.simpleMessage("値"),
     "view": MessageLookupByLibrary.simpleMessage("表示"),
     "viewAll": MessageLookupByLibrary.simpleMessage("すべて表示"),
@@ -1970,8 +1981,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "システムに書き込むを有効にするとシステムクロックも設定します。Android では無視されます。",
     ),
-    "yearsAgo": m100,
-    "yearsAgoShort": m101,
+    "yearsAgo": m102,
+    "yearsAgoShort": m103,
     "yes": MessageLookupByLibrary.simpleMessage("はい"),
     "zhCN": MessageLookupByLibrary.simpleMessage("簡体字中国語"),
   };

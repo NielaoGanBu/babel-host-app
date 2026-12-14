@@ -16,6 +16,7 @@ import 'package:prism_ui/prism_list.dart' show PrismListView;
 
 import 'tidal/screens/exit.dart';
 import 'tidal/state.dart';
+import 'tidal/ui/glass_dock.dart';
 import 'tidal/ui/icons.dart';
 import 'tidal/ui/lens_orb.dart';
 import 'tidal/ui/overlays.dart';
@@ -53,7 +54,12 @@ class BabelHomeView extends ConsumerWidget {
                   label: context.appLocalizations.tidalNotice,
                 );
           return SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(inset, wide ? 20 : 4, inset, 16),
+            padding: EdgeInsets.fromLTRB(
+              inset,
+              wide ? 20 : 4,
+              inset,
+              TidalGlassDock.clearance(context),
+            ),
             child: wide
                 ? Row(
                     crossAxisAlignment: CrossAxisAlignment.start,

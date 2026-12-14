@@ -52,6 +52,7 @@ void main() {
     WidgetTester tester, {
     bool active = true,
     double width = 402,
+    bool android = false,
   }) async {
     account = _Account();
     tester.view.physicalSize = Size(width, 1350);
@@ -79,9 +80,9 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: scope,
-        child: const TestApp(
-          locale: Locale('zh', 'CN'),
-          child: BabelAccountView(),
+        child: TestApp(
+          locale: const Locale('zh', 'CN'),
+          child: BabelAccountView(isAndroid: android),
         ),
       ),
     );
@@ -102,13 +103,31 @@ void main() {
       '维护窗口',
       '2026-08-01 15:35',
       '19',
-      '8 小时',
-      '严格路由保护中',
+      '8h',
+      '安全防护',
+      '已接管',
+      '严格路由',
     ]) {
       expect(find.textContaining(value), findsWidgets);
     }
     expect(find.textContaining('example.org'), findsNothing);
-    await tap(tester, '深色');
+    expect(
+      find.ancestor(
+        of: find.text('beryl'),
+        matching: find.byType(TidalSurface),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.ancestor(of: find.text('检查更新'), matching: find.byType(TidalSurface)),
+      findsNothing,
+    );
+    expect(find.byType(TidalSurface), findsNWidgets(3));
+    expect(find.text('断线保护'), findsNothing);
+    await tester.tap(
+      find.byWidgetPredicate((w) => w is TidalPressable && w.label == '深色'),
+    );
+    await tester.pumpAndSettle();
     expect(scope.read(themeSettingProvider).themeMode, ThemeMode.dark);
     await tester.tap(find.text('立即同步'));
     await tester.pump();
@@ -136,12 +155,35 @@ void main() {
     (tester) async {
       await mount(tester, active: false);
       expect(find.text('已暂停'), findsWidgets);
-      expect(find.text('严格路由保护中'), findsNothing);
+      expect(find.text('严格路由'), findsNothing);
       await tap(tester, 'WebRTC 泄露检测');
       expect(find.text('203.0.113.22'), findsNothing);
-      expect(find.text('出口未确认'), findsOneWidget);
+      expect(find.text('出口未确认'), findsNWidgets(2));
     },
   );
+
+  testWidgets('Android pairs the four tiles and explains both VPN settings', (
+    tester,
+  ) async {
+    await mount(tester, android: true);
+    expect(find.byType(TidalSurface), findsNWidgets(4));
+    Rect bounds(String label) => tester.getRect(
+      find.ancestor(of: find.text(label), matching: find.byType(TidalSurface)),
+    );
+    expect(bounds('连接记录').top, bounds('隧道防护').top);
+    expect(bounds('WebRTC 泄露检测').top, bounds('断线保护').top);
+    expect(bounds('连接记录').size, bounds('断线保护').size);
+    await tap(tester, '断线保护');
+    expect(find.textContaining('始终开启'), findsOneWidget);
+    expect(find.textContaining('屏蔽未使用'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(TidalButton),
+        matching: find.text('去系统 VPN 设置'),
+      ),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('records are reachable and logout needs explicit confirmation', (
     tester,

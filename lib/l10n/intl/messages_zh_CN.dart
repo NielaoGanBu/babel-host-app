@@ -228,19 +228,23 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m94(label) => "${label}只能是一项";
 
-  static String m95(value) => "峰值 ${value}";
+  static String m95(count) => "${count} 个分组";
 
-  static String m96(value) => "累计 ${value}";
+  static String m96(hours) => "${hours}h";
 
-  static String m97(transport) => "${transport} 请求头";
+  static String m97(value) => "峰值 ${value}";
 
-  static String m98(label) => "${label}必须为URL";
+  static String m98(value) => "累计 ${value}";
 
-  static String m99(date) => "有效期至 ${date}";
+  static String m99(transport) => "${transport} 请求头";
 
-  static String m100(count) => "${count} 年前";
+  static String m100(label) => "${label}必须为URL";
 
-  static String m101(count) => "${count} 年前";
+  static String m101(date) => "有效期至 ${date}";
+
+  static String m102(count) => "${count} 年前";
+
+  static String m103(count) => "${count} 年前";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -1590,8 +1594,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalAlways": MessageLookupByLibrary.simpleMessage(
       "打开 Babel Host 旁的设置，启用「始终开启的 VPN」。",
     ),
-    "tidalAuto": MessageLookupByLibrary.simpleMessage("自动最快"),
-    "tidalBalance": MessageLookupByLibrary.simpleMessage("负载均衡"),
+    "tidalAppearance": MessageLookupByLibrary.simpleMessage("外观"),
+    "tidalAuto": MessageLookupByLibrary.simpleMessage("自动"),
+    "tidalBalance": MessageLookupByLibrary.simpleMessage("均衡"),
     "tidalBlock": MessageLookupByLibrary.simpleMessage(
       "启用「屏蔽未使用 VPN 的连接」。断线时将无法联网。",
     ),
@@ -1619,7 +1624,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalFastest": MessageLookupByLibrary.simpleMessage("最快节点"),
     "tidalGlobalHint": MessageLookupByLibrary.simpleMessage("所有请求都走代理节点"),
     "tidalGroup": MessageLookupByLibrary.simpleMessage("分组"),
+    "tidalGroupCount": m95,
     "tidalHide": MessageLookupByLibrary.simpleMessage("隐藏超时"),
+    "tidalHours": m96,
     "tidalKillSwitch": MessageLookupByLibrary.simpleMessage("断线保护"),
     "tidalLastSync": MessageLookupByLibrary.simpleMessage("上次同步"),
     "tidalLatency": MessageLookupByLibrary.simpleMessage("延迟优先"),
@@ -1635,7 +1642,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalLogoutHint": MessageLookupByLibrary.simpleMessage(
       "退出后会断开代理并移除本机的订阅，确定退出吗？",
     ),
-    "tidalManual": MessageLookupByLibrary.simpleMessage("手动选择"),
+    "tidalManual": MessageLookupByLibrary.simpleMessage("手动"),
     "tidalMe": MessageLookupByLibrary.simpleMessage("我的"),
     "tidalNeedsSync": MessageLookupByLibrary.simpleMessage("待同步"),
     "tidalNoServer": MessageLookupByLibrary.simpleMessage(
@@ -1655,26 +1662,30 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalRelay": MessageLookupByLibrary.simpleMessage("中继"),
     "tidalResetPin": MessageLookupByLibrary.simpleMessage("已固定 · 恢复自动"),
     "tidalRuleHint": MessageLookupByLibrary.simpleMessage("按规则决定每个请求使用代理或直连"),
-    "tidalSafety": MessageLookupByLibrary.simpleMessage("安全与防泄露"),
+    "tidalSafety": MessageLookupByLibrary.simpleMessage("安全防护"),
     "tidalScopedVpn": MessageLookupByLibrary.simpleMessage("VPN 保护中，部分应用或路由除外"),
     "tidalSearchRecords": MessageLookupByLibrary.simpleMessage(
       "搜索域名、IP、进程、规则或链路",
     ),
+    "tidalSecured": MessageLookupByLibrary.simpleMessage("已接管"),
     "tidalSettings": MessageLookupByLibrary.simpleMessage("去系统 VPN 设置"),
     "tidalShowIp": MessageLookupByLibrary.simpleMessage("显示 IP"),
     "tidalSmart": MessageLookupByLibrary.simpleMessage("智能分流"),
     "tidalStatus": MessageLookupByLibrary.simpleMessage("连接状态详情"),
     "tidalStop": MessageLookupByLibrary.simpleMessage("断开连接"),
-    "tidalStrict": MessageLookupByLibrary.simpleMessage("严格路由保护中"),
+    "tidalStrict": MessageLookupByLibrary.simpleMessage("严格路由"),
     "tidalSync": MessageLookupByLibrary.simpleMessage("立即同步"),
     "tidalSyncHint": MessageLookupByLibrary.simpleMessage("请在「我的」中同步订阅"),
     "tidalSynced": MessageLookupByLibrary.simpleMessage("已同步"),
     "tidalSyncing": MessageLookupByLibrary.simpleMessage("正在同步订阅…"),
     "tidalTest": MessageLookupByLibrary.simpleMessage("分组测速"),
-    "tidalTunnel": MessageLookupByLibrary.simpleMessage("隧道接管"),
+    "tidalTestAll": MessageLookupByLibrary.simpleMessage("全部测速"),
+    "tidalTunnel": MessageLookupByLibrary.simpleMessage("隧道防护"),
     "tidalUnconfirmed": MessageLookupByLibrary.simpleMessage("出口未确认"),
+    "tidalVerified": MessageLookupByLibrary.simpleMessage("出口已确认"),
     "tidalVerifying": MessageLookupByLibrary.simpleMessage("正在确认出口"),
-    "tidalVpn": MessageLookupByLibrary.simpleMessage("全流量 VPN 保护中"),
+    "tidalVpn": MessageLookupByLibrary.simpleMessage("VPN 严格接管"),
+    "tidalWaiting": MessageLookupByLibrary.simpleMessage("待连接"),
     "tight": MessageLookupByLibrary.simpleMessage("紧凑"),
     "time": MessageLookupByLibrary.simpleMessage("时间"),
     "timeToFirstByte": MessageLookupByLibrary.simpleMessage("首字节耗时"),
@@ -1691,11 +1702,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "totalUpload": MessageLookupByLibrary.simpleMessage("上传总量"),
     "tproxyPort": MessageLookupByLibrary.simpleMessage("Tproxy端口"),
     "traffic": MessageLookupByLibrary.simpleMessage("流量"),
-    "trafficPeak": m95,
-    "trafficTotal": m96,
+    "trafficPeak": m97,
+    "trafficTotal": m98,
     "trafficUsage": MessageLookupByLibrary.simpleMessage("流量统计"),
     "transport": MessageLookupByLibrary.simpleMessage("传输协议"),
-    "transportHeaders": m97,
+    "transportHeaders": m99,
     "trustCertificate": MessageLookupByLibrary.simpleMessage("信任证书"),
     "tun": MessageLookupByLibrary.simpleMessage("虚拟网卡"),
     "tunAuthorizationFailed": MessageLookupByLibrary.simpleMessage(
@@ -1740,14 +1751,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "uploadBandwidth": MessageLookupByLibrary.simpleMessage("上行带宽"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlRewrite": MessageLookupByLibrary.simpleMessage("URL 重写"),
-    "urlTip": m98,
+    "urlTip": m100,
     "useHosts": MessageLookupByLibrary.simpleMessage("使用Hosts"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("使用系统Hosts"),
     "usedShort": MessageLookupByLibrary.simpleMessage("已用"),
     "usedTraffic": MessageLookupByLibrary.simpleMessage("已用流量"),
     "userAgent": MessageLookupByLibrary.simpleMessage("用户代理"),
     "username": MessageLookupByLibrary.simpleMessage("用户名"),
-    "validUntil": m99,
+    "validUntil": m101,
     "value": MessageLookupByLibrary.simpleMessage("值"),
     "view": MessageLookupByLibrary.simpleMessage("查看"),
     "viewAll": MessageLookupByLibrary.simpleMessage("查看全部"),
@@ -1762,8 +1773,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "writeToSystemDesc": MessageLookupByLibrary.simpleMessage(
       "写入系统会同时设置系统时钟，Android 上不生效。",
     ),
-    "yearsAgo": m100,
-    "yearsAgoShort": m101,
+    "yearsAgo": m102,
+    "yearsAgoShort": m103,
     "yes": MessageLookupByLibrary.simpleMessage("是"),
     "zhCN": MessageLookupByLibrary.simpleMessage("中文简体"),
   };
