@@ -48,6 +48,43 @@ class TidalIcon extends StatelessWidget {
   );
 }
 
+abstract final class TidalTower {
+  static final base = Path()
+    ..moveTo(4, 54.583)
+    ..quadraticBezierTo(4, 53.333, 5.186, 52.938)
+    ..lineTo(58.814, 35.062)
+    ..quadraticBezierTo(60, 34.667, 60, 35.917)
+    ..lineTo(60, 50.75)
+    ..quadraticBezierTo(60, 52, 59.116, 52.884)
+    ..lineTo(52.884, 59.116)
+    ..quadraticBezierTo(52, 60, 50.75, 60)
+    ..lineTo(5.25, 60)
+    ..quadraticBezierTo(4, 60, 4, 58.75)
+    ..close();
+  static final middle = Path()
+    ..moveTo(12, 33.24)
+    ..quadraticBezierTo(12, 32, 13.176, 31.608)
+    ..lineTo(50.824, 19.059)
+    ..quadraticBezierTo(52, 18.667, 52, 19.907)
+    ..lineTo(52, 30.76)
+    ..quadraticBezierTo(52, 32, 50.824, 32.392)
+    ..lineTo(13.176, 44.941)
+    ..quadraticBezierTo(12, 45.333, 12, 44.093)
+    ..close();
+  static final top = Path()
+    ..moveTo(20, 13.38)
+    ..quadraticBezierTo(20, 12, 20.976, 11.024)
+    ..lineTo(27.024, 4.976)
+    ..quadraticBezierTo(28, 4, 29.38, 4)
+    ..lineTo(42.62, 4)
+    ..quadraticBezierTo(44, 4, 44, 5.38)
+    ..lineTo(44, 14.62)
+    ..quadraticBezierTo(44, 16, 42.691, 16.436)
+    ..lineTo(21.309, 23.564)
+    ..quadraticBezierTo(20, 24, 20, 22.62)
+    ..close();
+}
+
 class _IconPainter extends CustomPainter {
   const _IconPainter(this.glyph, this.color);
   final TidalGlyph glyph;
@@ -218,24 +255,24 @@ class _IconPainter extends CustomPainter {
           ..cubicTo(-4, 8, 7, 30, 20.5, 15)
           ..close();
       case TidalGlyph.tower:
-        for (var i = 0; i < 4; i++) {
-          final y = 5.0 + 4.5 * i;
-          line(9 - i * 1.75, y, 15 + i * 1.75, y - 1);
-        }
-        line(4, 21, 20, 21);
+        p
+          ..addPath(TidalTower.base, Offset.zero)
+          ..addPath(TidalTower.middle, Offset.zero)
+          ..addPath(TidalTower.top, Offset.zero);
     }
     return p;
   }
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 24);
+    final tower = glyph == TidalGlyph.tower;
+    canvas.scale(size.width / (tower ? 64 : 24));
     canvas.drawPath(
       _paths.putIfAbsent(glyph, () => _draw(glyph)),
       Paint()
         ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = glyph == TidalGlyph.tower ? 2.8 : 1.8
+        ..style = tower ? PaintingStyle.fill : PaintingStyle.stroke
+        ..strokeWidth = 1.8
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );

@@ -82,15 +82,14 @@ void main() {
       'viewportHeight',
     );
 
-    // Bounds of the tower path, in the 32-unit space it is drawn in.
-    const logoBounds = ui.Rect.fromLTRB(7, 5.3, 25, 26.5);
+    const logoBounds = ui.Rect.fromLTRB(4, 4, 60, 60.85);
     final transformedBounds = ui.Rect.fromLTRB(
       (logoBounds.left * scaleX + translateX) / viewportWidth * 108,
       (logoBounds.top * scaleY + translateY) / viewportHeight * 108,
       (logoBounds.right * scaleX + translateX) / viewportWidth * 108,
       (logoBounds.bottom * scaleY + translateY) / viewportHeight * 108,
     );
-    const safeZone = ui.Rect.fromLTWH(18, 18, 72, 72);
+    const safeZone = ui.Rect.fromLTWH(21, 21, 66, 66);
 
     expect(transformedBounds.left, greaterThanOrEqualTo(safeZone.left));
     expect(transformedBounds.top, greaterThanOrEqualTo(safeZone.top));
@@ -98,5 +97,9 @@ void main() {
     expect(transformedBounds.bottom, lessThanOrEqualTo(safeZone.bottom));
     expect(transformedBounds.center.dx, closeTo(safeZone.center.dx, 0.05));
     expect(transformedBounds.center.dy, closeTo(safeZone.center.dy, 0.05));
+    expect(
+      (transformedBounds.bottomLeft - safeZone.center).distance,
+      lessThanOrEqualTo(33),
+    );
   });
 }
