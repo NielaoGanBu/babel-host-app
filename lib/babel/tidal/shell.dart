@@ -69,7 +69,7 @@ class TidalShell extends ConsumerWidget {
                                 context,
                                 TidalMotion.panel,
                               ),
-                              curve: Curves.easeOutCubic,
+                              curve: TidalMotion.settle,
                               builder: (_, t, child) => Transform.translate(
                                 offset: Offset(0, 6 * (1 - t)),
                                 child: Opacity(opacity: t, child: child),
@@ -168,7 +168,7 @@ class _MobilePagesState extends ConsumerState<_MobilePages> {
       _pages.animateToPage(
         index,
         duration: duration,
-        curve: Curves.easeOutCubic,
+        curve: TidalMotion.settle,
       );
     }
   }
@@ -187,6 +187,7 @@ class _MobilePagesState extends ConsumerState<_MobilePages> {
 
   @override
   Widget build(BuildContext context) {
+    final canvas = context.tidal.canvas;
     ref.listen(currentPageLabelProvider, (_, label) {
       final index = _index(label);
       if (_pages.hasClients && _pages.page?.round() != index) _select(index);
@@ -219,6 +220,26 @@ class _MobilePagesState extends ConsumerState<_MobilePages> {
             ),
             const _Page(label: PageLabel.profiles, child: BabelAccountView()),
           ],
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: TidalGlassDock.clearance(context),
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    canvas.withValues(alpha: 0),
+                    canvas.withValues(alpha: .9),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
         Positioned(
           left: 22,

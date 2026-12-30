@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'icons.dart';
@@ -21,32 +22,42 @@ class TidalSurface extends StatelessWidget {
     final c = context.tidal;
     return DecoratedBox(
       decoration: ShapeDecoration(
-        shape: TidalRadius.shape(radius),
-        gradient: c.glass,
-        shadows: [
-          BoxShadow(
-            color: Color(c.isDark ? 0x30000000 : 0x13244d88),
-            blurRadius: 22,
-            offset: const Offset(0, 7),
-          ),
-        ],
+        shape: TidalRadius.shape(
+          radius,
+          side: c.increased ? BorderSide(color: c.line) : BorderSide.none,
+        ),
+        color: c.card,
+        shadows: c.isDark
+            ? null
+            : const [
+                BoxShadow(
+                  color: Color(0x0d244d88),
+                  blurRadius: 14,
+                  offset: Offset(0, 4),
+                ),
+              ],
       ),
       child: ClipRSuperellipse(
         borderRadius: BorderRadius.circular(radius),
-        child: Stack(
-          children: [
-            Padding(padding: padding, child: child),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: 1 / MediaQuery.devicePixelRatioOf(context),
-              child: ColoredBox(
-                color: Color(c.isDark ? 0x44ffffff : 0xffffffff),
-              ),
-            ),
-          ],
-        ),
+        child: Padding(padding: padding, child: child),
+      ),
+    );
+  }
+}
+
+class TidalHairline extends StatelessWidget {
+  const TidalHairline({super.key, this.vertical = false, this.indent = 0});
+  final bool vertical;
+  final double indent;
+  @override
+  Widget build(BuildContext context) {
+    final pixel = 1 / MediaQuery.devicePixelRatioOf(context);
+    return Padding(
+      padding: EdgeInsetsDirectional.only(start: indent),
+      child: SizedBox(
+        width: vertical ? pixel : double.infinity,
+        height: vertical ? 35 : pixel,
+        child: ColoredBox(color: context.tidal.line),
       ),
     );
   }
@@ -70,10 +81,51 @@ class TidalPressable extends StatefulWidget {
   State<TidalPressable> createState() => _TidalPressableState();
 }
 
-class _TidalPressableState extends State<TidalPressable> {
-  bool _pressed = false, _hover = false, _focus = false;
-  void _press(bool value) {
-    if (_pressed != value) setState(() => _pressed = value);
+class _TidalPressableState extends State<TidalPressable>
+    with SingleTickerProviderStateMixin {
+  bool _held = false, _hover = false, _focus = false;
+  late final AnimationController _press =
+      AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 90),
+        reverseDuration: TidalMotion.release,
+      )..addStatusListener((status) {
+        if (status == AnimationStatus.completed && !_held) _press.reverse();
+      });
+  late final _depth = CurvedAnimation(
+    parent: _press,
+    curve: Curves.easeOut,
+    reverseCurve: Curves.easeInOut,
+  );
+  late final _scale = Tween(begin: 1.0, end: .966).animate(_depth);
+
+  void _down() {
+    _held = true;
+    _press.forward();
+  }
+
+  // A quick tap reports down and up in one frame, so the press plays out first.
+  void _up() {
+    _held = false;
+    if (_press.isCompleted) _press.reverse();
+  }
+
+  void _cancel() {
+    _held = false;
+    _press.reverse();
+  }
+
+  @override
+  void didUpdateWidget(TidalPressable oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.onPressed == null && _held) _cancel();
+  }
+
+  @override
+  void dispose() {
+    _depth.dispose();
+    _press.dispose();
+    super.dispose();
   }
 
   @override
@@ -81,7 +133,6 @@ class _TidalPressableState extends State<TidalPressable> {
     final c = context.tidal;
     final action = widget.onPressed;
     final enabled = action != null;
-    final duration = TidalMotion.of(context, TidalMotion.press);
     return Semantics(
       button: true,
       enabled: enabled,
@@ -105,25 +156,29 @@ class _TidalPressableState extends State<TidalPressable> {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: action,
-          onTapDown: enabled ? (_) => _press(true) : null,
-          onTapUp: (_) => _press(false),
-          onTapCancel: () => _press(false),
-          child: AnimatedScale(
-            scale: _pressed && enabled ? .966 : 1,
-            duration: duration,
-            curve: Curves.easeOut,
-            child: DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: ShapeDecoration(
-                shape: TidalRadius.shape(
-                  widget.radius,
-                  side: _focus
-                      ? BorderSide(color: c.blue, width: 2)
-                      : BorderSide.none,
+          onTapDown: enabled ? (_) => _down() : null,
+          onTapUp: enabled ? (_) => _up() : null,
+          onTapCancel: enabled ? _cancel : null,
+          child: ScaleTransition(
+            scale: MediaQuery.disableAnimationsOf(context)
+                ? kAlwaysCompleteAnimation
+                : _scale,
+            child: AnimatedBuilder(
+              animation: _depth,
+              builder: (_, child) => DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: ShapeDecoration(
+                  shape: TidalRadius.shape(
+                    widget.radius,
+                    side: _focus
+                        ? BorderSide(color: c.blue, width: 2)
+                        : BorderSide.none,
+                  ),
+                  color: c.fill.withValues(
+                    alpha: c.fill.a * (enabled && _hover ? 1 : _depth.value),
+                  ),
                 ),
-                color: enabled && (_hover || _pressed)
-                    ? c.fill
-                    : const Color(0x00000000),
+                child: child,
               ),
               child: widget.child,
             ),
@@ -140,10 +195,11 @@ class TidalButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.busy = false,
+    this.destructive = false,
   });
   final String label;
   final VoidCallback? onPressed;
-  final bool busy;
+  final bool busy, destructive;
   @override
   Widget build(BuildContext context) {
     final c = context.tidal;
@@ -155,7 +211,11 @@ class TidalButton extends StatelessWidget {
         decoration: ShapeDecoration(
           shape: TidalRadius.shape(TidalRadius.control),
           gradient: LinearGradient(
-            colors: enabled ? [c.blue, c.violet] : [c.fill, c.fill],
+            colors: !enabled
+                ? [c.fill, c.fill]
+                : destructive
+                ? [c.failure, c.failure]
+                : [c.blue, c.violet],
           ),
         ),
         child: Padding(
@@ -215,7 +275,7 @@ class TidalIconButton extends StatelessWidget {
       child: TidalPressable(
         onPressed: onPressed,
         child: SizedBox.square(
-          dimension: 44,
+          dimension: TidalSpace.target,
           child: Center(
             child: TidalIcon(glyph, size: size, color: color ?? c.muted),
           ),
@@ -274,8 +334,9 @@ class TidalChip extends StatelessWidget {
               ? color.withValues(alpha: .15)
               : const Color(0x00000000),
         ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: TidalSpace.target),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -304,29 +365,126 @@ class TidalSegmented<T> extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.tone,
+    this.iconOnly = false,
+    this.radius = TidalRadius.control,
   });
   final Map<T, (String, TidalGlyph)> options;
   final T value;
   final ValueChanged<T> onChanged;
   final Color? tone;
+  final bool iconOnly;
+  final double radius;
+
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: ShapeDecoration(
-      shape: TidalRadius.shape(TidalRadius.control),
-      color: context.tidal.fill,
-    ),
-    child: Padding(
-      padding: const EdgeInsets.all(4),
+  Widget build(BuildContext context) {
+    final c = context.tidal;
+    final count = options.length;
+    final index = options.keys.toList().indexOf(value);
+    final inner = radius == TidalRadius.pill ? radius : radius - 3;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: TidalRadius.shape(radius),
+        color: c.fill,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(3),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: AnimatedAlign(
+                duration: TidalMotion.of(context, TidalMotion.panel),
+                curve: TidalMotion.settle,
+                alignment: AlignmentDirectional(
+                  count < 2 ? 0 : 2 * index / (count - 1) - 1,
+                  0,
+                ),
+                child: FractionallySizedBox(
+                  widthFactor: 1 / count,
+                  heightFactor: 1,
+                  child: DecoratedBox(
+                    decoration: ShapeDecoration(
+                      shape: TidalRadius.shape(
+                        inner,
+                        side: c.increased
+                            ? BorderSide(color: tone ?? c.blue)
+                            : BorderSide.none,
+                      ),
+                      color: c.isDark ? const Color(0xff2a3a56) : c.card,
+                      shadows: const [
+                        BoxShadow(
+                          color: Color(0x1f0a1c36),
+                          blurRadius: 6,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                for (final item in options.entries)
+                  Expanded(
+                    child: _Segment(
+                      label: item.value.$1,
+                      glyph: item.value.$2,
+                      iconOnly: iconOnly,
+                      radius: inner,
+                      selected: item.key == value,
+                      color: item.key == value ? tone ?? c.blue : c.muted,
+                      onPressed: () {
+                        if (item.key != value) HapticFeedback.selectionClick();
+                        onChanged(item.key);
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Segment extends StatelessWidget {
+  const _Segment({
+    required this.label,
+    required this.glyph,
+    required this.iconOnly,
+    required this.radius,
+    required this.selected,
+    required this.color,
+    required this.onPressed,
+  });
+  final String label;
+  final TidalGlyph glyph;
+  final bool iconOnly, selected;
+  final double radius;
+  final Color color;
+  final VoidCallback onPressed;
+  @override
+  Widget build(BuildContext context) => TidalPressable(
+    onPressed: onPressed,
+    selected: selected,
+    label: iconOnly ? label : null,
+    radius: radius,
+    child: Container(
+      constraints: const BoxConstraints(minHeight: TidalSpace.target),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: 6,
         children: [
-          for (final item in options.entries)
-            Expanded(
-              child: TidalChip(
-                label: item.value.$1,
-                glyph: item.value.$2,
-                selected: item.key == value,
-                tone: tone,
-                onPressed: () => onChanged(item.key),
+          TidalIcon(glyph, size: iconOnly ? 19 : 17, color: color),
+          if (!iconOnly)
+            Flexible(
+              child: Text(
+                label,
+                style: (selected ? TidalType.captionStrong : TidalType.caption)
+                    .copyWith(color: color),
+                textAlign: TextAlign.center,
               ),
             ),
         ],

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
@@ -17,23 +18,25 @@ abstract final class TidalSheet {
   }) {
     final c = context.tidal;
     final wide = MediaQuery.sizeOf(context).width >= TidalSpace.desktop;
-    final duration = TidalMotion.of(context, TidalMotion.panel);
+    final still = MediaQuery.disableAnimationsOf(context);
     return showGeneralDialog<T>(
       context: context,
       useRootNavigator: false,
       barrierDismissible: true,
       barrierLabel: closeLabel,
       barrierColor: const Color(0x70030712),
-      transitionDuration: duration,
-      transitionBuilder: (_, animation, _, child) => SlideTransition(
-        position: animation.drive(
-          Tween(
-            begin: wide ? const Offset(1, 0) : const Offset(0, 1),
-            end: Offset.zero,
-          ).chain(CurveTween(curve: Curves.easeOutCubic)),
-        ),
-        child: child,
-      ),
+      transitionDuration: still ? TidalMotion.press : TidalMotion.panel,
+      transitionBuilder: (_, animation, _, child) => still
+          ? FadeTransition(opacity: animation, child: child)
+          : SlideTransition(
+              position: animation.drive(
+                Tween(
+                  begin: wide ? const Offset(1, 0) : const Offset(0, 1),
+                  end: Offset.zero,
+                ).chain(CurveTween(curve: TidalMotion.settle)),
+              ),
+              child: child,
+            ),
       pageBuilder: (context, _, _) => TidalTheme(
         colors: c,
         child: Padding(
@@ -47,57 +50,167 @@ abstract final class TidalSheet {
                 maxWidth: wide ? 436 : double.infinity,
                 maxHeight: MediaQuery.sizeOf(context).height * (wide ? 1 : .87),
               ),
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: c.drawer,
-                  shape: RoundedSuperellipseBorder(
-                    borderRadius: wide
-                        ? const BorderRadius.horizontal(
-                            left: Radius.circular(TidalRadius.sheet),
-                          )
-                        : const BorderRadius.vertical(
-                            top: Radius.circular(TidalRadius.sheet),
-                          ),
-                  ),
-                ),
-                child: SafeArea(
-                  top: wide,
-                  minimum: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-                  child: Column(
-                    mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 12,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              title,
-                              style: TidalType.title.copyWith(color: c.ink),
-                            ),
-                          ),
-                          TidalIconButton(
-                            glyph: TidalGlyph.close,
-                            tooltip: closeLabel,
-                            onPressed: () => Navigator.of(context).pop(),
-                          ),
-                        ],
-                      ),
-                      Flexible(
-                        child: scrollable
-                            ? SingleChildScrollView(
-                                child: Builder(builder: builder),
-                              )
-                            : Builder(builder: builder),
-                      ),
-                    ],
-                  ),
-                ),
+              child: _SheetPanel(
+                title: title,
+                closeLabel: closeLabel,
+                wide: wide,
+                child: scrollable
+                    ? SingleChildScrollView(child: Builder(builder: builder))
+                    : Builder(builder: builder),
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _SheetPanel extends StatefulWidget {
+  const _SheetPanel({
+    required this.title,
+    required this.closeLabel,
+    required this.wide,
+    required this.child,
+  });
+  final String title, closeLabel;
+  final bool wide;
+  final Widget child;
+  @override
+  State<_SheetPanel> createState() => _SheetPanelState();
+}
+
+class _SheetPanelState extends State<_SheetPanel>
+    with SingleTickerProviderStateMixin {
+  static final _spring = SpringDescription.withDampingRatio(
+    mass: 1,
+    stiffness: 438,
+  );
+  late final _drag = AnimationController.unbounded(vsync: this);
+
+  @override
+  void dispose() {
+    _drag.dispose();
+    super.dispose();
+  }
+
+  void _move(DragUpdateDetails details) =>
+      _drag.value = math.max(0, _drag.value + details.delta.dy);
+
+  void _settle(double velocity) {
+    if (_drag.value == 0) return;
+    final height = context.size?.height ?? double.infinity;
+    final landing = _drag.value + velocity * .1;
+    if (landing > height * .4) {
+      Navigator.of(context).pop();
+    } else if (MediaQuery.disableAnimationsOf(context)) {
+      _drag.value = 0;
+    } else {
+      _drag.animateWith(
+        BouncingScrollSimulation(
+          position: _drag.value,
+          velocity: velocity,
+          leadingExtent: 0,
+          trailingExtent: 0,
+          spring: _spring,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tidal;
+    final wide = widget.wide;
+    final title = Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(
+              widget.title,
+              style: TidalType.title.copyWith(color: c.ink),
+            ),
+          ),
+        ),
+        DecoratedBox(
+          decoration: ShapeDecoration(
+            shape: TidalRadius.shape(TidalRadius.pill),
+            color: c.fill,
+          ),
+          child: TidalIconButton(
+            glyph: TidalGlyph.close,
+            tooltip: widget.closeLabel,
+            size: 15,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ),
+      ],
+    );
+    final panel = DecoratedBox(
+      decoration: ShapeDecoration(
+        color: c.drawer,
+        shape: RoundedSuperellipseBorder(
+          borderRadius: wide
+              ? const BorderRadius.horizontal(
+                  left: Radius.circular(TidalRadius.sheet),
+                )
+              : const BorderRadius.vertical(
+                  top: Radius.circular(TidalRadius.sheet),
+                ),
+        ),
+      ),
+      child: SafeArea(
+        top: wide,
+        minimum: EdgeInsets.fromLTRB(20, wide ? 12 : 0, 20, 24),
+        child: Column(
+          mainAxisSize: wide ? MainAxisSize.max : MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            if (wide)
+              title
+            else
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                onVerticalDragStart: (_) => _drag.stop(),
+                onVerticalDragUpdate: _move,
+                onVerticalDragEnd: (d) =>
+                    _settle(d.velocity.pixelsPerSecond.dy),
+                onVerticalDragCancel: () => _settle(0),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8, bottom: 6),
+                      child: SizedBox(
+                        width: 36,
+                        height: 5,
+                        child: DecoratedBox(
+                          decoration: ShapeDecoration(
+                            shape: TidalRadius.shape(TidalRadius.pill),
+                            color: c.muted.withValues(alpha: .45),
+                          ),
+                        ),
+                      ),
+                    ),
+                    title,
+                  ],
+                ),
+              ),
+            Flexible(child: widget.child),
+          ],
+        ),
+      ),
+    );
+    if (wide) return panel;
+    return AnimatedBuilder(
+      animation: _drag,
+      builder: (_, child) => Transform.translate(
+        offset: Offset(0, math.max(0, _drag.value)),
+        child: child,
+      ),
+      child: RepaintBoundary(child: panel),
     );
   }
 }
@@ -109,6 +222,7 @@ abstract final class TidalDialog {
     required String message,
     required String confirmLabel,
     String? cancelLabel,
+    bool destructive = false,
   }) async {
     return await choice(
           context,
@@ -116,6 +230,7 @@ abstract final class TidalDialog {
           message: message,
           confirmLabel: confirmLabel,
           cancelLabel: cancelLabel,
+          destructive: destructive,
         ) ??
         false;
   }
@@ -126,13 +241,29 @@ abstract final class TidalDialog {
     required String message,
     required String confirmLabel,
     String? cancelLabel,
+    bool destructive = false,
   }) {
     final c = context.tidal;
+    final still = MediaQuery.disableAnimationsOf(context);
     return showGeneralDialog<bool>(
       context: context,
       useRootNavigator: false,
-      transitionDuration: TidalMotion.of(context, TidalMotion.press),
+      transitionDuration: TidalMotion.press,
       barrierColor: const Color(0x66030712),
+      transitionBuilder: (_, animation, _, child) => FadeTransition(
+        opacity: animation,
+        child: still
+            ? child
+            : ScaleTransition(
+                scale: animation.drive(
+                  Tween(
+                    begin: 1.08,
+                    end: 1.0,
+                  ).chain(CurveTween(curve: Curves.easeOutCubic)),
+                ),
+                child: child,
+              ),
+      ),
       pageBuilder: (context, _, _) => TidalTheme(
         colors: c,
         child: SafeArea(
@@ -152,9 +283,13 @@ abstract final class TidalDialog {
                       mainAxisSize: MainAxisSize.min,
                       spacing: 16,
                       children: [
-                        Text(
-                          title,
-                          style: TidalType.title.copyWith(color: c.ink),
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            title,
+                            textAlign: TextAlign.center,
+                            style: TidalType.title.copyWith(color: c.ink),
+                          ),
                         ),
                         Text(
                           message,
@@ -162,6 +297,7 @@ abstract final class TidalDialog {
                         ),
                         TidalButton(
                           label: confirmLabel,
+                          destructive: destructive,
                           onPressed: () => Navigator.of(context).pop(true),
                         ),
                         if (cancelLabel != null)
@@ -259,16 +395,25 @@ abstract final class TidalToast {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
-              child: TidalBanner(
-                message: message,
-                color: c.warning,
-                action: TidalChip(
-                  label: action,
-                  selected: true,
-                  onPressed: () {
-                    remove();
-                    onAction();
-                  },
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: TidalMotion.of(context, TidalMotion.panel),
+                curve: TidalMotion.settle,
+                builder: (_, t, child) => Transform.translate(
+                  offset: Offset(0, 16 * (1 - t)),
+                  child: Opacity(opacity: t.clamp(0, 1), child: child),
+                ),
+                child: TidalBanner(
+                  message: message,
+                  color: c.warning,
+                  action: TidalChip(
+                    label: action,
+                    selected: true,
+                    onPressed: () {
+                      remove();
+                      onAction();
+                    },
+                  ),
                 ),
               ),
             ),

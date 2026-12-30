@@ -463,7 +463,7 @@ class _RecordRow extends StatelessWidget {
         child: DecoratedBox(
           decoration: ShapeDecoration(
             shape: TidalRadius.shape(TidalRadius.control),
-            color: c.base,
+            color: c.card,
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),

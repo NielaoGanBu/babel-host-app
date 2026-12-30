@@ -36,16 +36,21 @@ class TidalGlassDock extends StatefulWidget {
 class _TidalGlassDockState extends State<TidalGlassDock> {
   bool _pressed = false;
   double? _drag;
+  double _grab = 0;
 
   void _press(bool value) {
     if (_pressed != value) setState(() => _pressed = value);
   }
 
-  void _finish() {
+  /// Settles on the tab nearest to where the release [velocity], in tabs per
+  /// second, would carry the lens.
+  void _finish([double velocity = 0]) {
     final page = _drag;
     _drag = null;
     _press(false);
-    if (page != null) widget.onSelect(page.round());
+    if (page == null) return;
+    final landing = page + (velocity * .1).clamp(-.75, .75);
+    widget.onSelect(landing.round().clamp(0, widget.items.length - 1));
   }
 
   @override
@@ -53,6 +58,7 @@ class _TidalGlassDockState extends State<TidalGlassDock> {
     final c = context.tidal;
     final count = widget.items.length;
     final pixel = 1 / MediaQuery.devicePixelRatioOf(context);
+    final still = MediaQuery.disableAnimationsOf(context);
     return SizedBox(
       height: TidalGlassDock.height,
       child: DecoratedBox(
@@ -60,8 +66,8 @@ class _TidalGlassDockState extends State<TidalGlassDock> {
           shape: TidalRadius.shape(TidalRadius.pill),
           shadows: [
             BoxShadow(
-              color: Color(c.isDark ? 0x55000618 : 0x241b4678),
-              blurRadius: 22,
+              color: Color(c.isDark ? 0x66000618 : 0x1f1b4678),
+              blurRadius: 24,
               offset: const Offset(0, 8),
             ),
           ],
@@ -69,6 +75,7 @@ class _TidalGlassDockState extends State<TidalGlassDock> {
         child: ClipRSuperellipse(
           borderRadius: BorderRadius.circular(TidalRadius.pill),
           child: BackdropFilter(
+            enabled: !c.increased,
             filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -76,7 +83,7 @@ class _TidalGlassDockState extends State<TidalGlassDock> {
                 double pageAt(double x) =>
                     (x / width - .5).clamp(0.0, count - 1.0);
                 void move(double x) {
-                  final page = pageAt(x);
+                  final page = pageAt(x + _grab * width);
                   final crossed =
                       (page.round() - (_drag ?? widget.page).round()).abs();
                   for (var i = 0; i < crossed; i++) {
@@ -90,6 +97,11 @@ class _TidalGlassDockState extends State<TidalGlassDock> {
                   behavior: HitTestBehavior.opaque,
                   excludeFromSemantics: true,
                   onTapDown: (_) => _press(true),
+                  onHorizontalDragDown: (event) {
+                    final offset =
+                        widget.page - (event.localPosition.dx / width - .5);
+                    _grab = offset.abs() <= .5 ? offset : 0;
+                  },
                   onTapCancel: () => _press(false),
                   onTapUp: (event) {
                     _press(false);
@@ -101,15 +113,16 @@ class _TidalGlassDockState extends State<TidalGlassDock> {
                   },
                   onHorizontalDragUpdate: (event) =>
                       move(event.localPosition.dx),
-                  onHorizontalDragEnd: (_) => _finish(),
+                  onHorizontalDragEnd: (event) =>
+                      _finish(event.velocity.pixelsPerSecond.dx / width),
                   onHorizontalDragCancel: _finish,
                   child: TweenAnimationBuilder<double>(
-                    tween: Tween(end: _pressed ? 1 : 0),
+                    tween: Tween(end: _pressed && !still ? 1 : 0),
                     duration: TidalMotion.of(
                       context,
                       _pressed ? TidalMotion.press : TidalMotion.panel,
                     ),
-                    curve: _pressed ? Curves.easeOut : Curves.easeOutBack,
+                    curve: _pressed ? Curves.easeOut : TidalMotion.settle,
                     builder: (_, t, child) => CustomPaint(
                       painter: _GlassPainter(c, pixel, widget.page, width, t),
                       child: child,
@@ -119,6 +132,7 @@ class _TidalGlassDockState extends State<TidalGlassDock> {
                         for (final (i, item) in widget.items.indexed)
                           Expanded(
                             child: Semantics(
+                              container: true,
                               selected: widget.page.round() == i,
                               button: true,
                               onTap: () => widget.onSelect(i),
@@ -160,7 +174,7 @@ class _Destination extends StatelessWidget {
         Flexible(
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(item.$1, style: TidalType.label.copyWith(color: color)),
+            child: Text(item.$1, style: TidalType.tab.copyWith(color: color)),
           ),
         ),
       ],
@@ -200,15 +214,22 @@ class _GlassPainter extends CustomPainter {
 
     layer(
       rect,
-      c.isDark
-          ? const [Color(0xcc263650), Color(0xb0132039), Color(0xc81a2947)]
-          : const [Color(0xebffffff), Color(0xb3eff7ff), Color(0xccf9fbff)],
+      c.increased
+          ? [c.card, c.card]
+          : c.isDark
+          ? const [Color(0xd9202e46), Color(0xd9162236)]
+          : const [Color(0xe6ffffff), Color(0xd9f7faff)],
     );
-    layer(rect, [
-      white.withValues(alpha: c.isDark ? .75 : 1),
-      c.blue.withValues(alpha: .09),
-      c.violet.withValues(alpha: .32),
-    ], rim: true);
+    layer(
+      rect,
+      c.increased
+          ? [c.line, c.line]
+          : [
+              white.withValues(alpha: c.isDark ? .34 : 1),
+              c.muted.withValues(alpha: c.isDark ? .12 : .16),
+            ],
+      rim: true,
+    );
     final lens = Rect.fromCenter(
       center: Offset((page + .5) * width, size.height / 2),
       width: (width - 10) * (1 + .06 * press),
@@ -219,19 +240,12 @@ class _GlassPainter extends CustomPainter {
         lens,
         const Radius.circular(TidalRadius.pill),
       ),
-      Paint()
-        ..color = c.blue.withValues(alpha: .12 + .14 * press)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+      Paint()..color = c.blue.withValues(alpha: .10 + .05 * press),
     );
     layer(lens, [
-      white.withValues(alpha: (c.isDark ? .15 : .65) + .19 * press),
-      c.blue.withValues(alpha: .10 + .08 * press),
-      c.mint.withValues(alpha: .08 + .06 * press),
-    ]);
-    layer(lens, [
-      white.withValues(alpha: .72 + .24 * press),
-      c.mint.withValues(alpha: .28 + .25 * press),
-      c.violet.withValues(alpha: .26 + .24 * press),
+      white.withValues(alpha: (c.isDark ? .30 : .85) + .15 * press),
+      c.blue.withValues(alpha: .16 + .16 * press),
+      c.violet.withValues(alpha: .14 + .16 * press),
     ], rim: true);
   }
 

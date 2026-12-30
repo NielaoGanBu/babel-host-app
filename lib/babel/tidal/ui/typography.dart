@@ -23,6 +23,24 @@ abstract final class TidalType {
     fontSize: 13,
     height: 1.4,
   );
+  static const tab = TextStyle(
+    inherit: false,
+    decoration: TextDecoration.none,
+    fontFamily: 'Segoe UI',
+    fontFamilyFallback: _fallback,
+    fontSize: 12,
+    height: 1.35,
+    fontWeight: FontWeight.w600,
+  );
+  static const captionStrong = TextStyle(
+    inherit: false,
+    decoration: TextDecoration.none,
+    fontFamily: 'Segoe UI',
+    fontFamilyFallback: _fallback,
+    fontSize: 13,
+    height: 1.4,
+    fontWeight: FontWeight.w600,
+  );
   static const body = TextStyle(
     inherit: false,
     decoration: TextDecoration.none,
@@ -48,7 +66,17 @@ abstract final class TidalType {
     fontSize: 21,
     height: 1.25,
     fontWeight: FontWeight.w600,
-    letterSpacing: -.6,
+    letterSpacing: -.35,
+  );
+  static const page = TextStyle(
+    inherit: false,
+    decoration: TextDecoration.none,
+    fontFamily: 'Segoe UI',
+    fontFamilyFallback: _fallback,
+    fontSize: 28,
+    height: 1.2,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -.4,
   );
   static const brand = TextStyle(
     inherit: false,
@@ -58,7 +86,7 @@ abstract final class TidalType {
     fontSize: 30,
     height: 1.2,
     fontWeight: FontWeight.w600,
-    letterSpacing: -1,
+    letterSpacing: -.6,
   );
   static const digits = TextStyle(
     inherit: false,

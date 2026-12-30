@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:collection/collection.dart' show lowerBound;
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/builder.dart' show WidthBuilder;
@@ -135,7 +138,7 @@ class _TidalNodesViewState extends ConsumerState<TidalNodesView>
         _scroll.position.ensureVisible(
           header,
           duration: TidalMotion.of(context, TidalMotion.panel),
-          curve: Curves.easeOutCubic,
+          curve: TidalMotion.settle,
         );
       }
 
@@ -165,6 +168,7 @@ class _TidalNodesViewState extends ConsumerState<TidalNodesView>
       );
       return;
     }
+    HapticFeedback.selectionClick();
     final clear =
         computed && toggle && ref.read(proxyNameProvider(group.name)) == name;
     ref
@@ -225,27 +229,33 @@ class _TidalNodesViewState extends ConsumerState<TidalNodesView>
     return Padding(
       padding: widget.panel
           ? EdgeInsets.zero
-          : const EdgeInsets.fromLTRB(14, 6, 14, 0),
+          : const EdgeInsets.fromLTRB(16, 6, 16, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            spacing: 3,
             children: [
-              if (!widget.panel)
-                Text(
-                  l.tidalNodes,
-                  style: TidalType.title.copyWith(color: c.ink),
-                ),
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 6),
-                  child: Text(
-                    l.tidalGroupCount(groups.length),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TidalType.caption.copyWith(color: c.muted),
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (!widget.panel)
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          l.tidalNodes,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TidalType.page.copyWith(color: c.ink),
+                        ),
+                      ),
+                    Text(
+                      l.tidalGroupCount(groups.length),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TidalType.caption.copyWith(color: c.muted),
+                    ),
+                  ],
                 ),
               ),
               TidalIconButton(
@@ -271,12 +281,14 @@ class _TidalNodesViewState extends ConsumerState<TidalNodesView>
             ],
           ),
           AnimatedSize(
-            duration: TidalMotion.of(context, TidalMotion.press),
+            duration: TidalMotion.of(context, TidalMotion.release),
             alignment: Alignment.topCenter,
-            curve: Curves.easeOut,
+            curve: TidalMotion.settle,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 6,
               children: [
+                const SizedBox(width: double.infinity),
                 if (_searching)
                   TidalTextField(
                     controller: _search,
@@ -288,6 +300,7 @@ class _TidalNodesViewState extends ConsumerState<TidalNodesView>
                   ),
                 if (_filters)
                   Wrap(
+                    spacing: 6,
                     children: [
                       TidalChip(
                         label: sorted ? l.tidalLatency : l.tidalDefault,
@@ -322,6 +335,7 @@ class _TidalNodesViewState extends ConsumerState<TidalNodesView>
               ],
             ),
           ),
+          const SizedBox(height: 8),
           if (groups.length > 3)
             _Anchors(
               groups: groups,
@@ -399,16 +413,16 @@ class _TidalNodesViewState extends ConsumerState<TidalNodesView>
       slivers: [
         SliverPrismList(
           listController: _list,
-          estimatedItemExtent: 82,
+          estimatedItemExtent: 100,
           itemCount: count,
           itemBuilder: (_, index) {
             final section = sections[lowerBound(ends, index)];
             if (section.first == index) return _header(section);
             final start = (index - section.first - 1) * columns;
             return Padding(
-              padding: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.only(bottom: 8),
               child: Row(
-                spacing: 7,
+                spacing: 8,
                 children: [
                   for (var i = start; i < start + columns; i++)
                     Expanded(
@@ -508,7 +522,10 @@ class _AnchorsState extends State<_Anchors> {
       });
     }
     return SizedBox(
-      height: MediaQuery.textScalerOf(context).scale(18) + 20,
+      height: math.max(
+        TidalSpace.target,
+        MediaQuery.textScalerOf(context).scale(18) + 20,
+      ),
       child: PrismListView(
         scrollDirection: Axis.horizontal,
         controller: _scroll,
@@ -518,8 +535,9 @@ class _AnchorsState extends State<_Anchors> {
           final name = widget.groups[i].name;
           final c = context.tidal;
           return Padding(
-            padding: const EdgeInsets.only(right: 5, bottom: 5),
+            padding: const EdgeInsets.only(right: 6, bottom: 4),
             child: TidalPressable(
+              radius: TidalRadius.pill,
               key: ValueKey(('anchor', name)),
               onPressed: () => widget.onSelect(name),
               selected: i == index,
@@ -702,14 +720,17 @@ class _Header extends ConsumerWidget {
       style: TidalType.caption.copyWith(color: c.muted),
     );
     return Padding(
-      padding: const EdgeInsets.only(top: 6, bottom: 6),
+      padding: const EdgeInsets.only(top: 8, bottom: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DecoratedBox(
             decoration: ShapeDecoration(
-              shape: TidalRadius.shape(TidalRadius.control),
-              gradient: c.glass,
+              shape: TidalRadius.shape(
+                TidalRadius.control,
+                side: c.increased ? BorderSide(color: c.line) : BorderSide.none,
+              ),
+              color: open ? c.fill : c.card,
             ),
             child: Column(
               children: [
@@ -756,8 +777,9 @@ class _Header extends ConsumerWidget {
                                   turns: open ? .25 : 0,
                                   duration: TidalMotion.of(
                                     context,
-                                    TidalMotion.press,
+                                    TidalMotion.release,
                                   ),
+                                  curve: TidalMotion.settle,
                                   child: TidalIcon(
                                     TidalGlyph.right,
                                     size: 15,
@@ -878,7 +900,7 @@ class _Fastest extends ConsumerWidget {
     return TidalPressable(
       onPressed: () => onSelect(best.$1),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: 6,
@@ -967,30 +989,17 @@ class _NodeTile extends ConsumerWidget {
           shape: TidalRadius.shape(
             TidalRadius.control,
             side: selected || pinned
-                ? BorderSide(color: tint.withValues(alpha: .65))
+                ? BorderSide(color: tint.withValues(alpha: .75), width: 1.5)
+                : c.increased
+                ? BorderSide(color: c.line)
                 : BorderSide.none,
           ),
-          gradient: selected
-              ? LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color.alphaBlend(c.mint.withValues(alpha: .13), c.top),
-                    Color.alphaBlend(c.blue.withValues(alpha: .07), c.base),
-                  ],
-                )
-              : c.glass,
-          shadows: selected
-              ? [
-                  BoxShadow(
-                    color: c.mint.withValues(alpha: .12),
-                    blurRadius: 10,
-                  ),
-                ]
-              : null,
+          color: selected
+              ? Color.alphaBlend(c.mint.withValues(alpha: .10), c.card)
+              : c.card,
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 7, 8, 3),
+          padding: const EdgeInsets.fromLTRB(12, 9, 6, 0),
           child: Column(
             children: [
               SizedBox(
@@ -1014,15 +1023,19 @@ class _NodeTile extends ConsumerWidget {
                         child: TidalPressable(
                           onPressed: () => onOpen(name),
                           child: SizedBox(
-                            height: 34,
+                            height: 40,
                             child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 marker!,
-                                TidalIcon(
-                                  TidalGlyph.right,
-                                  size: 12,
-                                  color: c.violet,
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 6),
+                                  child: TidalIcon(
+                                    TidalGlyph.right,
+                                    size: 12,
+                                    color: c.violet,
+                                  ),
                                 ),
                               ],
                             ),
@@ -1035,7 +1048,9 @@ class _NodeTile extends ConsumerWidget {
                 ),
               ),
               SizedBox(
-                height: scale.scale(18).clamp(30.0, double.infinity),
+                height: scale
+                    .scale(18)
+                    .clamp(TidalSpace.target, double.infinity),
                 child: Row(
                   spacing: 3,
                   children: [
@@ -1089,7 +1104,7 @@ class _NodeTile extends ConsumerWidget {
                         },
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
-                            minWidth: 46,
+                            minWidth: TidalSpace.target,
                             maxWidth: compact ? 56 : 76,
                           ),
                           child: Center(

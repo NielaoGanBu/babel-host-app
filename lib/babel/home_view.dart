@@ -10,6 +10,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/prism_list.dart' show PrismListView;
@@ -155,6 +156,7 @@ class _Hero extends ConsumerWidget {
       _ => (TidalLensState.idle, TidalGlyph.power, c.muted),
     };
     void toggle() {
+      HapticFeedback.mediumImpact();
       if (phase == TidalConnectionPhase.failed) {
         ref
             .read(setupActionProvider.notifier)
@@ -191,16 +193,19 @@ class _Hero extends ConsumerWidget {
             builder: (_) => const _Evidence(),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               spacing: 7,
               children: [
                 TidalIcon(glyph, size: 21, color: color),
                 Flexible(
-                  child: Text(
-                    tidalStatusLabel(l, phase),
-                    style: TidalType.status(wide).copyWith(color: color),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      tidalStatusLabel(l, phase),
+                      style: TidalType.status(wide).copyWith(color: color),
+                    ),
                   ),
                 ),
                 TidalIcon(TidalGlyph.right, size: 14, color: c.muted),
@@ -386,7 +391,7 @@ class _RouteCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TidalExitCard(wide: wide),
-          SizedBox(height: 1, child: ColoredBox(color: c.line)),
+          const TidalHairline(indent: 16),
           if (main == null)
             Padding(
               padding: const EdgeInsets.all(18),
@@ -421,12 +426,14 @@ class _RouteCard extends ConsumerWidget {
                   ),
               ],
             ),
-          for (final group in groups.skip(1).take(2))
+          for (final group in groups.skip(1).take(2)) ...[
+            const TidalHairline(indent: 50),
             _GroupRow(
               group: group,
               summary: true,
               onPressed: () => open(group.name),
             ),
+          ],
         ],
       ),
     );
@@ -497,7 +504,7 @@ class _GroupRow extends ConsumerWidget {
                       : c.blue,
                 ),
               ),
-            TidalIcon(TidalGlyph.swap, size: 17, color: c.muted),
+            TidalIcon(TidalGlyph.right, size: 14, color: c.muted),
           ],
         ),
       ),

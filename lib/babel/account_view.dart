@@ -75,6 +75,7 @@ class _BabelAccountViewState extends ConsumerState<BabelAccountView> {
       message: l.tidalLogoutHint,
       confirmLabel: l.tidalLogout,
       cancelLabel: l.cancel,
+      destructive: true,
     );
     if (!mounted || !confirmed) return;
     setState(() {
@@ -110,7 +111,7 @@ class _BabelAccountViewState extends ConsumerState<BabelAccountView> {
             Tween(
               begin: const Offset(1, 0),
               end: Offset.zero,
-            ).chain(CurveTween(curve: Curves.easeOutCubic)),
+            ).chain(CurveTween(curve: TidalMotion.settle)),
           ),
           child: child,
         ),
@@ -209,12 +210,12 @@ class _BabelAccountViewState extends ConsumerState<BabelAccountView> {
           busy: _checking,
           onTap: _check,
         ),
-        const _Hairline(),
+        const TidalHairline(indent: 5),
         _Line(
           title: l.disclaimer,
           onTap: () => _sheet(l.disclaimer, const TidalTerms()),
         ),
-        const _Hairline(),
+        const TidalHairline(indent: 5),
         _Line(
           title: l.about,
           onTap: () => _sheet(
@@ -338,8 +339,8 @@ class _Identity extends ConsumerWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               gradient: RadialGradient(
-                center: const Alignment(-.55, -.63),
-                radius: .72,
+                center: const Alignment(-.55, 0),
+                radius: .5,
                 colors: [
                   tint.withValues(alpha: .21),
                   c.blue.withValues(alpha: .075),
@@ -392,14 +393,14 @@ class _Identity extends ConsumerWidget {
               Row(
                 children: [
                   _Metric(l.tidalNodes, profile?.nodeCount.toString() ?? '—'),
-                  const _Hairline(vertical: true),
+                  const TidalHairline(vertical: true),
                   _Metric(
                     l.autoUpdate,
                     profile == null
                         ? '—'
                         : l.tidalHours(profile.updateIntervalHours),
                   ),
-                  const _Hairline(vertical: true),
+                  const TidalHairline(vertical: true),
                   _Metric(
                     l.tidalSafety,
                     tunnel
@@ -436,7 +437,7 @@ class _Identity extends ConsumerWidget {
                               ),
                             ),
                             child: SizedBox(
-                              height: 46,
+                              height: 50,
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 12,
@@ -502,7 +503,7 @@ class _Identity extends ConsumerWidget {
                       border: Border(
                         left: BorderSide(color: tint, width: 2),
                         top: BorderSide(
-                          color: c.top,
+                          color: c.line,
                           width: 1 / MediaQuery.devicePixelRatioOf(context),
                         ),
                       ),
@@ -542,43 +543,14 @@ class _Appearance extends ConsumerWidget {
     return Column(
       spacing: 6,
       children: [
-        DecoratedBox(
-          decoration: ShapeDecoration(
-            shape: TidalRadius.shape(TidalRadius.pill),
-            gradient: c.glass,
-          ),
-          child: SizedBox(
-            height: 46,
-            child: Row(
-              children: [
-                for (final entry in options.entries)
-                  Expanded(
-                    child: TidalPressable(
-                      selected: current == entry.key,
-                      label: entry.value.$1,
-                      radius: TidalRadius.pill,
-                      onPressed: () => ref
-                          .read(themeSettingProvider.notifier)
-                          .update((s) => s.copyWith(themeMode: entry.key)),
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Center(
-                            child: TidalIcon(
-                              entry.value.$2,
-                              size: 19,
-                              color: current == entry.key ? c.blue : c.muted,
-                            ),
-                          ),
-                          if (current == entry.key)
-                            Positioned(bottom: 5, child: _Dot(c.blue)),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+        TidalSegmented(
+          options: options,
+          value: current,
+          iconOnly: true,
+          radius: TidalRadius.pill,
+          onChanged: (mode) => ref
+              .read(themeSettingProvider.notifier)
+              .update((s) => s.copyWith(themeMode: mode)),
         ),
         Text(
           '${l.tidalAppearance} · ${options[current]!.$1}',
@@ -597,13 +569,7 @@ class _Dot extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox.square(
     dimension: 5,
     child: DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: color,
-        boxShadow: [
-          BoxShadow(color: color.withValues(alpha: .4), blurRadius: 5),
-        ],
-      ),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
     ),
   );
 }
@@ -656,20 +622,6 @@ class _Metric extends StatelessWidget {
       ),
     ),
   );
-}
-
-class _Hairline extends StatelessWidget {
-  const _Hairline({this.vertical = false});
-  final bool vertical;
-  @override
-  Widget build(BuildContext context) {
-    final pixel = 1 / MediaQuery.devicePixelRatioOf(context);
-    return SizedBox(
-      width: vertical ? pixel : double.infinity,
-      height: vertical ? 35 : pixel,
-      child: ColoredBox(color: context.tidal.line),
-    );
-  }
 }
 
 class _Tile extends StatelessWidget {
@@ -731,12 +683,22 @@ class _Tile extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 5, bottom: 8),
                     child: TidalIcon(glyph, color: color, size: 30),
                   ),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      title,
-                      style: TidalType.strong.copyWith(color: c.ink),
-                    ),
+                  Row(
+                    spacing: 6,
+                    children: [
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            title,
+                            style: TidalType.strong.copyWith(color: c.ink),
+                          ),
+                        ),
+                      ),
+                      if (onTap != null)
+                        TidalIcon(TidalGlyph.right, size: 13, color: c.muted),
+                    ],
                   ),
                 ],
               ),
