@@ -14,6 +14,7 @@ import com.follow.clash.common.R as CommonR
 import com.follow.clash.core.Core
 import com.follow.clash.service.models.CIDR
 import com.follow.clash.service.models.VpnOptions
+import com.follow.clash.service.models.excludedPackages
 import com.follow.clash.service.models.getIpv4RouteAddress
 import com.follow.clash.service.models.getIpv6RouteAddress
 import com.follow.clash.service.models.toCIDR
@@ -250,7 +251,8 @@ class VpnService : SystemVpnService(), ManagedService {
             }
 
             AccessControlMode.REJECT_SELECTED -> {
-                (accessControl.rejectList - packageName).forEach { name ->
+                val lockdown = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && isLockdownEnabled
+                accessControl.excludedPackages(packageName, lockdown).forEach { name ->
                     addApplication(name, ::addDisallowedApplication)
                 }
             }

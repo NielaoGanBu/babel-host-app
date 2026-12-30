@@ -91,7 +91,7 @@ final class SetupActionProvider extends $NotifierProvider<SetupAction, void> {
   }
 }
 
-String _$setupActionHash() => r'ee90d607ba84130b6ec2e112f8bd18598e2410aa';
+String _$setupActionHash() => r'105eda20856b3a9b6c26f6f2b37210ebc7a2b883';
 
 abstract class _$SetupAction extends $Notifier<void> {
   void build();
@@ -897,20 +897,14 @@ abstract class _$BabelAccount extends $Notifier<BabelAccountState> {
   }
 }
 
-/// Keeps every connection inside the tunnel so WebRTC cannot reach the
-/// network around the proxy. The screens that changed these settings are
-/// gone; [enforce] also overrides whatever an earlier install saved.
+/// Older installs may still have saved settings that let apps bypass the VPN.
 
 @ProviderFor(BabelGuard)
 final babelGuardProvider = BabelGuardProvider._();
 
-/// Keeps every connection inside the tunnel so WebRTC cannot reach the
-/// network around the proxy. The screens that changed these settings are
-/// gone; [enforce] also overrides whatever an earlier install saved.
+/// Older installs may still have saved settings that let apps bypass the VPN.
 final class BabelGuardProvider extends $NotifierProvider<BabelGuard, void> {
-  /// Keeps every connection inside the tunnel so WebRTC cannot reach the
-  /// network around the proxy. The screens that changed these settings are
-  /// gone; [enforce] also overrides whatever an earlier install saved.
+  /// Older installs may still have saved settings that let apps bypass the VPN.
   BabelGuardProvider._()
     : super(
         from: null,
@@ -940,9 +934,7 @@ final class BabelGuardProvider extends $NotifierProvider<BabelGuard, void> {
 
 String _$babelGuardHash() => r'fabc1cb63ab703c3d23bc3369a31b0462f7dd792';
 
-/// Keeps every connection inside the tunnel so WebRTC cannot reach the
-/// network around the proxy. The screens that changed these settings are
-/// gone; [enforce] also overrides whatever an earlier install saved.
+/// Older installs may still have saved settings that let apps bypass the VPN.
 
 abstract class _$BabelGuard extends $Notifier<void> {
   void build();

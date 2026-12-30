@@ -521,6 +521,23 @@ class SetupAction extends _$SetupAction {
     if (hasScript) {
       rawConfig = await handleEvaluate(scriptContent!, rawConfig);
     }
+    final matchTarget =
+        profileBase == null || setupState.matchTarget?.trim().isNotEmpty == true
+        ? setupState.matchTarget
+        : lastMatchTarget(profileBase.base.matchRules);
+    BabelAndroidRouting? routing;
+    if (system.isAndroid &&
+        setupState.profileType == ProfileType.url &&
+        (await SharedPreferences.getInstance()).getInt(_babelProfileIdKey) ==
+            profileId) {
+      final selected = ref.read(profileProvider(profileId))?.selectedMap;
+      routing = (
+        outbounds: profileBase == null
+            ? rawConfig
+            : await _core.getProfileOutbounds(profileId),
+        initialExit: selected?[matchTarget],
+      );
+    }
     final directory = await appPath.profilesPath;
     final injected = await _resolveInjectedProviders(
       setupState,
@@ -544,14 +561,11 @@ class SetupAction extends _$SetupAction {
         addedRules: setupState.addedRules,
         defaultUA: defaultUA,
         authentication: networkSetting.authentication.credentials,
-        matchTarget:
-            profileBase == null ||
-                setupState.matchTarget?.trim().isNotEmpty == true
-            ? setupState.matchTarget
-            : lastMatchTarget(profileBase.base.matchRules),
+        matchTarget: matchTarget,
         safeMode: ref.read(safeModeProvider),
         mitmModules: setupState.mitmModules,
       ),
+      babelAndroidRouting: routing,
     );
     if (profileBase == null) {
       return (yaml: res.yaml, md5: res.md5, counts: res.counts, base: null);

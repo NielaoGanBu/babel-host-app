@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fl_clash/babel/routing.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/mitm_module.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -109,11 +110,17 @@ String? lastMatchTarget(List<String> rules) {
   return null;
 }
 
-Future<RealProfile> makeRealProfileTask(MakeRealProfileState data) async {
-  return compute<MakeRealProfileState, RealProfile>(_makeRealProfileTask, data);
+Future<RealProfile> makeRealProfileTask(
+  MakeRealProfileState data, {
+  BabelAndroidRouting? babelAndroidRouting,
+}) {
+  return compute(_makeRealProfileTask, (data, babelAndroidRouting));
 }
 
-Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
+Future<RealProfile> _makeRealProfileTask(
+  (MakeRealProfileState, BabelAndroidRouting?) inputs,
+) async {
+  final (data, babelAndroidRouting) = inputs;
   final rawConfig = Map.from(data.rawConfig);
   final realPatchConfig = data.realPatchConfig;
   final profilesPath = data.profilesPath;
@@ -380,6 +387,9 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
         .toList();
   }
   rawConfig['rules'] = [...mitm.rules, ...rules];
+  if (babelAndroidRouting != null) {
+    applyBabelAndroidRouting(rawConfig, babelAndroidRouting);
+  }
   final yaml = await _encodeYaml(Map<String, dynamic>.from(rawConfig));
   return (yaml: yaml, md5: yaml.toMd5(), counts: configCountsOf(rawConfig));
 }

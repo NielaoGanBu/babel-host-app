@@ -13,6 +13,11 @@ data class AccessControlProps(
     val rejectList: List<String>,
 )
 
+// Lockdown takes excluded apps offline. Keep Mail Master in the tunnel there
+// so its process rule can handle sync and push instead.
+fun AccessControlProps.excludedPackages(vpnPackage: String, lockdown: Boolean): List<String> =
+    rejectList.filterNot { it == vpnPackage || (lockdown && it == "com.netease.mail") }
+
 data class VpnOptions(
     val enable: Boolean,
     val port: Int,

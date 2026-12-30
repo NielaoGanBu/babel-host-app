@@ -17,9 +17,7 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// What makes a profile large stays in the Core; the overlay the host sends
-// back replaces every other section.
-var profileBaseSections = []string{"proxies", "proxy-groups", "sub-rules"}
+var profileBaseSections = []string{"proxies", "sub-rules"}
 
 func handleGetProfileBase(params PathParams) (*ProfileBase, error) {
 	defer scheduleLoadMemoryRelease()
@@ -146,12 +144,19 @@ func mergeProfileBase(base *SetupBase) (*yaml.Node, error) {
 			setMappingValue(root, key, value)
 		}
 	}
-	rules, err := appendRules(mappingValue(root, "rules"), mappingValue(profile, "rules"))
-	if err != nil {
-		return nil, err
-	}
-	if rules != nil {
-		setMappingValue(root, "rules", rules)
+	// The host's rules take precedence, but the profile's groups keep their order.
+	for _, key := range []string{"rules", "proxy-groups"} {
+		first, second := mappingValue(root, key), mappingValue(profile, key)
+		if key == "proxy-groups" {
+			first, second = second, first
+		}
+		merged, err := mergeProfileList(key, first, second)
+		if err != nil {
+			return nil, err
+		}
+		if merged != nil {
+			setMappingValue(root, key, merged)
+		}
 	}
 	if retag {
 		retagShortIDs(root)
@@ -218,23 +223,19 @@ func setMappingValue(mapping *yaml.Node, key string, value *yaml.Node) {
 	)
 }
 
-// The overlay's rules are the ones the host adds in front of the profile's.
-func appendRules(added, profile *yaml.Node) (*yaml.Node, error) {
-	if profile == nil {
-		return nil, nil
+func mergeProfileList(key string, first, second *yaml.Node) (*yaml.Node, error) {
+	first, second = resolveAlias(first), resolveAlias(second)
+	if first == nil || isNull(first) || (first.Kind == yaml.SequenceNode && len(first.Content) == 0) {
+		return second, nil
 	}
-	added, profile = resolveAlias(added), resolveAlias(profile)
-	if added == nil || isNull(added) || (added.Kind == yaml.SequenceNode && len(added.Content) == 0) {
-		return profile, nil
+	if second == nil || isNull(second) || (second.Kind == yaml.SequenceNode && len(second.Content) == 0) {
+		return first, nil
 	}
-	if isNull(profile) {
-		return added, nil
+	if first.Kind != yaml.SequenceNode || second.Kind != yaml.SequenceNode {
+		return nil, fmt.Errorf("%s must be a list", key)
 	}
-	if added.Kind != yaml.SequenceNode || profile.Kind != yaml.SequenceNode {
-		return nil, fmt.Errorf("line %d: rules must be a list", profile.Line)
-	}
-	content := make([]*yaml.Node, 0, len(added.Content)+len(profile.Content))
-	content = append(append(content, added.Content...), profile.Content...)
+	content := make([]*yaml.Node, 0, len(first.Content)+len(second.Content))
+	content = append(append(content, first.Content...), second.Content...)
 	return &yaml.Node{Kind: yaml.SequenceNode, Tag: "!!seq", Content: content}, nil
 }
 

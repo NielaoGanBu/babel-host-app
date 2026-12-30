@@ -16,6 +16,7 @@ import (
 	"github.com/metacubex/mihomo/config"
 	"github.com/metacubex/mihomo/constant"
 	cp "github.com/metacubex/mihomo/constant/provider"
+	"github.com/metacubex/mihomo/tunnel"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -234,6 +235,67 @@ func TestLoadConfigWithBaseWritesAConfigThatLoadsAlone(t *testing.T) {
 		}
 		if got := proxy["reality-opts"].(map[string]any)["short-id"]; got != "0123" {
 			t.Errorf("short-id = %#v, want the literal 0123", got)
+		}
+	}
+}
+
+func TestManagedSelectorSurvivesAndroidReloadAndCannotFallThroughToDirect(t *testing.T) {
+	path := writeBaseProfile(t, `proxies:
+  - {name: one, type: socks5, server: 127.0.0.1, port: 1080}
+  - {name: two, type: socks5, server: 127.0.0.1, port: 1081, udp: true}
+  - {name: bypass, type: direct}
+proxy-groups:
+  - {name: main, type: select, proxies: [two, one, DIRECT]}
+rules:
+  - MATCH,DIRECT
+`)
+	base := &SetupBase{Path: path, Overlay: `proxy-groups:
+  - name: Reddit
+    type: select
+    include-all: true
+    exclude-type: Direct|Compatible|Pass|PassRule|Rematch|Dns|Reject|RejectDrop
+    empty-fallback: REJECT
+rules:
+  - DOMAIN-SUFFIX,reddit.com,Reddit
+  - DOMAIN-SUFFIX,reddit.com,REJECT
+`}
+	configPath := filepath.Join(t.TempDir(), "config.yaml")
+	if _, err := loadConfigWithBase(base, configPath); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := loadConfig(configPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	previous := tunnel.Mode()
+	tunnel.SetMode(tunnel.Rule)
+	tunnel.UpdateProxies(cfg.Proxies, cfg.Providers)
+	tunnel.UpdateRules(cfg.Rules, cfg.SubRules, cfg.RuleProviders)
+	t.Cleanup(func() {
+		tunnel.SetMode(previous)
+		tunnel.UpdateProxies(nil, nil)
+		tunnel.UpdateRules(nil, nil, nil)
+	})
+	main, err := selectableGroup("main")
+	if err != nil || main.Now() != "two" {
+		t.Fatalf("lost the subscription selection: %v", err)
+	}
+	reddit, err := selectableGroup("Reddit")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"DIRECT", "bypass", "main"} {
+		if reddit.Set(name) == nil {
+			t.Fatalf("selector accepted %s", name)
+		}
+	}
+	for _, tc := range []struct{ exit, want string }{{"one", "REJECT"}, {"two", "Reddit"}} {
+		if err := reddit.Set(tc.exit); err != nil {
+			t.Fatal(err)
+		}
+		got, err := tunnel.ResolveRoute(&constant.Metadata{Type: constant.INNER, Host: "www.reddit.com", DstPort: 443, NetWork: constant.UDP})
+		if err != nil || got.Name() != tc.want {
+			t.Fatalf("UDP via %s = %v, %v, want %s", tc.exit, got, err, tc.want)
 		}
 	}
 }

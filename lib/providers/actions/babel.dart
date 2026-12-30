@@ -4,13 +4,13 @@ const _babelTokenKey = 'babel.token';
 const _babelUsernameKey = 'babel.username';
 const _babelProfileIdKey = 'babel.profileId';
 
-/// Domestic apps kept outside the Android VPN. Carriers zero-rate their video
-/// only when it reaches the carrier's own CDN nodes over the carrier's DNS
-/// and IPv6, and their P2P acceleration fails behind a proxy exit.
+/// Bilibili needs carrier DNS and IPv6. Mail Master keeps its own sync and
+/// push sockets on the same network, including when the Core is in global mode.
 const babelVpnBypassPackages = [
   'tv.danmaku.bili',
   'com.bilibili.app.blue',
   'tv.danmaku.bilibilihd',
+  neteaseMailMasterPackage,
 ];
 
 /// The signed-in Babel Host account and the one profile it manages: the
@@ -190,9 +190,7 @@ class BabelAccount extends _$BabelAccount {
   }
 }
 
-/// Keeps every connection inside the tunnel so WebRTC cannot reach the
-/// network around the proxy. The screens that changed these settings are
-/// gone; [enforce] also overrides whatever an earlier install saved.
+/// Older installs may still have saved settings that let apps bypass the VPN.
 @Riverpod(keepAlive: true)
 class BabelGuard extends _$BabelGuard {
   @override

@@ -205,6 +205,25 @@ void main() {
     expect(tile(_manual, _hk.name), findsOneWidget);
   });
 
+  testWidgets('a Reddit exit can be switched without moving the main group', (
+    tester,
+  ) async {
+    final reddit = _manual.copyWith(name: 'Reddit');
+    await mount(
+      tester,
+      groups: [_manual, reddit, _hidden],
+      pins: {_manual.name: _jp.name},
+    );
+    expect(header(reddit), findsOneWidget);
+    await press(tester, tile(reddit, _sg.name));
+    expect(actions.changes, [(reddit.name, _sg.name)]);
+    expect(scope.read(currentProfileProvider)?.selectedMap, {
+      _manual.name: _jp.name,
+      reddit.name: _sg.name,
+    });
+    expect(scope.read(tidalModeProvider), Mode.rule);
+  });
+
   testWidgets('membership follows server renames and modes', (tester) async {
     await mount(tester);
     scope

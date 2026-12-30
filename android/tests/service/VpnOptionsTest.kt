@@ -27,6 +27,32 @@ private fun optionsWithRoutes(routeAddress: List<String>) = VpnOptions(
     routeAddress = routeAddress,
 )
 
+class MailMasterAccessTest {
+    private val vpnPackage = "com.babelhost.client"
+    private val access = AccessControlProps(
+        enable = true,
+        mode = AccessControlMode.REJECT_SELECTED,
+        acceptList = emptyList(),
+        rejectList = listOf(vpnPackage, "tv.danmaku.bili", "com.netease.mail"),
+    )
+
+    @Test
+    fun `mail sync and push use the underlying network outside lockdown`() {
+        assertEquals(
+            listOf("tv.danmaku.bili", "com.netease.mail"),
+            access.excludedPackages(vpnPackage, lockdown = false),
+        )
+    }
+
+    @Test
+    fun `lockdown keeps mail inside the VPN without changing other exclusions`() {
+        assertEquals(
+            listOf("tv.danmaku.bili"),
+            access.excludedPackages(vpnPackage, lockdown = true),
+        )
+    }
+}
+
 class ToCIDRTest {
     @Test
     fun `parses an IPv4 network`() {
