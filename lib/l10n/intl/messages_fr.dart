@@ -2232,13 +2232,17 @@ class MessageLookup extends MessageLookupByLibrary {
       "Activez Bloquer les connexions sans VPN. Internet sera coupé si le VPN se déconnecte.",
     ),
     "tidalBlocked": MessageLookupByLibrary.simpleMessage("Bloqué"),
+    "tidalCancelConnect": MessageLookupByLibrary.simpleMessage(
+      "Annuler la connexion",
+    ),
     "tidalClear": MessageLookupByLibrary.simpleMessage("Effacer"),
     "tidalCloseAll": MessageLookupByLibrary.simpleMessage("Tout fermer"),
     "tidalCloseHint": MessageLookupByLibrary.simpleMessage(
       "Fermer toutes les connexions ? Les transferts en cours seront interrompus.",
     ),
+    "tidalConnect": MessageLookupByLibrary.simpleMessage("Se connecter"),
     "tidalConnectHint": MessageLookupByLibrary.simpleMessage(
-      "Appuyez sur marche pour vous connecter",
+      "Connectez-vous pour voir la sortie réelle de votre trafic",
     ),
     "tidalConnecting": MessageLookupByLibrary.simpleMessage(
       "Connexion en cours",
@@ -2246,7 +2250,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalCredentials": MessageLookupByLibrary.simpleMessage(
       "Saisissez votre identifiant et votre mot de passe",
     ),
-    "tidalCurrent": MessageLookupByLibrary.simpleMessage("Nœud actuel"),
+    "tidalCurrent": MessageLookupByLibrary.simpleMessage("Nœud sélectionné"),
     "tidalDefault": MessageLookupByLibrary.simpleMessage("Ordre par défaut"),
     "tidalDirectEmpty": MessageLookupByLibrary.simpleMessage(
       "Le mode direct ignore les règles et les nœuds.",
@@ -2258,11 +2262,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalError": MessageLookupByLibrary.simpleMessage(
       "Échec de l’opération. Réessayez.",
     ),
-    "tidalExit": MessageLookupByLibrary.simpleMessage("IP de sortie"),
+    "tidalExit": MessageLookupByLibrary.simpleMessage("IP de sortie vérifiée"),
     "tidalExitHint": MessageLookupByLibrary.simpleMessage(
       "Les détails apparaîtront après vérification.",
     ),
     "tidalFailed": MessageLookupByLibrary.simpleMessage("Échec de connexion"),
+    "tidalFailedHint": MessageLookupByLibrary.simpleMessage(
+      "Le cœur ne répond pas. Réessayez.",
+    ),
     "tidalFallback": MessageLookupByLibrary.simpleMessage("Basculement"),
     "tidalFastest": MessageLookupByLibrary.simpleMessage("Nœud le plus rapide"),
     "tidalGlobalHint": MessageLookupByLibrary.simpleMessage(
@@ -2273,6 +2280,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalHide": MessageLookupByLibrary.simpleMessage(
       "Masquer les délais dépassés",
     ),
+    "tidalHome": MessageLookupByLibrary.simpleMessage("Accueil"),
     "tidalHours": m96,
     "tidalKillSwitch": MessageLookupByLibrary.simpleMessage("Coupe-circuit"),
     "tidalLastSync": MessageLookupByLibrary.simpleMessage(
@@ -2284,6 +2292,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Comparez l’IP publique du test avec l’IP de sortie. En cas de différence, vérifiez le navigateur et le VPN.",
     ),
     "tidalLive": MessageLookupByLibrary.simpleMessage("En direct"),
+    "tidalLocal": MessageLookupByLibrary.simpleMessage("Réseau local"),
+    "tidalLog": MessageLookupByLibrary.simpleMessage("Journal"),
     "tidalLogin": MessageLookupByLibrary.simpleMessage("Se connecter"),
     "tidalLoginFailed": MessageLookupByLibrary.simpleMessage(
       "Échec de la connexion. Réessayez plus tard.",
@@ -2297,9 +2307,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "tidalManual": MessageLookupByLibrary.simpleMessage("Manuel"),
     "tidalMe": MessageLookupByLibrary.simpleMessage("Compte"),
+    "tidalModeTitle": MessageLookupByLibrary.simpleMessage("Mode proxy"),
     "tidalNeedsSync": MessageLookupByLibrary.simpleMessage(
       "Synchronisation requise",
     ),
+    "tidalNoNode": MessageLookupByLibrary.simpleMessage("Sans nœud"),
     "tidalNoServer": MessageLookupByLibrary.simpleMessage(
       "Adresse du serveur manquante. Téléchargez à nouveau depuis le site officiel.",
     ),
@@ -2311,12 +2323,16 @@ class MessageLookup extends MessageLookupByLibrary {
       "Le système a suspendu le VPN. Il se reconnectera à la reprise.",
     ),
     "tidalPaused": MessageLookupByLibrary.simpleMessage("En pause"),
+    "tidalPickNode": MessageLookupByLibrary.simpleMessage("Choisir un nœud"),
+    "tidalPowerConnect": MessageLookupByLibrary.simpleMessage(
+      "Toucher pour se connecter",
+    ),
+    "tidalPowerRetry": MessageLookupByLibrary.simpleMessage(
+      "Toucher pour réessayer",
+    ),
     "tidalProtected": MessageLookupByLibrary.simpleMessage("Protégé"),
     "tidalProxied": MessageLookupByLibrary.simpleMessage("Via proxy"),
     "tidalRecent": MessageLookupByLibrary.simpleMessage("Récentes"),
-    "tidalRecords": MessageLookupByLibrary.simpleMessage(
-      "Journal des connexions",
-    ),
     "tidalReject": MessageLookupByLibrary.simpleMessage("Bloquer"),
     "tidalRelay": MessageLookupByLibrary.simpleMessage("Relais"),
     "tidalResetPin": MessageLookupByLibrary.simpleMessage(

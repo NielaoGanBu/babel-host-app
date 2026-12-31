@@ -93,7 +93,7 @@ class TidalTextField extends StatelessWidget {
                 TidalRadius.control,
                 side: error != null || focusNode.hasFocus
                     ? BorderSide(
-                        color: error == null ? c.blue : c.failure,
+                        color: error == null ? c.accent : c.failure,
                         width: 1.5,
                       )
                     : BorderSide.none,
@@ -103,6 +103,7 @@ class TidalTextField extends StatelessWidget {
           ),
           child: GestureDetector(
             behavior: HitTestBehavior.translucent,
+            excludeFromSemantics: true,
             onTap: readOnly ? null : focusNode.requestFocus,
             child: TidalSurface(
               radius: TidalRadius.control,
@@ -112,45 +113,54 @@ class TidalTextField extends StatelessWidget {
                 children: [
                   TidalIcon(glyph, color: c.muted),
                   Expanded(
-                    child: Semantics(
-                      label: hint,
-                      child: Stack(
-                        alignment: Alignment.centerLeft,
-                        children: [
-                          ValueListenableBuilder(
-                            valueListenable: controller,
-                            builder: (_, value, _) => value.text.isEmpty
-                                ? ExcludeSemantics(
-                                    child: Text(
-                                      hint,
-                                      style: TidalType.body.copyWith(
-                                        color: c.muted,
-                                      ),
-                                    ),
-                                  )
-                                : const SizedBox.shrink(),
+                    child: MergeSemantics(
+                      child: Semantics(
+                        label: hint,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minHeight: TidalSpace.target,
                           ),
-                          EditableText(
-                            controller: controller,
-                            focusNode: focusNode,
-                            readOnly: readOnly,
-                            autofocus: autofocus,
-                            autofillHints: autofillHints,
-                            cursorColor: c.blue,
-                            backgroundCursorColor: c.muted,
-                            selectionColor: c.active,
-                            style: TidalType.body.copyWith(color: c.ink),
-                            keyboardType: secret
-                                ? TextInputType.visiblePassword
-                                : TextInputType.text,
-                            enableSuggestions: !secret,
-                            autocorrect: false,
-                            obscureText: obscure,
-                            textInputAction: action,
-                            onSubmitted: onSubmitted,
-                            onTapOutside: (_) => focusNode.unfocus(),
+                          child: Stack(
+                            alignment: Alignment.centerLeft,
+                            children: [
+                              ValueListenableBuilder(
+                                valueListenable: controller,
+                                builder: (_, value, _) => value.text.isEmpty
+                                    ? ExcludeSemantics(
+                                        child: Text(
+                                          hint,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TidalType.body.copyWith(
+                                            color: c.muted,
+                                          ),
+                                        ),
+                                      )
+                                    : const SizedBox.shrink(),
+                              ),
+                              EditableText(
+                                controller: controller,
+                                focusNode: focusNode,
+                                readOnly: readOnly,
+                                autofocus: autofocus,
+                                autofillHints: autofillHints,
+                                cursorColor: c.accent,
+                                backgroundCursorColor: c.muted,
+                                selectionColor: c.active,
+                                style: TidalType.body.copyWith(color: c.ink),
+                                keyboardType: secret
+                                    ? TextInputType.visiblePassword
+                                    : TextInputType.text,
+                                enableSuggestions: !secret,
+                                autocorrect: false,
+                                obscureText: obscure,
+                                textInputAction: action,
+                                onSubmitted: onSubmitted,
+                                onTapOutside: (_) => focusNode.unfocus(),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),

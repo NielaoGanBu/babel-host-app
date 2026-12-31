@@ -2171,19 +2171,23 @@ class MessageLookup extends MessageLookupByLibrary {
       "Включите блокировку соединений без VPN. При обрыве доступ в интернет прекратится.",
     ),
     "tidalBlocked": MessageLookupByLibrary.simpleMessage("Заблокировано"),
+    "tidalCancelConnect": MessageLookupByLibrary.simpleMessage(
+      "Отменить подключение",
+    ),
     "tidalClear": MessageLookupByLibrary.simpleMessage("Очистить"),
     "tidalCloseAll": MessageLookupByLibrary.simpleMessage("Закрыть все"),
     "tidalCloseHint": MessageLookupByLibrary.simpleMessage(
       "Закрыть все подключения? Передача данных прервётся.",
     ),
+    "tidalConnect": MessageLookupByLibrary.simpleMessage("Подключиться"),
     "tidalConnectHint": MessageLookupByLibrary.simpleMessage(
-      "Нажмите кнопку питания для подключения",
+      "Подключитесь, чтобы увидеть реальную точку выхода",
     ),
     "tidalConnecting": MessageLookupByLibrary.simpleMessage("Подключение"),
     "tidalCredentials": MessageLookupByLibrary.simpleMessage(
       "Введите имя пользователя и пароль",
     ),
-    "tidalCurrent": MessageLookupByLibrary.simpleMessage("Текущий узел"),
+    "tidalCurrent": MessageLookupByLibrary.simpleMessage("Выбранный узел"),
     "tidalDefault": MessageLookupByLibrary.simpleMessage("По умолчанию"),
     "tidalDirectEmpty": MessageLookupByLibrary.simpleMessage(
       "В прямом режиме правила и узлы не используются.",
@@ -2197,11 +2201,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalError": MessageLookupByLibrary.simpleMessage(
       "Ошибка. Повторите попытку.",
     ),
-    "tidalExit": MessageLookupByLibrary.simpleMessage("Выходной IP"),
+    "tidalExit": MessageLookupByLibrary.simpleMessage(
+      "Подтверждённый IP выхода",
+    ),
     "tidalExitHint": MessageLookupByLibrary.simpleMessage(
       "Данные о выходе появятся после проверки.",
     ),
     "tidalFailed": MessageLookupByLibrary.simpleMessage("Сбой подключения"),
+    "tidalFailedHint": MessageLookupByLibrary.simpleMessage(
+      "Ядро не отвечает. Повторите попытку.",
+    ),
     "tidalFallback": MessageLookupByLibrary.simpleMessage("Резервирование"),
     "tidalFastest": MessageLookupByLibrary.simpleMessage("Самый быстрый узел"),
     "tidalGlobalHint": MessageLookupByLibrary.simpleMessage(
@@ -2210,6 +2219,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalGroup": MessageLookupByLibrary.simpleMessage("Группа"),
     "tidalGroupCount": m95,
     "tidalHide": MessageLookupByLibrary.simpleMessage("Скрыть тайм-ауты"),
+    "tidalHome": MessageLookupByLibrary.simpleMessage("Главная"),
     "tidalHours": m96,
     "tidalKillSwitch": MessageLookupByLibrary.simpleMessage(
       "Блокировка при обрыве",
@@ -2223,6 +2233,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Сравните публичный IP на странице теста с выходным IP. При различии проверьте настройки браузера и VPN.",
     ),
     "tidalLive": MessageLookupByLibrary.simpleMessage("Активные"),
+    "tidalLocal": MessageLookupByLibrary.simpleMessage("Локальная сеть"),
+    "tidalLog": MessageLookupByLibrary.simpleMessage("Журнал"),
     "tidalLogin": MessageLookupByLibrary.simpleMessage("Войти"),
     "tidalLoginFailed": MessageLookupByLibrary.simpleMessage(
       "Не удалось войти. Повторите попытку позже.",
@@ -2236,9 +2248,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "tidalManual": MessageLookupByLibrary.simpleMessage("Вручную"),
     "tidalMe": MessageLookupByLibrary.simpleMessage("Профиль"),
+    "tidalModeTitle": MessageLookupByLibrary.simpleMessage("Режим прокси"),
     "tidalNeedsSync": MessageLookupByLibrary.simpleMessage(
       "Нужна синхронизация",
     ),
+    "tidalNoNode": MessageLookupByLibrary.simpleMessage("Без узла"),
     "tidalNoServer": MessageLookupByLibrary.simpleMessage(
       "Адрес сервера не задан. Загрузите приложение с официального сайта.",
     ),
@@ -2250,10 +2264,16 @@ class MessageLookup extends MessageLookupByLibrary {
       "Система приостановила VPN. При возобновлении он подключится автоматически.",
     ),
     "tidalPaused": MessageLookupByLibrary.simpleMessage("Приостановлено"),
+    "tidalPickNode": MessageLookupByLibrary.simpleMessage("Выберите узел"),
+    "tidalPowerConnect": MessageLookupByLibrary.simpleMessage(
+      "Нажмите для подключения",
+    ),
+    "tidalPowerRetry": MessageLookupByLibrary.simpleMessage(
+      "Нажмите, чтобы повторить",
+    ),
     "tidalProtected": MessageLookupByLibrary.simpleMessage("Защищено"),
     "tidalProxied": MessageLookupByLibrary.simpleMessage("Через прокси"),
     "tidalRecent": MessageLookupByLibrary.simpleMessage("Недавние"),
-    "tidalRecords": MessageLookupByLibrary.simpleMessage("Журнал подключений"),
     "tidalReject": MessageLookupByLibrary.simpleMessage("Блокировать"),
     "tidalRelay": MessageLookupByLibrary.simpleMessage("Ретрансляция"),
     "tidalResetPin": MessageLookupByLibrary.simpleMessage(

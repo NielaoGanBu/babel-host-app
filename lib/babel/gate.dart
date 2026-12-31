@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'login_page.dart';
 import 'models.dart';
 import 'tidal/shell.dart';
-import 'tidal/ui/lens_orb.dart';
+import 'tidal/ui/beam.dart';
 import 'tidal/ui/tokens.dart';
 
 class BabelGate extends ConsumerWidget {
@@ -29,7 +29,10 @@ class BabelGate extends ConsumerWidget {
             duration: TidalMotion.of(context, TidalMotion.press),
             child: switch (status) {
               BabelAccountStatus.restoring => const Center(
-                child: TidalLensOrb(state: TidalLensState.brand, size: 112),
+                child: SizedBox(
+                  height: 300,
+                  child: TidalBeam(light: TidalLight.seeking),
+                ),
               ),
               BabelAccountStatus.loggedOut => const BabelLoginPage(),
               BabelAccountStatus.loggedIn => const TidalShell(),

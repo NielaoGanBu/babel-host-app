@@ -57,11 +57,17 @@ String? nodeRegion(Proxy proxy) {
 }
 
 String _region(Proxy proxy) {
-  final name = proxy.name;
-  if (isBuiltin(name) || isNodeGroup(proxy)) return '';
+  if (isBuiltin(proxy.name) || isNodeGroup(proxy)) return '';
+  return regionOf(proxy.name) ?? '';
+}
+
+/// The region a node called [name] says it is in. What the exit really is
+/// comes from the exit probe alone.
+String? regionOf(String name) {
   final flag = _flag.stringMatch(name);
   if (flag != null) {
-    return String.fromCharCodes(flag.runes.map((n) => n - 0x1F1E6 + 65));
+    final code = String.fromCharCodes(flag.runes.map((n) => n - 0x1F1E6 + 65));
+    if (_isoCodes.contains(' $code ')) return code;
   }
   final place = _places.stringMatch(name);
   if (place != null) return _aliases[place.toLowerCase()]!;
@@ -70,7 +76,7 @@ String _region(Proxy proxy) {
     if (code == 'UK') return 'GB';
     if (_isoCodes.contains(' $code ')) return code;
   }
-  return '';
+  return null;
 }
 
 final _regionLists = Expando<List<String>>();

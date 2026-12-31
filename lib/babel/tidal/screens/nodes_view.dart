@@ -21,6 +21,8 @@ import '../ui/overlays.dart';
 import '../ui/primitives.dart';
 import '../ui/tokens.dart';
 import '../ui/typography.dart';
+import 'region_badge.dart';
+import 'region_names.dart';
 import 'regions.dart';
 
 String _typeLabel(AppLocalizations l, GroupType type) => switch (type) {
@@ -229,7 +231,11 @@ class _TidalNodesViewState extends ConsumerState<TidalNodesView>
     return Padding(
       padding: widget.panel
           ? EdgeInsets.zero
-          : const EdgeInsets.fromLTRB(16, 6, 16, 0),
+          : EdgeInsets.symmetric(
+              horizontal: MediaQuery.sizeOf(context).width >= TidalSpace.desktop
+                  ? 28
+                  : 16,
+            ).copyWith(top: 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -273,11 +279,11 @@ class _TidalNodesViewState extends ConsumerState<TidalNodesView>
                 glyph: TidalGlyph.filter,
                 tooltip: '${l.sort} · ${l.filter}',
                 color: _filters || sorted || style.hideTimeoutProxies
-                    ? c.blue
+                    ? c.accent
                     : c.muted,
                 onPressed: () => setState(() => _filters = !_filters),
               ),
-              _TestButton(groups: groups),
+              TidalTestButton(groups: groups),
             ],
           ),
           AnimatedSize(
@@ -370,8 +376,10 @@ class _TidalNodesViewState extends ConsumerState<TidalNodesView>
     double width,
     double bottom,
   ) {
-    final columns =
-        widget.panel || MediaQuery.sizeOf(context).width < TidalSpace.desktop
+    final narrow = MediaQuery.sizeOf(context).width < TidalSpace.desktop;
+    final columns = narrow && MediaQuery.textScalerOf(context).scale(10) > 13.5
+        ? 1
+        : widget.panel || narrow
         ? 2
         : width >= 980
         ? 4
@@ -507,7 +515,9 @@ class _AnchorsState extends State<_Anchors> {
 
   @override
   Widget build(BuildContext context) {
-    const extent = 110.0;
+    final extent = MediaQuery.textScalerOf(
+      context,
+    ).scale(112).clamp(112.0, 190.0);
     final index = widget.groups.indexWhere((g) => g.name == widget.current);
     if (_last != index && index >= 0) {
       _last = index;
@@ -554,7 +564,7 @@ class _AnchorsState extends State<_Anchors> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TidalType.label.copyWith(
-                        color: i == index ? c.blue : c.muted,
+                        color: i == index ? c.accent : c.muted,
                       ),
                     ),
                   ),
@@ -568,8 +578,8 @@ class _AnchorsState extends State<_Anchors> {
   }
 }
 
-class _TestButton extends ConsumerWidget {
-  const _TestButton({this.group, this.groups});
+class TidalTestButton extends ConsumerWidget {
+  const TidalTestButton({super.key, this.group, this.groups});
   final Group? group;
   final List<Group>? groups;
 
@@ -605,7 +615,7 @@ class _TestButton extends ConsumerWidget {
             ref.watch(pendingDelayTestsProvider.select((s) => s.isNotEmpty)));
     return TidalIconButton(
       glyph: cancel ? TidalGlyph.close : TidalGlyph.speed,
-      color: cancel ? c.failure : c.blue,
+      color: cancel ? c.failure : c.accent,
       tooltip: cancel
           ? l.cancel
           : group == null
@@ -733,6 +743,7 @@ class _Header extends ConsumerWidget {
               color: open ? c.fill : c.card,
             ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
@@ -771,7 +782,10 @@ class _Header extends ConsumerWidget {
                                       ),
                               ),
                               if (target.isNotEmpty && !isBuiltin(target))
-                                _DelayLabel(name: current, url: group.testUrl),
+                                TidalDelayLabel(
+                                  name: current,
+                                  url: group.testUrl,
+                                ),
                               if (multiple)
                                 AnimatedRotation(
                                   turns: open ? .25 : 0,
@@ -791,7 +805,7 @@ class _Header extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    _TestButton(group: group),
+                    TidalTestButton(group: group),
                   ],
                 ),
                 if (pinned ||
@@ -826,12 +840,21 @@ class _Header extends ConsumerWidget {
             SingleChildScrollView(
               key: const ValueKey('regions'),
               scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.only(top: 8),
               child: Row(
                 spacing: 4,
                 children: [
                   for (final code in <String?>[null, ...regions])
                     TidalChip(
-                      label: code ?? l.tidalAll,
+                      label: code == null
+                          ? l.tidalAll
+                          : regionName(code, Localizations.localeOf(context)) ??
+                                code,
+                      leading: code == null
+                          ? null
+                          : ExcludeSemantics(
+                              child: TidalRegionBadge(code: code, width: 26),
+                            ),
                       selected:
                           code == (regions.contains(region) ? region : null),
                       onPressed: () => onRegion(code),
@@ -905,10 +928,10 @@ class _Fastest extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 6,
           children: [
-            TidalIcon(TidalGlyph.speed, size: 14, color: c.blue),
+            TidalIcon(TidalGlyph.speed, size: 14, color: c.accent),
             Text(
               context.appLocalizations.tidalFastest,
-              style: TidalType.label.copyWith(color: c.blue),
+              style: TidalType.label.copyWith(color: c.accent),
             ),
             Flexible(
               child: Text(
@@ -967,17 +990,27 @@ class _NodeTile extends ConsumerWidget {
           ),
         );
 
-    final badge = nested ? l.tidalGroup : exit ?? region;
+    final place = region == null
+        ? null
+        : regionName(region, Localizations.localeOf(context));
+    final badge = nested ? l.tidalGroup : exit;
     final tint = selected ? c.mint : c.violet;
     final compact = MediaQuery.sizeOf(context).width < 360;
     final scale = MediaQuery.textScalerOf(context);
     final marker = badge == null
-        ? null
+        ? place == null
+              ? null
+              : ExcludeSemantics(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 2, right: 6),
+                    child: TidalRegionBadge(code: region, width: 30),
+                  ),
+                )
         : ConstrainedBox(
             constraints: BoxConstraints(maxWidth: compact ? 41 : 52),
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: TidalBadge(badge, color: nested ? c.violet : c.blue),
+              child: TidalBadge(badge, color: nested ? c.violet : c.accent),
             ),
           );
     return TidalPressable(
@@ -999,11 +1032,11 @@ class _NodeTile extends ConsumerWidget {
               : c.card,
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 9, 6, 0),
+          padding: const EdgeInsets.fromLTRB(12, 10, 8, 0),
           child: Column(
             children: [
               SizedBox(
-                height: scale.scale(42).clamp(34.0, double.infinity),
+                height: scale.scale(46).clamp(36.0, double.infinity),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 4,
@@ -1077,7 +1110,7 @@ class _NodeTile extends ConsumerWidget {
                         nested
                             ? exit ?? target
                             : exit == null
-                            ? proxy.type
+                            ? [?place, proxy.type].join(' · ')
                             : '',
                         style: TidalType.label.copyWith(
                           color: nested ? c.violet : c.muted,
@@ -1105,11 +1138,14 @@ class _NodeTile extends ConsumerWidget {
                         child: ConstrainedBox(
                           constraints: BoxConstraints(
                             minWidth: TidalSpace.target,
-                            maxWidth: compact ? 56 : 76,
+                            maxWidth: compact ? 56 : 124,
                           ),
                           child: Center(
                             widthFactor: 1,
-                            child: _DelayLabel(name: name, url: group.testUrl),
+                            child: TidalDelayLabel(
+                              name: name,
+                              url: group.testUrl,
+                            ),
                           ),
                         ),
                       ),
@@ -1124,8 +1160,8 @@ class _NodeTile extends ConsumerWidget {
   }
 }
 
-class _DelayLabel extends ConsumerWidget {
-  const _DelayLabel({required this.name, required this.url});
+class TidalDelayLabel extends ConsumerWidget {
+  const TidalDelayLabel({super.key, required this.name, required this.url});
   final String name;
   final String? url;
   @override
@@ -1151,7 +1187,9 @@ class _DelayLabel extends ConsumerWidget {
         ? c.mint
         : c.warning;
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 76),
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.textScalerOf(context).scale(10) > 13.5 ? 124 : 76,
+      ),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Row(

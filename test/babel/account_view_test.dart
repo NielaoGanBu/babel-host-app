@@ -1,6 +1,5 @@
 import 'package:fl_clash/babel/account_view.dart';
 import 'package:fl_clash/babel/models.dart';
-import 'package:fl_clash/babel/tidal/screens/records_view.dart';
 import 'package:fl_clash/babel/tidal/screens/terms.dart';
 import 'package:fl_clash/babel/tidal/state.dart';
 import 'package:fl_clash/babel/tidal/ui/primitives.dart';
@@ -118,10 +117,6 @@ void main() {
       ),
       findsNothing,
     );
-    expect(
-      find.ancestor(of: find.text('检查更新'), matching: find.byType(TidalSurface)),
-      findsNothing,
-    );
     expect(find.byType(TidalSurface), findsNWidgets(3));
     expect(find.text('断线保护'), findsNothing);
     await tester.tap(
@@ -162,37 +157,35 @@ void main() {
     },
   );
 
-  testWidgets('Android pairs the four tiles and explains both VPN settings', (
-    tester,
-  ) async {
-    await mount(tester, android: true);
-    expect(find.byType(TidalSurface), findsNWidgets(4));
-    Rect bounds(String label) => tester.getRect(
-      find.ancestor(of: find.text(label), matching: find.byType(TidalSurface)),
-    );
-    expect(bounds('连接记录').top, bounds('隧道防护').top);
-    expect(bounds('WebRTC 泄露检测').top, bounds('断线保护').top);
-    expect(bounds('连接记录').size, bounds('断线保护').size);
-    await tap(tester, '断线保护');
-    expect(find.textContaining('始终开启'), findsOneWidget);
-    expect(find.textContaining('屏蔽未使用'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(TidalButton),
-        matching: find.text('去系统 VPN 设置'),
-      ),
-      findsOneWidget,
-    );
-  });
+  testWidgets(
+    'Android groups the three checks and explains both VPN settings',
+    (tester) async {
+      await mount(tester, android: true);
+      final card = find.ancestor(
+        of: find.text('断线保护'),
+        matching: find.byType(TidalSurface),
+      );
+      for (final label in ['隧道防护', 'WebRTC 泄露检测']) {
+        expect(
+          find.descendant(of: card, matching: find.text(label)),
+          findsOneWidget,
+        );
+      }
+      await tap(tester, '断线保护');
+      expect(find.textContaining('始终开启'), findsOneWidget);
+      expect(find.textContaining('屏蔽未使用'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(TidalButton),
+          matching: find.text('去系统 VPN 设置'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 
-  testWidgets('records are reachable and logout needs explicit confirmation', (
-    tester,
-  ) async {
+  testWidgets('logout needs explicit confirmation', (tester) async {
     await mount(tester);
-    await tap(tester, '连接记录');
-    expect(find.byType(TidalRecordsPage), findsOneWidget);
-    await tester.tap(find.byTooltip('返回'));
-    await tester.pumpAndSettle();
     await tap(tester, '退出登录');
     await tap(tester, '取消');
     expect(account.signedOut, isFalse);

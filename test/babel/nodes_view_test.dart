@@ -435,7 +435,7 @@ void main() {
       expect(chips, findsOneWidget);
       await press(
         tester,
-        find.descendant(of: chips, matching: find.text('JP')),
+        find.descendant(of: chips, matching: find.text('日本')),
       );
       expect(tile(group, _sg.name), findsNothing);
       expect(tile(group, _jp.name), findsOneWidget);
@@ -468,8 +468,14 @@ void main() {
   for (final width in [402.0, 1100.0]) {
     testWidgets('home opens the exact server group at $width', (tester) async {
       await mount(tester, shell: true, width: width);
-      await tester.tap(find.textContaining(_policy.name));
+      await tester.tap(find.text('规则模式'));
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 360));
+      await tester.tap(find.text(_policy.name));
+      await tester.pump();
+      await tester.tap(find.text('全部分组'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 360));
       await tester.pump(const Duration(milliseconds: 360));
       await tester.pump();
       expect(find.byType(TidalNodesView), findsOneWidget);

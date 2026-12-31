@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart' show IterableExtension;
+import 'package:fl_clash/common/app_localizations.dart' show delayFailureText;
 import 'package:fl_clash/common/context.dart';
 import 'package:fl_clash/common/datetime.dart';
 import 'package:fl_clash/common/num.dart';
@@ -13,82 +16,411 @@ import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:prism_ui/prism_list.dart' show PrismListView;
+import 'package:prism_ui/inherited.dart' show sheetScrollController;
 
 import 'tidal/screens/exit.dart';
+import 'tidal/screens/node_picker.dart';
+import 'tidal/screens/region_badge.dart';
+import 'tidal/screens/regions.dart';
 import 'tidal/state.dart';
+import 'tidal/ui/beam.dart';
 import 'tidal/ui/glass_dock.dart';
 import 'tidal/ui/icons.dart';
-import 'tidal/ui/lens_orb.dart';
 import 'tidal/ui/overlays.dart';
 import 'tidal/ui/primitives.dart';
 import 'tidal/ui/speed_graph.dart';
 import 'tidal/ui/tokens.dart';
 import 'tidal/ui/typography.dart';
 
-class BabelHomeView extends ConsumerWidget {
+class BabelHomeView extends ConsumerStatefulWidget {
   const BabelHomeView({super.key, this.onOpenGroup});
   final ValueChanged<String>? onOpenGroup;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BabelHomeView> createState() => _BabelHomeViewState();
+}
+
+class _BabelHomeViewState extends ConsumerState<BabelHomeView> {
+  late final ScrollController _scroll;
+  VoidCallback? _dismiss;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll = sheetScrollController(context);
+  }
+
+  @override
+  void dispose() {
+    _dismiss?.call();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _changeMode(Mode next) {
+    final previous = ref.read(tidalModeProvider);
+    if (previous == next) return;
+    _dismiss?.call();
+    ref.read(setupActionProvider.notifier).changeMode(next);
+    if (next == Mode.direct) {
+      final l = context.appLocalizations;
+      _dismiss = TidalToast.show(
+        context,
+        message: l.tidalDirectHint,
+        action: l.undo,
+        onAction: () {
+          if (mounted && ref.read(tidalModeProvider) == Mode.direct) {
+            _changeMode(previous);
+          }
+        },
+      );
+    }
+  }
+
+  Future<void> _adjust() async {
+    final l = context.appLocalizations;
+    final next = await TidalSheet.show<Mode>(
+      context,
+      title: l.tidalModeTitle,
+      closeLabel: l.close,
+      builder: (_) => const _Modes(),
+    );
+    if (mounted && next != null) _changeMode(next);
+  }
+
+  Future<void> _pick() async {
+    final name = await pickTidalNode(context);
+    if (!mounted ||
+        name == null ||
+        !ref.read(tidalGroupsProvider).any((g) => g.name == name)) {
+      return;
+    }
+    if (widget.onOpenGroup case final open?) {
+      open(name);
+      return;
+    }
+    ref.read(proxiesActionProvider.notifier).updateCurrentGroupName(name);
+    ref.read(currentPageLabelProvider.notifier).toPage(PageLabel.proxies);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(tidalModeProvider, (_, next) {
+      if (next != Mode.direct) _dismiss?.call();
+    });
+    final l = context.appLocalizations;
+    final c = context.tidal;
     final notice = ref.watch(
       babelAccountProvider.select((s) => s.profile?.notice.trim() ?? ''),
     );
     final scale = math.max(1.0, MediaQuery.textScalerOf(context).scale(1));
+    final status = MediaQuery.paddingOf(context).top;
+    final route = _Route(onNode: _pick, onMode: _adjust);
+    final banner = notice.isEmpty
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: TidalBanner(message: notice, label: l.tidalNotice),
+          );
     return ColoredBox(
-      color: context.tidal.canvas,
+      color: c.canvas,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final wide = constraints.maxWidth / scale >= TidalSpace.desktop;
           final inset = math.max(
-            wide ? 26.0 : 16.0,
-            (constraints.maxWidth - (wide ? 1120 : 536)) / 2,
+            wide ? 28.0 : 24.0,
+            (constraints.maxWidth - (wide ? 980 : 480)) / 2,
           );
-          final hero = _Hero(wide: wide, notice: notice.isNotEmpty);
-          final exit = _RouteCard(wide: wide, onOpenGroup: onOpenGroup);
-          final speed = _Speed(wide: wide);
-          final banner = notice.isEmpty
-              ? null
-              : TidalBanner(
-                  message: notice,
-                  label: context.appLocalizations.tidalNotice,
-                );
-          return SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              inset,
-              wide ? 20 : 4,
-              inset,
-              TidalGlassDock.clearance(context),
-            ),
-            child: wide
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 28,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 16,
-                          children: [?banner, hero, const _Mode()],
-                        ),
-                      ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 16,
-                          children: [exit, speed],
-                        ),
-                      ),
-                    ],
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: TidalSpace.gap,
-                    children: [?banner, hero, exit, speed, const _Mode()],
+          final bottom = TidalGlassDock.clearance(context);
+          final room = constraints.maxHeight - bottom;
+          if (wide) {
+            return SingleChildScrollView(
+              padding: EdgeInsets.only(bottom: bottom),
+              child: Column(
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    height: (room - 330).clamp(260.0, 440.0),
+                    child: const _Beam(),
                   ),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(inset, 18, inset, 0),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 56,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            children: [
+                              const _State(),
+                              const SizedBox(height: 6),
+                              route,
+                              const SizedBox(height: 14),
+                              const _Figures(),
+                              ?banner,
+                            ],
+                          ),
+                        ),
+                        Expanded(
+                          child: Column(
+                            spacing: 24,
+                            children: [
+                              _ModeSwitch(onChanged: _changeMode),
+                              const _Speed(),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
+          return Stack(
+            children: [
+              SingleChildScrollView(
+                controller: _scroll,
+                padding: EdgeInsets.only(top: status, bottom: bottom),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(28, 7, 15, 0),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Babel Host',
+                              style: TidalType.strong.copyWith(color: c.ink),
+                            ),
+                          ),
+                          TidalIconButton(
+                            glyph: TidalGlyph.sliders,
+                            tooltip: l.tidalModeTitle,
+                            size: 23,
+                            color: c.ink,
+                            onPressed: _adjust,
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (banner != null)
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: math.min(inset, 20),
+                        ),
+                        child: banner,
+                      ),
+                    SizedBox(
+                      width: double.infinity,
+                      height:
+                          (room -
+                                  status -
+                                  54 -
+                                  242 * scale -
+                                  (banner == null ? 0 : 56 * scale))
+                              .clamp(250.0 + 60 * (scale - 1), 420.0),
+                      child: const _Beam(),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: inset),
+                      child: Column(
+                        children: [
+                          const SizedBox(height: 14),
+                          const _State(),
+                          route,
+                          const SizedBox(height: 14),
+                          const _Figures(),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (status > 0)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: status,
+                  child: IgnorePointer(
+                    child: AnimatedBuilder(
+                      animation: _scroll,
+                      builder: (_, _) => ColoredBox(
+                        color: c.canvas.withValues(
+                          alpha:
+                              ((_scroll.hasClients ? _scroll.offset : 0) / 24)
+                                  .clamp(0, .94),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           );
         },
+      ),
+    );
+  }
+}
+
+bool _seeking(TidalConnectionPhase phase) =>
+    phase == TidalConnectionPhase.connecting ||
+    phase == TidalConnectionPhase.verifyingExit;
+
+class _Beam extends ConsumerStatefulWidget {
+  const _Beam();
+  @override
+  ConsumerState<_Beam> createState() => _BeamState();
+}
+
+class _BeamState extends ConsumerState<_Beam> {
+  /// Runs while the second tap of a double tap would undo the first.
+  Timer? _rest;
+
+  @override
+  void dispose() {
+    _rest?.cancel();
+    super.dispose();
+  }
+
+  void _press() {
+    if (_rest?.isActive ?? false) return;
+    _rest = Timer(const Duration(milliseconds: 400), () {});
+    HapticFeedback.lightImpact();
+    if (ref.read(tidalPhaseProvider) == TidalConnectionPhase.failed) {
+      ref.read(setupActionProvider.notifier).setRunning(true, initialize: true);
+    } else {
+      ref.read(commonActionProvider.notifier).toggleRunning();
+    }
+  }
+
+  void _stop() {
+    if (ref.read(isStartProvider)) _press();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.appLocalizations;
+    final c = context.tidal;
+    final phase = ref.watch(tidalPhaseProvider);
+    final running = ref.watch(isStartProvider);
+    ref.listen(tidalPhaseProvider, (previous, next) {
+      if (previous != null &&
+          _seeking(previous) &&
+          next == TidalConnectionPhase.protected) {
+        HapticFeedback.lightImpact();
+      }
+    });
+    final failed = phase == TidalConnectionPhase.failed;
+    final seeking = _seeking(phase);
+    final blocked = phase == TidalConnectionPhase.needsSync && !running;
+    final power = !running || failed || seeking;
+    return TidalBeam(
+      light: switch (phase) {
+        TidalConnectionPhase.protected => TidalLight.open,
+        TidalConnectionPhase.connecting ||
+        TidalConnectionPhase.verifyingExit => TidalLight.seeking,
+        TidalConnectionPhase.failed => TidalLight.failed,
+        TidalConnectionPhase.direct => TidalLight.direct,
+        TidalConnectionPhase.suspended => TidalLight.paused,
+        TidalConnectionPhase.exitUnconfirmed => TidalLight.uncertain,
+        TidalConnectionPhase.needsSync ||
+        TidalConnectionPhase.disconnected => TidalLight.idle,
+      },
+      region: ref.watch(
+        tidalConfirmedExitProvider.select((info) => info?.countryCode),
+      ),
+      label: failed
+          ? l.retry
+          : !running
+          ? l.tidalConnect
+          : seeking
+          ? l.tidalCancelConnect
+          : l.tidalStop,
+      on: running && !failed,
+      onPressed: blocked ? null : _press,
+      pace: () {
+        final down = ref.read(trafficsProvider).list.lastOrNull?.down ?? 0;
+        return .55 + math.min(down / (30 << 20), .8);
+      },
+      power: power,
+      progress: switch (phase) {
+        TidalConnectionPhase.connecting => .36,
+        TidalConnectionPhase.verifyingExit => .76,
+        TidalConnectionPhase.protected => 1,
+        _ => 0,
+      },
+      caption: blocked || !power
+          ? null
+          : seeking
+          ? _Pill(
+              key: const ValueKey('cancel'),
+              glyph: TidalGlyph.close,
+              label: l.tidalCancelConnect,
+            )
+          : Text(
+              failed ? l.tidalPowerRetry : l.tidalPowerConnect,
+              key: ValueKey(failed),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TidalType.title.copyWith(color: c.ink),
+            ),
+      action: power
+          ? null
+          : TidalPressable(
+              onPressed: _stop,
+              radius: TidalRadius.pill,
+              child: _Pill(glyph: TidalGlyph.power, label: l.tidalStop),
+            ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({super.key, required this.glyph, required this.label});
+  final TidalGlyph glyph;
+  final String label;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tidal;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: c.isDark ? Color.alphaBlend(c.fill, c.card) : c.card,
+        shape: TidalRadius.shape(
+          TidalRadius.pill,
+          side: c.increased ? BorderSide(color: c.line) : BorderSide.none,
+        ),
+        shadows: c.isDark
+            ? null
+            : const [
+                BoxShadow(
+                  color: Color(0x2414171a),
+                  blurRadius: 12,
+                  offset: Offset(0, 3),
+                ),
+              ],
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: TidalSpace.target),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              TidalIcon(glyph, size: 17, color: c.ink),
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: TidalType.bodyStrong.copyWith(color: c.ink),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -113,112 +445,66 @@ String _modeHint(AppLocalizations l, Mode mode) => switch (mode) {
   Mode.rule => l.tidalRuleHint,
 };
 
-class _Hero extends ConsumerWidget {
-  const _Hero({required this.wide, required this.notice});
-  final bool wide, notice;
+class _State extends ConsumerWidget {
+  const _State();
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.appLocalizations;
     final c = context.tidal;
     final phase = ref.watch(tidalPhaseProvider);
-    final running = ref.watch(isStartProvider);
-    final (state, glyph, color) = switch (phase) {
-      TidalConnectionPhase.protected => (
-        TidalLensState.verified,
-        TidalGlyph.shield,
-        c.mint,
-      ),
-      TidalConnectionPhase.connecting || TidalConnectionPhase.verifyingExit => (
-        TidalLensState.spinning,
-        TidalGlyph.refresh,
-        c.blue,
-      ),
-      TidalConnectionPhase.failed => (
-        TidalLensState.failed,
-        TidalGlyph.refresh,
-        c.failure,
-      ),
-      TidalConnectionPhase.direct => (
-        TidalLensState.direct,
-        TidalGlyph.direct,
-        c.warning,
-      ),
-      TidalConnectionPhase.suspended => (
-        TidalLensState.paused,
-        TidalGlyph.pause,
-        c.warning,
-      ),
-      TidalConnectionPhase.exitUnconfirmed => (
-        TidalLensState.uncertain,
-        TidalGlyph.alert,
-        c.warning,
-      ),
-      _ => (TidalLensState.idle, TidalGlyph.power, c.muted),
-    };
-    void toggle() {
-      HapticFeedback.mediumImpact();
-      if (phase == TidalConnectionPhase.failed) {
-        ref
-            .read(setupActionProvider.notifier)
-            .setRunning(true, initialize: true);
-      } else {
-        ref.read(commonActionProvider.notifier).toggleRunning();
-      }
-    }
-
     return Column(
       children: [
-        TidalLensOrb(
-          state: state,
-          size: wide
-              ? 330
-              : notice
-              ? 205
-              : 228,
-          label: phase == TidalConnectionPhase.failed
-              ? l.retry
-              : running
-              ? l.tidalStop
-              : l.tidalConnectHint,
-          onPressed: phase == TidalConnectionPhase.needsSync && !running
-              ? null
-              : toggle,
-        ),
         TidalPressable(
-          label: l.tidalStatus,
-          onPressed: () => TidalSheet.show<void>(
-            context,
-            title: l.tidalStatus,
-            closeLabel: l.close,
-            builder: (_) => const _Evidence(),
-          ),
+          onPressed: () => _showEvidence(context),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 7,
-              children: [
-                TidalIcon(glyph, size: 21, color: color),
-                Flexible(
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      tidalStatusLabel(l, phase),
-                      style: TidalType.status(wide).copyWith(color: color),
-                    ),
-                  ),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Semantics(
+              header: true,
+              liveRegion: true,
+              child: Text(
+                tidalStatusLabel(l, phase),
+                textAlign: TextAlign.center,
+                style: TidalType.state.copyWith(
+                  color: switch (phase) {
+                    TidalConnectionPhase.failed => c.failure,
+                    TidalConnectionPhase.exitUnconfirmed ||
+                    TidalConnectionPhase.suspended => c.warning,
+                    _ => c.ink,
+                  },
                 ),
-                TidalIcon(TidalGlyph.right, size: 14, color: c.muted),
-              ],
+              ),
             ),
           ),
         ),
-        _Subtitle(phase: phase),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: TidalSpace.target),
+          child: Center(heightFactor: 1, child: _Subtitle(phase: phase)),
+        ),
       ],
     );
   }
 }
 
+Future<void> _showEvidence(BuildContext context) => TidalSheet.show<void>(
+  context,
+  title: context.appLocalizations.tidalStatus,
+  closeLabel: context.appLocalizations.close,
+  builder: (_) => const _Evidence(),
+);
+
+class _Clock extends ConsumerWidget {
+  const _Clock();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => RepaintBoundary(
+    child: Text(
+      getTimeText(ref.watch(runTimeProvider)),
+      style: TidalType.clock.copyWith(color: context.tidal.muted),
+    ),
+  );
+}
+
+/// The confirmed exit and how long it has held, or what the phase calls for.
+/// Its flag comes from the probe, never from what the node calls itself.
 class _Subtitle extends ConsumerWidget {
   const _Subtitle({required this.phase});
   final TidalConnectionPhase phase;
@@ -226,7 +512,42 @@ class _Subtitle extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.appLocalizations;
     final c = context.tidal;
-    final style = TidalType.caption.copyWith(color: c.muted);
+    final style = TidalType.body.copyWith(color: c.muted);
+    final info = ref.watch(tidalConfirmedExitProvider);
+    if (info != null) {
+      return TidalPressable(
+        onPressed: () => showTidalExit(context),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: TidalSpace.target),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [
+                TidalRegionBadge(code: info.countryCode, width: 30),
+                Flexible(
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 10,
+                    children: [
+                      Text(
+                        '${l.outboundExit} ${exitPlace(context, info)}',
+                        textAlign: TextAlign.center,
+                        style: style.copyWith(color: c.ink),
+                      ),
+                      const _Clock(),
+                    ],
+                  ),
+                ),
+                TidalIcon(TidalGlyph.right, size: 13, color: c.muted),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     switch (phase) {
       case TidalConnectionPhase.needsSync:
         final info = ref.watch(
@@ -243,18 +564,10 @@ class _Subtitle extends ConsumerWidget {
         return TidalChip(
           label: l.retry,
           glyph: TidalGlyph.refresh,
+          selected: true,
+          tone: c.warning,
           onPressed: () => ref.read(outboundIpProbeProvider.notifier).refresh(
             const [routedOutbound],
-          ),
-        );
-      case TidalConnectionPhase.protected:
-        return RepaintBoundary(
-          child: Text(
-            getTimeText(ref.watch(runTimeProvider)),
-            style: TidalType.digits.copyWith(
-              color: c.muted,
-              letterSpacing: 1.2,
-            ),
           ),
         );
       default:
@@ -264,7 +577,7 @@ class _Subtitle extends ConsumerWidget {
             TidalConnectionPhase.direct => l.tidalDirectHint,
             TidalConnectionPhase.connecting => l.startVpn,
             TidalConnectionPhase.verifyingExit => l.tidalExitHint,
-            TidalConnectionPhase.failed => l.retry,
+            TidalConnectionPhase.failed => l.tidalFailedHint,
             _ => l.tidalConnectHint,
           },
           textAlign: TextAlign.center,
@@ -310,202 +623,246 @@ class _Evidence extends ConsumerWidget {
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 16,
       children: [
-        for (final line in lines.entries)
-          Row(
-            spacing: 10,
-            children: [
-              Expanded(
-                child: Text(
-                  line.key,
-                  style: TidalType.body.copyWith(color: c.muted),
-                ),
-              ),
-              Flexible(
-                child: Text(
-                  line.value,
-                  textAlign: TextAlign.end,
-                  style: TidalType.strong.copyWith(color: c.ink),
-                ),
-              ),
-            ],
-          ),
+        for (final (i, line) in lines.entries.indexed) ...[
+          if (i > 0) const TidalHairline(),
+          TidalFact(line.key, line.value),
+        ],
+        const SizedBox(height: 12),
         TidalBanner(
           message: _modeHint(l, mode),
-          color: mode == Mode.direct ? c.warning : c.blue,
+          color: mode == Mode.direct ? c.warning : c.accent,
         ),
       ],
     );
   }
 }
 
-class _RouteCard extends ConsumerWidget {
-  const _RouteCard({required this.wide, required this.onOpenGroup});
-  final bool wide;
-  final ValueChanged<String>? onOpenGroup;
+final _mainGroupProvider = Provider.autoDispose<Group?>(
+  (ref) => ref.watch(tidalModeProvider) == Mode.direct
+      ? null
+      : ref.watch(tidalGroupsProvider).firstOrNull,
+);
+
+/// The node traffic is sent to and the mode it is sent in.
+class _Route extends ConsumerWidget {
+  const _Route({required this.onNode, required this.onMode});
+  final VoidCallback onNode, onMode;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.tidal;
     final l = context.appLocalizations;
-    final groups = ref.watch(tidalGroupsProvider);
-    final main = groups.firstOrNull;
-    void open(String name) {
-      if (onOpenGroup != null) {
-        onOpenGroup!(name);
-        return;
-      }
-      ref.read(proxiesActionProvider.notifier).updateCurrentGroupName(name);
-      ref.read(currentPageLabelProvider.notifier).toPage(PageLabel.proxies);
-    }
-
-    Future<void> all() async {
-      final name = await TidalSheet.show<String>(
-        context,
-        title: l.tidalAllGroups,
-        closeLabel: l.close,
-        scrollable: false,
-        builder: (_) => Consumer(
-          builder: (context, ref, _) {
-            final items = ref.watch(tidalGroupsProvider);
-            return PrismListView(
-              itemCount: items.length,
-              estimatedItemExtent: 72,
-              itemBuilder: (context, i) => _GroupRow(
-                group: items[i],
-                onPressed: () => Navigator.pop(context, items[i].name),
-              ),
-            );
-          },
-        ),
-      );
-      if (context.mounted &&
-          name != null &&
-          ref.read(tidalGroupsProvider).any((g) => g.name == name)) {
-        open(name);
-      }
-    }
-
-    return TidalSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TidalExitCard(wide: wide),
-          const TidalHairline(indent: 16),
-          if (main == null)
-            Padding(
-              padding: const EdgeInsets.all(18),
-              child: Text(
-                ref.watch(tidalModeProvider) == Mode.direct
-                    ? '${l.tidalCurrent} · ${l.direct}'
-                    : ref.watch(coreStatusProvider) == CoreStatus.connected
-                    ? l.proxyGroupEmpty
-                    : l.proxyGroupsAfterStart,
-                style: TidalType.caption.copyWith(color: c.muted),
-              ),
-            )
-          else
-            Row(
-              children: [
-                Expanded(
-                  child: _GroupRow(
-                    group: main,
-                    onPressed: () => open(main.name),
-                    primary: true,
-                  ),
-                ),
-                if (groups.length > 1)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: TidalIconButton(
-                      glyph: TidalGlyph.filter,
-                      tooltip: l.tidalAllGroups,
-                      onPressed: all,
-                      color: c.blue,
+    final mode = ref.watch(tidalModeProvider);
+    final group = ref.watch(_mainGroupProvider);
+    final name = group == null
+        ? ''
+        : ref.watch(selectedProxyNameProvider(group.name)) ?? group.now ?? '';
+    final (title, detail) = switch (mode) {
+      Mode.direct => (l.tidalLocal, l.tidalNoNode),
+      _ => (
+        group == null
+            ? ref.watch(coreStatusProvider) == CoreStatus.connected
+                  ? l.proxyGroupEmpty
+                  : l.proxyGroupsAfterStart
+            : name.isEmpty
+            ? group.name
+            : name,
+        mode == Mode.global ? l.actionGlobalMode : l.actionRuleMode,
+      ),
+    };
+    return TidalPressable(
+      onPressed: group == null ? onMode : onNode,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 10,
+            children: [
+              Flexible(
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 10,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TidalType.strong.copyWith(
+                        color: group == null && mode != Mode.direct
+                            ? c.muted
+                            : c.ink,
+                      ),
                     ),
-                  ),
-              ],
-            ),
-          for (final group in groups.skip(1).take(2)) ...[
-            const TidalHairline(indent: 50),
-            _GroupRow(
-              group: group,
-              summary: true,
-              onPressed: () => open(group.name),
-            ),
-          ],
-        ],
+                    Text(
+                      detail,
+                      style: TidalType.body.copyWith(color: c.muted),
+                    ),
+                  ],
+                ),
+              ),
+              TidalIcon(TidalGlyph.more, size: 16, color: c.muted),
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-class _GroupRow extends ConsumerWidget {
-  const _GroupRow({
-    required this.group,
-    required this.onPressed,
-    this.primary = false,
-    this.summary = false,
-  });
-  final Group group;
-  final VoidCallback onPressed;
-  final bool primary, summary;
+/// What the line carries now. The rates open their history, the delay is
+/// measured again.
+class _Figures extends ConsumerWidget {
+  const _Figures();
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.tidal;
     final l = context.appLocalizations;
+    final running = ref.watch(isStartProvider);
+    ref.watch(trafficsProvider.select((s) => s.revision));
+    final latest = ref.read(trafficsProvider).list.lastOrNull;
+    void history() => TidalSheet.show<void>(
+      context,
+      title: l.networkSpeed,
+      closeLabel: l.close,
+      builder: (_) => const _Speed(),
+    );
+    Widget rate(String label, num? bytes) {
+      final value = (bytes ?? 0).traffic;
+      return _Figure(
+        label: label,
+        value: running ? value.value : null,
+        unit: '${value.unit}/s',
+        onPressed: history,
+      );
+    }
+
+    final figures = [
+      rate(l.download, latest?.down),
+      rate(l.upload, latest?.up),
+      const _Delay(),
+    ];
+    return RepaintBoundary(
+      child: _stacked(context)
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: figures,
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [for (final item in figures) Expanded(child: item)],
+            ),
+    );
+  }
+}
+
+bool _stacked(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(10) > 14;
+
+class _Delay extends ConsumerWidget {
+  const _Delay();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.appLocalizations;
+    final group = ref.watch(_mainGroupProvider);
+    if (group == null) return _Figure(label: l.delay);
     final name =
         ref.watch(selectedProxyNameProvider(group.name)) ?? group.now ?? '';
     final delay = ref.watch(
-      delayProvider(proxyName: group.name, testUrl: group.testUrl),
+      delayProvider(proxyName: name, testUrl: group.testUrl),
     );
-    return TidalPressable(
-      onPressed: onPressed,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          spacing: 10,
-          children: [
-            TidalIcon(TidalGlyph.globe, color: c.blue, size: 24),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 2,
+    final busy =
+        ref.watch(
+          delayTestPhaseProvider(proxyName: name, testUrl: group.testUrl),
+        ) !=
+        null;
+    final proxy = group.all.firstWhereOrNull((p) => p.name == name);
+    final failed = delay != null && delay < 0;
+    return _Figure(
+      label: l.delay,
+      value: delay == null || delay == 0
+          ? null
+          : failed
+          ? delayFailureText(delay, l)
+          : '$delay',
+      unit: failed ? '' : 'ms',
+      failed: failed,
+      busy: busy,
+      hint: l.delayTest,
+      onPressed: proxy == null || busy || isBuiltin(name)
+          ? null
+          : () => ref
+                .read(proxiesActionProvider.notifier)
+                .proxyDelayTest(proxy, group.testUrl),
+    );
+  }
+}
+
+class _Figure extends StatelessWidget {
+  const _Figure({
+    required this.label,
+    this.value,
+    this.unit = '',
+    this.hint,
+    this.failed = false,
+    this.busy = false,
+    this.onPressed,
+  });
+  final String label, unit;
+  final String? value, hint;
+  final bool failed, busy;
+  final VoidCallback? onPressed;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tidal;
+    final stacked = _stacked(context);
+    final title = Text(label, style: TidalType.label.copyWith(color: c.muted));
+    final figure = busy
+        ? const Padding(
+            padding: EdgeInsets.symmetric(vertical: 5),
+            child: TidalSpinner(),
+          )
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text.rich(
+              TextSpan(
+                text: value ?? '—',
                 children: [
-                  Text(
-                    primary
-                        ? '${l.tidalCurrent} · ${group.name}'
-                        : summary
-                        ? '${group.name} · ${group.all.length}'
-                        : group.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TidalType.label.copyWith(
-                      color: primary ? c.blue : c.muted,
+                  if (value != null && unit.isNotEmpty)
+                    TextSpan(
+                      text: ' $unit',
+                      style: TidalType.label.copyWith(color: c.muted),
                     ),
-                  ),
-                  Text(
-                    name.isEmpty ? '—' : name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TidalType.strong.copyWith(color: c.ink),
-                  ),
                 ],
               ),
+              style: TidalType.rate.copyWith(color: failed ? c.failure : c.ink),
             ),
-            if (delay != null && delay != 0)
-              Text(
-                delay < 0 ? l.timeout : '$delay ms',
-                style: TidalType.digits.copyWith(
-                  color: delay < 0
-                      ? c.failure
-                      : delay >= 175
-                      ? c.warning
-                      : c.blue,
-                ),
-              ),
-            TidalIcon(TidalGlyph.right, size: 14, color: c.muted),
-          ],
+          );
+    return Semantics(
+      hint: onPressed == null ? null : hint,
+      child: TidalPressable(
+        onPressed: onPressed,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+            child: stacked
+                ? Row(
+                    spacing: 12,
+                    children: [
+                      title,
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: figure,
+                        ),
+                      ),
+                    ],
+                  )
+                : Column(children: [title, figure]),
+          ),
         ),
       ),
     );
@@ -513,8 +870,7 @@ class _GroupRow extends ConsumerWidget {
 }
 
 class _Speed extends ConsumerWidget {
-  const _Speed({required this.wide});
-  final bool wide;
+  const _Speed();
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.appLocalizations;
@@ -531,60 +887,112 @@ class _Speed extends ConsumerWidget {
       );
     }
 
-    return TidalSurface(
-      child: TidalSpeedGraph(
-        wide: wide,
-        download: rate(l.download, (v) => v.down),
-        upload: rate(l.upload, (v) => v.up),
-      ),
+    return TidalSpeedGraph(
+      wide: true,
+      download: rate(l.download, (v) => v.down),
+      upload: rate(l.upload, (v) => v.up),
     );
   }
 }
 
-class _Mode extends ConsumerStatefulWidget {
-  const _Mode();
+class _Modes extends ConsumerWidget {
+  const _Modes();
   @override
-  ConsumerState<_Mode> createState() => _ModeState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.tidal;
+    final l = context.appLocalizations;
+    final current = ref.watch(tidalModeProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (mode, label, glyph) in [
+          (Mode.rule, l.rule, TidalGlyph.rule),
+          (Mode.global, l.global, TidalGlyph.globe),
+          (Mode.direct, l.direct, TidalGlyph.direct),
+        ])
+          TidalPressable(
+            selected: mode == current,
+            onPressed: () {
+              HapticFeedback.selectionClick();
+              Navigator.pop(context, mode);
+            },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 64),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
+                child: Row(
+                  spacing: 14,
+                  children: [
+                    TidalIcon(
+                      glyph,
+                      size: 21,
+                      color: mode == current ? c.accent : c.muted,
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 1,
+                        children: [
+                          Text(
+                            label,
+                            style: TidalType.strong.copyWith(color: c.ink),
+                          ),
+                          Text(
+                            _modeHint(l, mode),
+                            style: TidalType.caption.copyWith(color: c.muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (mode == current)
+                      TidalIcon(TidalGlyph.check, size: 18, color: c.accent),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 6),
+          child: TidalHairline(),
+        ),
+        TidalPressable(
+          onPressed: () => _showEvidence(context),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+              child: Row(
+                spacing: 14,
+                children: [
+                  TidalIcon(TidalGlyph.info, size: 21, color: c.muted),
+                  Expanded(
+                    child: Text(
+                      l.tidalStatus,
+                      style: TidalType.body.copyWith(color: c.ink),
+                    ),
+                  ),
+                  TidalIcon(TidalGlyph.right, size: 14, color: c.muted),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
-class _ModeState extends ConsumerState<_Mode> {
-  VoidCallback? _dismiss;
+class _ModeSwitch extends ConsumerWidget {
+  const _ModeSwitch({required this.onChanged});
+  final ValueChanged<Mode> onChanged;
   @override
-  void dispose() {
-    _dismiss?.call();
-    super.dispose();
-  }
-
-  void _change(Mode next) {
-    final previous = ref.read(tidalModeProvider);
-    if (previous == next) return;
-    _dismiss?.call();
-    ref.read(setupActionProvider.notifier).changeMode(next);
-    if (next == Mode.direct) {
-      final l = context.appLocalizations;
-      _dismiss = TidalToast.show(
-        context,
-        message: l.tidalDirectHint,
-        action: l.undo,
-        onAction: () {
-          if (mounted && ref.read(tidalModeProvider) == Mode.direct) {
-            _change(previous);
-          }
-        },
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.tidal;
     final l = context.appLocalizations;
     final mode = ref.watch(tidalModeProvider);
-    ref.listen(tidalModeProvider, (_, next) {
-      if (next != Mode.direct) _dismiss?.call();
-    });
+    final direct = mode == Mode.direct;
     return Column(
-      spacing: 7,
+      spacing: 8,
       children: [
         TidalSegmented(
           options: {
@@ -593,14 +1001,14 @@ class _ModeState extends ConsumerState<_Mode> {
             Mode.direct: (l.direct, TidalGlyph.direct),
           },
           value: mode,
-          onChanged: _change,
-          tone: mode == Mode.direct ? c.warning : c.blue,
+          onChanged: onChanged,
+          tone: direct ? c.warning : c.accent,
         ),
         Text(
           _modeHint(l, mode),
           textAlign: TextAlign.center,
-          style: TidalType.label.copyWith(
-            color: mode == Mode.direct ? c.warning : c.muted,
+          style: TidalType.caption.copyWith(
+            color: direct ? c.warning : c.muted,
           ),
         ),
       ],

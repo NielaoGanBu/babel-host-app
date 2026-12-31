@@ -11,7 +11,7 @@ abstract final class TidalType {
     decoration: TextDecoration.none,
     fontFamily: 'Segoe UI',
     fontFamilyFallback: _fallback,
-    fontSize: 12,
+    fontSize: 13,
     height: 1.35,
     fontWeight: FontWeight.w500,
   );
@@ -20,24 +20,15 @@ abstract final class TidalType {
     decoration: TextDecoration.none,
     fontFamily: 'Segoe UI',
     fontFamilyFallback: _fallback,
-    fontSize: 13,
+    fontSize: 14,
     height: 1.4,
-  );
-  static const tab = TextStyle(
-    inherit: false,
-    decoration: TextDecoration.none,
-    fontFamily: 'Segoe UI',
-    fontFamilyFallback: _fallback,
-    fontSize: 12,
-    height: 1.35,
-    fontWeight: FontWeight.w600,
   );
   static const captionStrong = TextStyle(
     inherit: false,
     decoration: TextDecoration.none,
     fontFamily: 'Segoe UI',
     fontFamilyFallback: _fallback,
-    fontSize: 13,
+    fontSize: 14,
     height: 1.4,
     fontWeight: FontWeight.w600,
   );
@@ -46,7 +37,7 @@ abstract final class TidalType {
     decoration: TextDecoration.none,
     fontFamily: 'Segoe UI',
     fontFamilyFallback: _fallback,
-    fontSize: 15,
+    fontSize: 16,
     height: 1.4,
   );
   static const strong = TextStyle(
@@ -54,7 +45,7 @@ abstract final class TidalType {
     decoration: TextDecoration.none,
     fontFamily: 'Segoe UI',
     fontFamilyFallback: _fallback,
-    fontSize: 16,
+    fontSize: 17,
     height: 1.35,
     fontWeight: FontWeight.w600,
   );
@@ -98,10 +89,35 @@ abstract final class TidalType {
     fontFeatures: [FontFeature.tabularFigures()],
     fontWeight: FontWeight.w600,
   );
-  static TextStyle status(bool wide) =>
-      title.copyWith(fontSize: wide ? 27 : 22);
-  static TextStyle ip(bool wide) =>
-      digits.copyWith(fontSize: wide ? 27 : 21, letterSpacing: -.45);
+  static final _tab = label.copyWith(fontSize: 12);
+  static final _tabChosen = _tab.copyWith(fontWeight: FontWeight.w600);
+  static TextStyle tab(bool chosen) => chosen ? _tabChosen : _tab;
+  static final bodyStrong = body.copyWith(fontWeight: FontWeight.w600);
+  static final reading = body.copyWith(height: 1.65);
+
+  /// How the connection stands, the one large line of the home page.
+  static final state = page.copyWith(
+    fontSize: 36,
+    height: 1.25,
+    fontWeight: FontWeight.w500,
+    letterSpacing: .4,
+  );
+  static final address = digits.copyWith(fontSize: 20, letterSpacing: -.2);
   static TextStyle speed(bool wide) =>
       digits.copyWith(fontSize: wide ? 28 : 23, letterSpacing: -.7);
+  static final clock = digits.copyWith(
+    fontSize: 16,
+    height: 1.4,
+    fontWeight: FontWeight.w400,
+  );
+  static final rate = digits.copyWith(fontSize: 22, letterSpacing: -.2);
+}
+
+abstract final class TidalFlagType {
+  static TextStyle at(double size) => TextStyle(
+    inherit: false,
+    fontFamily: 'Twemoji',
+    fontSize: size,
+    height: 1200 / 1024,
+  );
 }

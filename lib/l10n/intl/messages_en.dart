@@ -2065,19 +2065,23 @@ class MessageLookup extends MessageLookupByLibrary {
       "Enable Block connections without VPN. Internet access stops if the VPN disconnects.",
     ),
     "tidalBlocked": MessageLookupByLibrary.simpleMessage("Blocked"),
+    "tidalCancelConnect": MessageLookupByLibrary.simpleMessage(
+      "Cancel connecting",
+    ),
     "tidalClear": MessageLookupByLibrary.simpleMessage("Clear"),
     "tidalCloseAll": MessageLookupByLibrary.simpleMessage("Close all"),
     "tidalCloseHint": MessageLookupByLibrary.simpleMessage(
       "Close all live connections? Active transfers will stop.",
     ),
+    "tidalConnect": MessageLookupByLibrary.simpleMessage("Connect"),
     "tidalConnectHint": MessageLookupByLibrary.simpleMessage(
-      "Tap power to connect",
+      "Connect to see where your traffic exits",
     ),
     "tidalConnecting": MessageLookupByLibrary.simpleMessage("Connecting"),
     "tidalCredentials": MessageLookupByLibrary.simpleMessage(
       "Enter your username and password",
     ),
-    "tidalCurrent": MessageLookupByLibrary.simpleMessage("Current node"),
+    "tidalCurrent": MessageLookupByLibrary.simpleMessage("Selected node"),
     "tidalDefault": MessageLookupByLibrary.simpleMessage("Default order"),
     "tidalDirectEmpty": MessageLookupByLibrary.simpleMessage(
       "Direct mode bypasses routing rules and nodes.",
@@ -2089,11 +2093,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalError": MessageLookupByLibrary.simpleMessage(
       "Operation failed. Try again.",
     ),
-    "tidalExit": MessageLookupByLibrary.simpleMessage("Exit IP"),
+    "tidalExit": MessageLookupByLibrary.simpleMessage("Verified exit IP"),
     "tidalExitHint": MessageLookupByLibrary.simpleMessage(
       "Exit details appear after verification.",
     ),
     "tidalFailed": MessageLookupByLibrary.simpleMessage("Connection failed"),
+    "tidalFailedHint": MessageLookupByLibrary.simpleMessage(
+      "The core is not responding. Try again.",
+    ),
     "tidalFallback": MessageLookupByLibrary.simpleMessage("Failover"),
     "tidalFastest": MessageLookupByLibrary.simpleMessage("Fastest node"),
     "tidalGlobalHint": MessageLookupByLibrary.simpleMessage(
@@ -2102,6 +2109,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalGroup": MessageLookupByLibrary.simpleMessage("Group"),
     "tidalGroupCount": m95,
     "tidalHide": MessageLookupByLibrary.simpleMessage("Hide timeouts"),
+    "tidalHome": MessageLookupByLibrary.simpleMessage("Home"),
     "tidalHours": m96,
     "tidalKillSwitch": MessageLookupByLibrary.simpleMessage("Kill switch"),
     "tidalLastSync": MessageLookupByLibrary.simpleMessage("Last sync"),
@@ -2111,6 +2119,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Compare the public IP on the test page with the exit IP. If they differ, check your browser and VPN settings.",
     ),
     "tidalLive": MessageLookupByLibrary.simpleMessage("Live"),
+    "tidalLocal": MessageLookupByLibrary.simpleMessage("Local network"),
+    "tidalLog": MessageLookupByLibrary.simpleMessage("Activity"),
     "tidalLogin": MessageLookupByLibrary.simpleMessage("Sign in"),
     "tidalLoginFailed": MessageLookupByLibrary.simpleMessage(
       "Sign-in failed. Try again later.",
@@ -2124,7 +2134,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "tidalManual": MessageLookupByLibrary.simpleMessage("Manual"),
     "tidalMe": MessageLookupByLibrary.simpleMessage("Account"),
+    "tidalModeTitle": MessageLookupByLibrary.simpleMessage("Proxy mode"),
     "tidalNeedsSync": MessageLookupByLibrary.simpleMessage("Sync required"),
+    "tidalNoNode": MessageLookupByLibrary.simpleMessage("No node used"),
     "tidalNoServer": MessageLookupByLibrary.simpleMessage(
       "This build has no server address. Download it again from the official website.",
     ),
@@ -2136,10 +2148,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "The system paused the VPN. It will reconnect when resumed.",
     ),
     "tidalPaused": MessageLookupByLibrary.simpleMessage("Paused"),
+    "tidalPickNode": MessageLookupByLibrary.simpleMessage("Choose a node"),
+    "tidalPowerConnect": MessageLookupByLibrary.simpleMessage("Tap to connect"),
+    "tidalPowerRetry": MessageLookupByLibrary.simpleMessage("Tap to retry"),
     "tidalProtected": MessageLookupByLibrary.simpleMessage("Protected"),
     "tidalProxied": MessageLookupByLibrary.simpleMessage("Proxied"),
     "tidalRecent": MessageLookupByLibrary.simpleMessage("Recent"),
-    "tidalRecords": MessageLookupByLibrary.simpleMessage("Connection records"),
     "tidalReject": MessageLookupByLibrary.simpleMessage("Block"),
     "tidalRelay": MessageLookupByLibrary.simpleMessage("Relay"),
     "tidalResetPin": MessageLookupByLibrary.simpleMessage(

@@ -6,9 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'api.dart';
 import 'config.dart';
+import 'tidal/ui/beam.dart';
 import 'tidal/ui/fields.dart';
 import 'tidal/ui/icons.dart';
-import 'tidal/ui/lens_orb.dart';
 import 'tidal/ui/primitives.dart';
 import 'tidal/ui/tokens.dart';
 import 'tidal/ui/typography.dart';
@@ -67,12 +67,21 @@ class _BabelLoginPageState extends ConsumerState<BabelLoginPage> {
     final c = context.tidal;
     final configured = babelServerConfigured;
     final wide = MediaQuery.sizeOf(context).width >= TidalSpace.desktop;
-    final art = Column(
-      mainAxisSize: MainAxisSize.min,
+    final beam = TidalBeam(
+      light: _submitting ? TidalLight.seeking : TidalLight.open,
+    );
+    final intro = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
       children: [
-        TidalLensOrb(state: TidalLensState.brand, size: wide ? 300 : 192),
-        Text('Babel Host', style: TidalType.brand.copyWith(color: c.ink)),
-        const SizedBox(height: 8),
+        Semantics(
+          header: true,
+          child: Text(
+            'Babel Host',
+            textAlign: TextAlign.center,
+            style: TidalType.brand.copyWith(color: c.ink),
+          ),
+        ),
         Text(
           l.tidalLoginHint,
           textAlign: TextAlign.center,
@@ -117,40 +126,82 @@ class _BabelLoginPageState extends ConsumerState<BabelLoginPage> {
           Text(
             l.tidalAccountHelp,
             textAlign: TextAlign.center,
-            style: TidalType.label.copyWith(color: c.muted),
+            style: TidalType.caption.copyWith(color: c.muted),
           ),
         ],
       ),
     );
     return ColoredBox(
       color: c.canvas,
-      child: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.viewInsetsOf(context).bottom,
-          ),
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: wide ? 878 : 360),
-                child: wide
-                    ? Row(
-                        spacing: 48,
-                        children: [
-                          Expanded(child: art),
-                          Expanded(child: form),
-                        ],
-                      )
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: 28,
-                        children: [art, form],
-                      ),
-              ),
-            ),
-          ),
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
         ),
+        child: wide
+            ? Row(
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: ShaderMask(
+                        blendMode: BlendMode.dstIn,
+                        shaderCallback: const LinearGradient(
+                          colors: [Color(0xffffffff), Color(0x00ffffff)],
+                          stops: [.7, 1],
+                        ).createShader,
+                        child: SizedBox(height: 420, child: beam),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Center(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(28),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 380),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 28,
+                            children: [intro, form],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            : SizedBox.expand(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        height:
+                            MediaQuery.paddingOf(context).top +
+                            (MediaQuery.sizeOf(context).height * .3).clamp(
+                              150,
+                              270,
+                            ),
+                        child: beam,
+                      ),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            24,
+                            4,
+                            24,
+                            24 + MediaQuery.paddingOf(context).bottom,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 26,
+                            children: [intro, form],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
       ),
     );
   }

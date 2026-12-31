@@ -10,6 +10,7 @@ import 'package:prism_ui/keyboard_inset_hold.dart';
 import '../account_view.dart';
 import '../home_view.dart';
 import 'screens/nodes_view.dart';
+import 'screens/records_view.dart';
 import 'ui/glass_dock.dart';
 import 'ui/icons.dart';
 import 'ui/overlays.dart';
@@ -28,8 +29,9 @@ class TidalShell extends ConsumerWidget {
     }
     final l = context.appLocalizations;
     final tabs = {
-      PageLabel.dashboard: (l.connection, TidalGlyph.power),
+      PageLabel.dashboard: (l.tidalHome, TidalGlyph.home),
       PageLabel.proxies: (l.tidalNodes, TidalGlyph.globe),
+      PageLabel.requests: (l.tidalLog, TidalGlyph.list),
       PageLabel.profiles: (l.tidalMe, TidalGlyph.user),
     };
     final wide = MediaQuery.sizeOf(context).width >= TidalSpace.desktop;
@@ -43,6 +45,7 @@ class TidalShell extends ConsumerWidget {
       child: ColoredBox(
         color: c.canvas,
         child: SafeArea(
+          top: wide,
           bottom: wide,
           child: PageActivityScope(
             isActive: active,
@@ -78,6 +81,8 @@ class TidalShell extends ConsumerWidget {
                                 key: GlobalObjectKey(page),
                                 child: switch (page) {
                                   PageLabel.proxies => const TidalNodesView(),
+                                  PageLabel.requests =>
+                                    const TidalRecordsView(),
                                   PageLabel.profiles =>
                                     const BabelAccountView(),
                                   _ => BabelHomeView(
@@ -110,31 +115,29 @@ class TidalShell extends ConsumerWidget {
 }
 
 class _BrandBar extends StatelessWidget {
-  const _BrandBar({this.tabs});
-  final Widget? tabs;
+  const _BrandBar({required this.tabs});
+  final Widget tabs;
 
   @override
   Widget build(BuildContext context) {
     final c = context.tidal;
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: tabs == null ? 20 : 28,
-        vertical: tabs == null ? 10 : 14,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
       child: Row(
         spacing: 9,
         children: [
-          TidalIcon(TidalGlyph.tower, size: 27, color: c.blue),
+          TidalIcon(TidalGlyph.tower, size: 24, color: c.ink),
           Expanded(
             child: Text(
               'Babel Host',
               style: TidalType.title.copyWith(color: c.ink),
             ),
           ),
-          if (tabs != null) ...[
-            SizedBox(width: 342, child: tabs),
-            const Spacer(),
-          ],
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: tabs,
+          ),
+          const Spacer(),
         ],
       ),
     );
@@ -162,7 +165,9 @@ class _MobilePagesState extends ConsumerState<_MobilePages> {
   void _select(int index) {
     FocusManager.instance.primaryFocus?.unfocus();
     final duration = TidalMotion.of(context, TidalMotion.panel);
-    if (duration == Duration.zero) {
+    // Sliding past a page would build it, and wake it, only to leave it.
+    final far = ((_pages.page ?? index) - index).abs() > 1.5;
+    if (far || duration == Duration.zero) {
       _pages.jumpToPage(index);
     } else {
       _pages.animateToPage(
@@ -207,18 +212,23 @@ class _MobilePagesState extends ConsumerState<_MobilePages> {
           children: [
             _Page(
               label: PageLabel.dashboard,
-              child: Column(
-                children: [
-                  const _BrandBar(),
-                  Expanded(child: BabelHomeView(onOpenGroup: _open)),
-                ],
-              ),
+              child: BabelHomeView(onOpenGroup: _open),
             ),
             _Page(
               label: PageLabel.proxies,
-              child: TidalNodesView(initialGroupName: _group),
+              child: SafeArea(
+                bottom: false,
+                child: TidalNodesView(initialGroupName: _group),
+              ),
             ),
-            const _Page(label: PageLabel.profiles, child: BabelAccountView()),
+            const _Page(
+              label: PageLabel.requests,
+              child: SafeArea(bottom: false, child: TidalRecordsView()),
+            ),
+            const _Page(
+              label: PageLabel.profiles,
+              child: SafeArea(bottom: false, child: BabelAccountView()),
+            ),
           ],
         ),
         Positioned(
@@ -242,12 +252,12 @@ class _MobilePagesState extends ConsumerState<_MobilePages> {
           ),
         ),
         Positioned(
-          left: 22,
-          right: 22,
+          left: 24,
+          right: 24,
           bottom: TidalGlassDock.margin + MediaQuery.paddingOf(context).bottom,
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 340),
+              constraints: const BoxConstraints(maxWidth: 420),
               child: RepaintBoundary(
                 child: AnimatedBuilder(
                   animation: _pages,

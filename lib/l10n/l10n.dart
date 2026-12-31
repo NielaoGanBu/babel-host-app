@@ -9243,10 +9243,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Tap power to connect`
+  /// `Connect to see where your traffic exits`
   String get tidalConnectHint {
     return Intl.message(
-      'Tap power to connect',
+      'Connect to see where your traffic exits',
       name: 'tidalConnectHint',
       desc: '',
       args: [],
@@ -9293,9 +9293,14 @@ class AppLocalizations {
     );
   }
 
-  /// `Exit IP`
+  /// `Verified exit IP`
   String get tidalExit {
-    return Intl.message('Exit IP', name: 'tidalExit', desc: '', args: []);
+    return Intl.message(
+      'Verified exit IP',
+      name: 'tidalExit',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Show IP`
@@ -9313,10 +9318,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Current node`
+  /// `Selected node`
   String get tidalCurrent {
     return Intl.message(
-      'Current node',
+      'Selected node',
       name: 'tidalCurrent',
       desc: '',
       args: [],
@@ -9328,6 +9333,21 @@ class AppLocalizations {
     return Intl.message(
       'All groups',
       name: 'tidalAllGroups',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connect`
+  String get tidalConnect {
+    return Intl.message('Connect', name: 'tidalConnect', desc: '', args: []);
+  }
+
+  /// `The core is not responding. Try again.`
+  String get tidalFailedHint {
+    return Intl.message(
+      'The core is not responding. Try again.',
+      name: 'tidalFailedHint',
       desc: '',
       args: [],
     );
@@ -9598,16 +9618,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Connection records`
-  String get tidalRecords {
-    return Intl.message(
-      'Connection records',
-      name: 'tidalRecords',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Live`
   String get tidalLive {
     return Intl.message('Live', name: 'tidalLive', desc: '', args: []);
@@ -9728,6 +9738,86 @@ class AppLocalizations {
     return Intl.message(
       'Exit verified',
       name: 'tidalVerified',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Home`
+  String get tidalHome {
+    return Intl.message('Home', name: 'tidalHome', desc: '', args: []);
+  }
+
+  /// `Activity`
+  String get tidalLog {
+    return Intl.message('Activity', name: 'tidalLog', desc: '', args: []);
+  }
+
+  /// `Tap to connect`
+  String get tidalPowerConnect {
+    return Intl.message(
+      'Tap to connect',
+      name: 'tidalPowerConnect',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tap to retry`
+  String get tidalPowerRetry {
+    return Intl.message(
+      'Tap to retry',
+      name: 'tidalPowerRetry',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cancel connecting`
+  String get tidalCancelConnect {
+    return Intl.message(
+      'Cancel connecting',
+      name: 'tidalCancelConnect',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Local network`
+  String get tidalLocal {
+    return Intl.message(
+      'Local network',
+      name: 'tidalLocal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No node used`
+  String get tidalNoNode {
+    return Intl.message(
+      'No node used',
+      name: 'tidalNoNode',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose a node`
+  String get tidalPickNode {
+    return Intl.message(
+      'Choose a node',
+      name: 'tidalPickNode',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Proxy mode`
+  String get tidalModeTitle {
+    return Intl.message(
+      'Proxy mode',
+      name: 'tidalModeTitle',
       desc: '',
       args: [],
     );

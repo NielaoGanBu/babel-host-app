@@ -62,7 +62,7 @@ void main() {
     'floating lens clears the safe area and taps navigate both ways',
     (tester) async {
       await mount(tester);
-      expect(tester.getSize(dock).width, 340);
+      expect(tester.getSize(dock).width, 354);
       expect(tester.getBottomLeft(dock).dy, 816);
       expect(
         find.descendant(of: dock, matching: find.byType(BackdropFilter)),
@@ -104,7 +104,7 @@ void main() {
       addTearDown(
         () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
       );
-      final start = tester.getCenter(dock) - const Offset(113, 0);
+      final start = tester.getCenter(dock) - const Offset(133, 0);
       final gesture = await tester.startGesture(start);
       await gesture.moveBy(const Offset(30, 0));
       await tester.pump();
@@ -112,21 +112,21 @@ void main() {
       await tester.pump();
       expect(tester.widget<TidalGlassDock>(dock).page, inExclusiveRange(.5, 1));
       expect(current(), PageLabel.proxies);
-      await gesture.moveBy(const Offset(120, 0));
+      await gesture.moveBy(const Offset(190, 0));
       await tester.pump();
       expect(current(), PageLabel.profiles);
       await gesture.up();
       await finish(tester);
-      expect(tester.widget<TidalGlassDock>(dock).page, 2);
-      expect(ticks, 2);
+      expect(tester.widget<TidalGlassDock>(dock).page, 3);
+      expect(ticks, 3);
       await tester.dragFrom(
-        tester.getCenter(dock) + const Offset(113, 0),
-        const Offset(-120, 0),
+        tester.getCenter(dock) + const Offset(133, 0),
+        const Offset(-90, 0),
       );
       await finish(tester);
-      expect(current(), PageLabel.proxies);
-      expect(tester.widget<TidalGlassDock>(dock).page, 1);
-      expect(ticks, 3);
+      expect(current(), PageLabel.requests);
+      expect(tester.widget<TidalGlassDock>(dock).page, 2);
+      expect(ticks, 4);
     },
   );
 
@@ -134,7 +134,7 @@ void main() {
     'horizontal body swipes continuously drive the lens and page label',
     (tester) async {
       await mount(tester, width: 360);
-      expect(tester.getTopLeft(dock).dx, 22);
+      expect(tester.getTopLeft(dock).dx, 24);
       final gesture = await tester.startGesture(const Offset(325, 340));
       await gesture.moveBy(const Offset(-30, 0));
       await gesture.moveBy(const Offset(-110, 0));
@@ -150,8 +150,16 @@ void main() {
       expect(current(), PageLabel.proxies);
       await tester.dragFrom(const Offset(320, 310), const Offset(-280, 0));
       await finish(tester);
+      expect(current(), PageLabel.requests);
+      await tester.enterText(find.byType(EditableText), 'kept');
+      await tester.dragFrom(const Offset(320, 410), const Offset(-280, 0));
+      await finish(tester);
       expect(current(), PageLabel.profiles);
       await tester.dragFrom(const Offset(35, 310), const Offset(280, 0));
+      await finish(tester);
+      expect(current(), PageLabel.requests);
+      expect(find.text('kept'), findsOneWidget);
+      await tester.dragFrom(const Offset(35, 410), const Offset(280, 0));
       await finish(tester);
       expect(current(), PageLabel.proxies);
     },

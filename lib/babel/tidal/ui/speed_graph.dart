@@ -32,18 +32,11 @@ class TidalSpeedGraph extends StatelessWidget {
             child: _Meter(
               rate: download,
               wide: wide,
-              color: c.blue,
+              color: c.accent,
               glyph: TidalGlyph.down,
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.only(top: 18),
-            child: SizedBox(
-              width: 1,
-              height: wide ? 52 : 40,
-              child: ColoredBox(color: c.line),
-            ),
-          ),
+          const SizedBox(width: 20),
           Expanded(
             child: _Meter(
               rate: upload,
@@ -77,7 +70,7 @@ class _Meter extends StatelessWidget {
       children: [
         RepaintBoundary(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(wide ? 22 : 15, wide ? 19 : 13, 12, 0),
+            padding: const EdgeInsets.fromLTRB(4, 4, 12, 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 2,
@@ -114,7 +107,7 @@ class _Meter extends StatelessWidget {
           ),
         ),
         SizedBox(
-          height: wide ? 70 : 48,
+          height: wide ? 70 : 40,
           child: RepaintBoundary(
             child: _Plot(samples: rate.samples, color: color),
           ),
@@ -202,14 +195,10 @@ class _Curve extends CustomPainter {
       path.cubicTo(mid, last, mid, next, i * dx, next);
       last = next;
     }
-    final pen = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
-      ..color = color.withValues(alpha: .14);
-    canvas.drawPath(path, pen);
     canvas.drawPath(
       path,
-      pen
+      Paint()
+        ..style = PaintingStyle.stroke
         ..strokeWidth = 1.7
         ..color = color,
     );
@@ -223,7 +212,7 @@ class _Curve extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [color.withValues(alpha: .42), color.withValues(alpha: .025)],
+          colors: [color.withValues(alpha: .2), color.withValues(alpha: 0)],
         ).createShader(rect),
     );
   }

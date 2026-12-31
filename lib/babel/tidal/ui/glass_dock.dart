@@ -21,7 +21,7 @@ class TidalGlassDock extends StatefulWidget {
   final ValueChanged<int> onSelect;
   final ValueChanged<double> onDrag;
 
-  static const height = 66.0;
+  static const height = 64.0;
   static const margin = 10.0;
 
   static double clearance(BuildContext context) =>
@@ -66,7 +66,7 @@ class _TidalGlassDockState extends State<TidalGlassDock> {
           shape: TidalRadius.shape(TidalRadius.pill),
           shadows: [
             BoxShadow(
-              color: Color(c.isDark ? 0x66000618 : 0x1f1b4678),
+              color: Color(c.isDark ? 0x66000000 : 0x1f14171a),
               blurRadius: 24,
               offset: const Offset(0, 8),
             ),
@@ -138,11 +138,10 @@ class _TidalGlassDockState extends State<TidalGlassDock> {
                               onTap: () => widget.onSelect(i),
                               child: _Destination(
                                 item: item,
-                                color: Color.lerp(
-                                  c.muted,
-                                  c.blue,
-                                  (1 - (widget.page - i).abs()).clamp(0.0, 1.0),
-                                )!,
+                                chosen: (1 - (widget.page - i).abs()).clamp(
+                                  0.0,
+                                  1.0,
+                                ),
                               ),
                             ),
                           ),
@@ -160,26 +159,33 @@ class _TidalGlassDockState extends State<TidalGlassDock> {
 }
 
 class _Destination extends StatelessWidget {
-  const _Destination({required this.item, required this.color});
+  const _Destination({required this.item, required this.chosen});
   final (String, TidalGlyph) item;
-  final Color color;
+  final double chosen;
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 7),
-    child: Column(
-      spacing: 3,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        TidalIcon(item.$2, size: 23, color: color),
-        Flexible(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(item.$1, style: TidalType.tab.copyWith(color: color)),
+  Widget build(BuildContext context) {
+    final c = context.tidal;
+    final color = Color.lerp(c.muted, c.ink, chosen)!;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Column(
+        spacing: 3,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          TidalIcon(item.$2, size: 23, color: color, solid: chosen),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                item.$1,
+                style: TidalType.tab(chosen > .5).copyWith(color: color),
+              ),
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _GlassPainter extends CustomPainter {
@@ -217,19 +223,20 @@ class _GlassPainter extends CustomPainter {
       c.increased
           ? [c.card, c.card]
           : c.isDark
-          ? const [Color(0xd9202e46), Color(0xd9162236)]
-          : const [Color(0xe6ffffff), Color(0xd9f7faff)],
+          ? const [Color(0xd91d1f23), Color(0xd9181a1d)]
+          : const [Color(0xe6ffffff), Color(0xe0fbfcfc)],
     );
     layer(
       rect,
       c.increased
           ? [c.line, c.line]
           : [
-              white.withValues(alpha: c.isDark ? .34 : 1),
-              c.muted.withValues(alpha: c.isDark ? .12 : .16),
+              white.withValues(alpha: c.isDark ? .22 : 1),
+              c.muted.withValues(alpha: c.isDark ? .08 : .16),
             ],
       rim: true,
     );
+    if (press == 0) return;
     final lens = Rect.fromCenter(
       center: Offset((page + .5) * width, size.height / 2),
       width: (width - 10) * (1 + .06 * press),
@@ -240,12 +247,11 @@ class _GlassPainter extends CustomPainter {
         lens,
         const Radius.circular(TidalRadius.pill),
       ),
-      Paint()..color = c.blue.withValues(alpha: .10 + .05 * press),
+      Paint()..color = c.ink.withValues(alpha: .13 * press),
     );
     layer(lens, [
-      white.withValues(alpha: (c.isDark ? .30 : .85) + .15 * press),
-      c.blue.withValues(alpha: .16 + .16 * press),
-      c.violet.withValues(alpha: .14 + .16 * press),
+      white.withValues(alpha: (c.isDark ? .4 : 1) * press),
+      c.ink.withValues(alpha: .16 * press),
     ], rim: true);
   }
 

@@ -24,7 +24,7 @@ abstract final class TidalSheet {
       useRootNavigator: false,
       barrierDismissible: true,
       barrierLabel: closeLabel,
-      barrierColor: const Color(0x70030712),
+      barrierColor: Color(c.isDark ? 0x99000000 : 0x59000000),
       transitionDuration: still ? TidalMotion.press : TidalMotion.panel,
       transitionBuilder: (_, animation, _, child) => still
           ? FadeTransition(opacity: animation, child: child)
@@ -249,7 +249,7 @@ abstract final class TidalDialog {
       context: context,
       useRootNavigator: false,
       transitionDuration: TidalMotion.press,
-      barrierColor: const Color(0x66030712),
+      barrierColor: Color(c.isDark ? 0x99000000 : 0x59000000),
       transitionBuilder: (_, animation, _, child) => FadeTransition(
         opacity: animation,
         child: still
@@ -281,7 +281,7 @@ abstract final class TidalDialog {
                     padding: const EdgeInsets.all(22),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
-                      spacing: 16,
+                      spacing: 12,
                       children: [
                         Semantics(
                           header: true,
@@ -291,9 +291,12 @@ abstract final class TidalDialog {
                             style: TidalType.title.copyWith(color: c.ink),
                           ),
                         ),
-                        Text(
-                          message,
-                          style: TidalType.body.copyWith(color: c.muted),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Text(
+                            message,
+                            style: TidalType.body.copyWith(color: c.muted),
+                          ),
                         ),
                         TidalButton(
                           label: confirmLabel,
@@ -301,8 +304,9 @@ abstract final class TidalDialog {
                           onPressed: () => Navigator.of(context).pop(true),
                         ),
                         if (cancelLabel != null)
-                          TidalChip(
+                          TidalButton(
                             label: cancelLabel,
+                            quiet: true,
                             onPressed: () => Navigator.of(context).pop(false),
                           ),
                       ],
@@ -333,7 +337,7 @@ class TidalBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.tidal;
-    final tone = color ?? c.blue;
+    final tone = color ?? c.accent;
     return Semantics(
       container: true,
       liveRegion: true,
@@ -387,7 +391,7 @@ abstract final class TidalToast {
 
     entry = OverlayEntry(
       builder: (context) => Positioned(
-        bottom: 84 + MediaQuery.paddingOf(context).bottom,
+        bottom: 92 + MediaQuery.paddingOf(context).bottom,
         left: 16,
         right: 16,
         child: TidalTheme(

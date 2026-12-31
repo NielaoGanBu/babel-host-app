@@ -5,6 +5,10 @@ import 'package:flutter/widgets.dart';
 import 'tokens.dart';
 
 enum TidalGlyph {
+  home,
+  list,
+  sliders,
+  more,
   power,
   eye,
   mask,
@@ -34,17 +38,33 @@ enum TidalGlyph {
   alert,
   sun,
   moon,
+  device,
+  page,
 }
 
 class TidalIcon extends StatelessWidget {
-  const TidalIcon(this.glyph, {super.key, this.size = 20, this.color});
+  const TidalIcon(
+    this.glyph, {
+    super.key,
+    this.size = 20,
+    this.color,
+    this.solid = 0,
+  });
   final TidalGlyph glyph;
   final double size;
   final Color? color;
+
+  /// How far the outline is filled in, as a chosen destination is.
+  final double solid;
+
+  static Path _pathOf(TidalGlyph glyph) =>
+      _paths.putIfAbsent(glyph, () => _IconPainter._draw(glyph));
+  static final _paths = <TidalGlyph, Path>{};
+
   @override
   Widget build(BuildContext context) => CustomPaint(
     size: Size.square(size),
-    painter: _IconPainter(glyph, color ?? context.tidal.ink),
+    painter: _IconPainter(glyph, color ?? context.tidal.ink, solid),
   );
 }
 
@@ -86,10 +106,10 @@ abstract final class TidalTower {
 }
 
 class _IconPainter extends CustomPainter {
-  const _IconPainter(this.glyph, this.color);
+  const _IconPainter(this.glyph, this.color, this.solid);
+  final double solid;
   final TidalGlyph glyph;
   final Color color;
-  static final _paths = <TidalGlyph, Path>{};
   static Path _draw(TidalGlyph icon) {
     final p = Path();
     void line(double x, double y, double a, double b) => p
@@ -103,6 +123,32 @@ class _IconPainter extends CustomPainter {
       end * math.pi,
     );
     switch (icon) {
+      case TidalGlyph.home:
+        p
+          ..moveTo(4, 10.6)
+          ..lineTo(12, 4)
+          ..lineTo(20, 10.6)
+          ..lineTo(20, 19)
+          ..quadraticBezierTo(20, 20.5, 18.5, 20.5)
+          ..lineTo(5.5, 20.5)
+          ..quadraticBezierTo(4, 20.5, 4, 19)
+          ..close();
+      case TidalGlyph.list:
+        line(5, 6.5, 19, 6.5);
+        line(5, 12, 19, 12);
+        line(5, 17.5, 13, 17.5);
+      case TidalGlyph.sliders:
+        line(3, 8, 12, 8);
+        line(18, 8, 21, 8);
+        circle(15, 8, 3);
+        line(3, 16, 6, 16);
+        line(12, 16, 21, 16);
+        circle(9, 16, 3);
+      case TidalGlyph.more:
+        p
+          ..moveTo(5, 9)
+          ..lineTo(12, 16)
+          ..lineTo(19, 9);
       case TidalGlyph.power:
         arc(-.32, 1.64);
         line(12, 2, 12, 11);
@@ -254,6 +300,24 @@ class _IconPainter extends CustomPainter {
           ..cubicTo(12, 18, 6, 10, 10, 3)
           ..cubicTo(-4, 8, 7, 30, 20.5, 15)
           ..close();
+      case TidalGlyph.device:
+        p.addRSuperellipse(
+          RSuperellipse.fromRectAndRadius(
+            const Rect.fromLTWH(6, 2, 12, 20),
+            const Radius.circular(3.5),
+          ),
+        );
+        line(10.5, 18.5, 13.5, 18.5);
+      case TidalGlyph.page:
+        p.addRSuperellipse(
+          RSuperellipse.fromRectAndRadius(
+            const Rect.fromLTWH(4, 2.5, 16, 19),
+            const Radius.circular(3.5),
+          ),
+        );
+        line(8, 8, 16, 8);
+        line(8, 12, 16, 12);
+        line(8, 16, 12.5, 16);
       case TidalGlyph.tower:
         p
           ..addPath(TidalTower.base, Offset.zero)
@@ -267,18 +331,30 @@ class _IconPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final tower = glyph == TidalGlyph.tower;
     canvas.scale(size.width / (tower ? 64 : 24));
+    final path = TidalIcon._pathOf(glyph);
     canvas.drawPath(
-      _paths.putIfAbsent(glyph, () => _draw(glyph)),
+      path,
       Paint()
         ..color = color
         ..style = tower ? PaintingStyle.fill : PaintingStyle.stroke
-        ..strokeWidth = 1.8
+        ..strokeWidth = glyph == TidalGlyph.list ? 1.8 + .6 * solid : 1.8
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
+    if (solid > 0 && glyph != TidalGlyph.list) {
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = color.withValues(
+            alpha: color.a * solid * (glyph == TidalGlyph.globe ? .32 : 1),
+          ),
+      );
+    }
   }
 
   @override
   bool shouldRepaint(_IconPainter oldDelegate) =>
-      glyph != oldDelegate.glyph || color != oldDelegate.color;
+      glyph != oldDelegate.glyph ||
+      color != oldDelegate.color ||
+      solid != oldDelegate.solid;
 }

@@ -8,7 +8,7 @@ import 'package:prism_ui/theme_data.dart' show ThemeMode;
 
 import 'brand.dart';
 import 'home_view.dart' show tidalStatusLabel;
-import 'tidal/screens/records_view.dart';
+import 'tidal/screens/exit.dart';
 import 'tidal/screens/terms.dart';
 import 'tidal/state.dart';
 import 'tidal/ui/glass_dock.dart';
@@ -100,25 +100,6 @@ class _BabelAccountViewState extends ConsumerState<BabelAccountView> {
     );
   }
 
-  void _records() {
-    Navigator.of(context).push(
-      PageRouteBuilder<void>(
-        transitionDuration: TidalMotion.of(context, TidalMotion.panel),
-        reverseTransitionDuration: TidalMotion.of(context, TidalMotion.press),
-        pageBuilder: (_, _, _) => const TidalRecordsPage(),
-        transitionsBuilder: (_, animation, _, child) => SlideTransition(
-          position: animation.drive(
-            Tween(
-              begin: const Offset(1, 0),
-              end: Offset.zero,
-            ).chain(CurveTween(curve: TidalMotion.settle)),
-          ),
-          child: child,
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.appLocalizations;
@@ -143,134 +124,96 @@ class _BabelAccountViewState extends ConsumerState<BabelAccountView> {
         ? l.unknown
         : tidalStatusLabel(l, phase);
     final version = _version();
-    final records = _Tile(
-      glyph: TidalGlyph.history,
-      title: l.tidalRecords,
-      color: c.blue,
-      status: ref.watch(isStartProvider) ? l.tidalLive : l.tidalRecent,
-      onTap: _records,
-    );
-    final security = _Tile(
-      glyph: TidalGlyph.shield,
-      title: l.tidalTunnel,
-      color: tunnel ? c.mint : c.warning,
-      status: protected,
-    );
-    final leak = _Tile(
-      glyph: TidalGlyph.globe,
-      title: l.tidalLeak,
-      color: verified ? c.mint : c.violet,
-      status: verified ? l.tidalVerified : l.tidalUnconfirmed,
-      onTap: () => _sheet(l.tidalLeak, const _LeakCheck()),
-    );
-    final protection = _Tile(
-      glyph: TidalGlyph.lock,
-      title: l.tidalKillSwitch,
-      color: c.violet,
-      status: l.tidalSettings,
-      onTap: () => _sheet(
-        l.tidalKillSwitch,
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 16,
-          children: [
-            Text(
-              '1. ${l.tidalAlways}',
-              style: TidalType.body.copyWith(color: c.ink),
-            ),
-            Text(
-              '2. ${l.tidalBlock}',
-              style: TidalType.body.copyWith(color: c.ink),
-            ),
-            TidalButton(
-              label: l.tidalSettings,
-              onPressed: () => app?.openVpnSettings(),
-            ),
-          ],
-        ),
-      ),
-    );
-    Widget pair(Widget first, Widget second) => Row(
-      spacing: 12,
-      children: [
-        Expanded(child: first),
-        Expanded(child: second),
-      ],
-    );
     final right = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
       children: [
-        if (android) pair(records, security) else records,
-        const SizedBox(height: 12),
-        if (android) pair(leak, protection) else pair(security, leak),
-        const SizedBox(height: 14),
-        _Line(
-          title: l.checkUpdate,
-          subtitle: version.isEmpty ? null : 'v$version',
-          busy: _checking,
-          onTap: _check,
-        ),
-        const TidalHairline(indent: 5),
-        _Line(
-          title: l.disclaimer,
-          onTap: () => _sheet(l.disclaimer, const TidalTerms()),
-        ),
-        const TidalHairline(indent: 5),
-        _Line(
-          title: l.about,
-          onTap: () => _sheet(
-            l.about,
-            Column(
-              spacing: 16,
-              children: [
-                const BabelLogo(),
-                Text(
-                  'Babel Host $version',
-                  style: TidalType.title.copyWith(color: c.ink),
-                ),
-                Text(
-                  l.disclaimerSoftwareContent,
-                  style: TidalType.body.copyWith(color: c.muted),
-                ),
-                Text(
-                  l.disclaimerLicenseContent,
-                  style: TidalType.caption.copyWith(color: c.muted),
-                ),
-              ],
+        TidalSurface(
+          child: _Rows([
+            _Line(
+              glyph: TidalGlyph.shield,
+              title: l.tidalTunnel,
+              detail: protected,
+              tone: tunnel ? c.mint : c.warning,
             ),
-          ),
-        ),
-        if (_error != null) TidalBanner(message: _error!, color: c.failure),
-        const SizedBox(height: 18),
-        Center(
-          child: TidalPressable(
-            onPressed: _loggingOut ? null : _logout,
-            radius: TidalRadius.pill,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                shape: TidalRadius.shape(TidalRadius.pill),
-                color: c.failure.withValues(alpha: .09),
+            _Line(
+              glyph: TidalGlyph.globe,
+              title: l.tidalLeak,
+              detail: verified ? l.tidalVerified : l.tidalUnconfirmed,
+              tone: verified ? c.mint : c.warning,
+              onTap: () => _sheet(l.tidalLeak, const _LeakCheck()),
+            ),
+            if (android)
+              _Line(
+                glyph: TidalGlyph.lock,
+                title: l.tidalKillSwitch,
+                detail: l.tidalSettings,
+                onTap: () => _sheet(l.tidalKillSwitch, const _KillSwitch()),
               ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 28,
-                  vertical: 12,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 8,
+          ]),
+        ),
+        const TidalSurface(padding: EdgeInsets.all(16), child: _Appearance()),
+        TidalSurface(
+          child: _Rows([
+            _Line(
+              glyph: TidalGlyph.update,
+              title: l.checkUpdate,
+              detail: version.isEmpty ? null : 'v$version',
+              busy: _checking,
+              onTap: _check,
+            ),
+            _Line(
+              glyph: TidalGlyph.page,
+              title: l.disclaimer,
+              onTap: () => _sheet(l.disclaimer, const TidalTerms()),
+            ),
+            _Line(
+              glyph: TidalGlyph.info,
+              title: l.about,
+              onTap: () => _sheet(
+                l.about,
+                Column(
+                  spacing: 16,
                   children: [
-                    if (_loggingOut)
-                      TidalSpinner(color: c.failure)
-                    else
-                      TidalIcon(TidalGlyph.power, color: c.failure, size: 16),
+                    const BabelLogo(size: 84),
                     Text(
-                      l.tidalLogout,
-                      style: TidalType.body.copyWith(color: c.failure),
+                      'Babel Host $version',
+                      textAlign: TextAlign.center,
+                      style: TidalType.title.copyWith(color: c.ink),
+                    ),
+                    Text(
+                      l.disclaimerSoftwareContent,
+                      style: TidalType.reading.copyWith(color: c.muted),
+                    ),
+                    Text(
+                      l.disclaimerLicenseContent,
+                      style: TidalType.reading.copyWith(color: c.muted),
                     ),
                   ],
                 ),
               ),
+            ),
+          ]),
+        ),
+        if (_error != null) TidalBanner(message: _error!, color: c.failure),
+        TidalPressable(
+          onPressed: _loggingOut ? null : _logout,
+          radius: TidalRadius.pill,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 8,
+              children: [
+                if (_loggingOut) TidalSpinner(color: c.failure),
+                Flexible(
+                  child: Text(
+                    l.tidalLogout,
+                    textAlign: TextAlign.center,
+                    style: TidalType.bodyStrong.copyWith(color: c.failure),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -299,7 +242,7 @@ class _BabelAccountViewState extends ConsumerState<BabelAccountView> {
                   children: [
                     left,
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: right,
                     ),
                   ],
@@ -331,199 +274,85 @@ class _Identity extends ConsumerWidget {
         : l.tidalSynced;
 
     final protected = phase == TidalConnectionPhase.protected;
-    final tint = protected ? c.mint : c.blue;
-    final stamp = account.lastSync?.showFull ?? '—';
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(-.55, 0),
-                radius: .5,
-                colors: [
-                  tint.withValues(alpha: .21),
-                  c.blue.withValues(alpha: .075),
-                  c.blue.withValues(alpha: 0),
-                ],
-              ),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(18, 26, 18, 22),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 20,
+    final stamp = account.lastSync?.showFull;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 20,
+        children: [
+          Row(
+            spacing: 16,
             children: [
-              Row(
-                spacing: 16,
-                children: [
-                  const BabelLogo(),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 6,
-                      children: [
-                        Text(
-                          account.username,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TidalType.brand.copyWith(color: c.ink),
-                        ),
-                        Wrap(
-                          spacing: 14,
-                          runSpacing: 4,
-                          children: [
-                            _Status(
-                              tidalStatusLabel(l, phase),
-                              protected ? c.mint : c.muted,
-                            ),
-                            _Status(
-                              syncLabel,
-                              syncError == null ? c.blue : c.failure,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  _Metric(l.tidalNodes, profile?.nodeCount.toString() ?? '—'),
-                  const TidalHairline(vertical: true),
-                  _Metric(
-                    l.autoUpdate,
-                    profile == null
-                        ? '—'
-                        : l.tidalHours(profile.updateIntervalHours),
-                  ),
-                  const TidalHairline(vertical: true),
-                  _Metric(
-                    l.tidalSafety,
-                    tunnel
-                        ? l.tidalSecured
-                        : protected
-                        ? l.unknown
-                        : l.tidalWaiting,
-                  ),
-                ],
-              ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 12,
-                children: [
-                  Expanded(
-                    child: Column(
-                      spacing: 6,
-                      children: [
-                        TidalPressable(
-                          radius: TidalRadius.pill,
-                          onPressed: account.syncing
-                              ? null
-                              : () => ref
-                                    .read(babelAccountProvider.notifier)
-                                    .sync(userInitiated: true),
-                          child: DecoratedBox(
-                            decoration: ShapeDecoration(
-                              shape: TidalRadius.shape(TidalRadius.pill),
-                              gradient: LinearGradient(
-                                colors: [
-                                  c.blue,
-                                  Color.lerp(c.blue, c.violet, .55)!,
-                                ],
-                              ),
-                            ),
-                            child: SizedBox(
-                              height: 50,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  spacing: 8,
-                                  children: [
-                                    if (account.syncing)
-                                      TidalSpinner(color: c.canvas)
-                                    else
-                                      TidalIcon(
-                                        TidalGlyph.refresh,
-                                        size: 17,
-                                        color: c.canvas,
-                                      ),
-                                    Flexible(
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Text(
-                                          l.tidalSync,
-                                          style: TidalType.strong.copyWith(
-                                            color: c.canvas,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Semantics(
-                          label: l.tidalLastSync,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              stamp,
-                              style: TidalType.label.copyWith(color: c.muted),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Expanded(child: _Appearance()),
-                ],
-              ),
-              if (syncError != null)
-                TidalBanner(message: syncError, color: c.failure),
-              if (notice.isNotEmpty)
-                Semantics(
-                  label: l.tidalNotice,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          tint.withValues(alpha: .10),
-                          tint.withValues(alpha: 0),
-                        ],
-                      ),
-                      border: Border(
-                        left: BorderSide(color: tint, width: 2),
-                        top: BorderSide(
-                          color: c.line,
-                          width: 1 / MediaQuery.devicePixelRatioOf(context),
-                        ),
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
+              const BabelLogo(size: 64),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 6,
+                  children: [
+                    Semantics(
+                      header: true,
                       child: Text(
-                        notice,
-                        style: TidalType.caption.copyWith(color: c.ink),
+                        account.username,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style:
+                            (account.username.length > 16
+                                    ? TidalType.title
+                                    : TidalType.brand)
+                                .copyWith(color: c.ink),
                       ),
                     ),
-                  ),
+                    _Status(
+                      tidalStatusLabel(l, phase),
+                      protected ? c.mint : c.muted,
+                    ),
+                  ],
                 ),
+              ),
             ],
           ),
-        ),
-      ],
+          if (notice.isNotEmpty)
+            TidalBanner(message: notice, label: l.tidalNotice),
+          _Metrics([
+            (l.tidalNodes, profile?.nodeCount.toString() ?? '—'),
+            (
+              l.autoUpdate,
+              profile == null ? '—' : l.tidalHours(profile.updateIntervalHours),
+            ),
+            (
+              l.tidalSafety,
+              tunnel
+                  ? l.tidalSecured
+                  : protected
+                  ? l.unknown
+                  : l.tidalWaiting,
+            ),
+          ]),
+          TidalButton(
+            label: account.syncing ? l.tidalSyncing : l.tidalSync,
+            glyph: TidalGlyph.refresh,
+            busy: account.syncing,
+            quiet: account.lastSync != null && syncError == null,
+            onPressed: account.syncing
+                ? null
+                : () => ref
+                      .read(babelAccountProvider.notifier)
+                      .sync(userInitiated: true),
+          ),
+          if (syncError != null)
+            TidalBanner(message: syncError, color: c.failure)
+          else
+            Text(
+              stamp == null ? syncLabel : '$syncLabel · $stamp',
+              textAlign: TextAlign.center,
+              semanticsLabel: stamp == null
+                  ? null
+                  : '$syncLabel, ${l.tidalLastSync} $stamp',
+              style: TidalType.caption.copyWith(color: c.muted),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -536,42 +365,39 @@ class _Appearance extends ConsumerWidget {
     final l = context.appLocalizations;
     final current = ref.watch(themeSettingProvider.select((s) => s.themeMode));
     final options = {
-      ThemeMode.system: (l.followSystem, TidalGlyph.swap),
+      ThemeMode.system: (l.followSystem, TidalGlyph.device),
       ThemeMode.dark: (l.dark, TidalGlyph.moon),
       ThemeMode.light: (l.light, TidalGlyph.sun),
     };
     return Column(
-      spacing: 6,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
       children: [
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 12,
+          children: [
+            Text(
+              l.tidalAppearance,
+              style: TidalType.body.copyWith(color: c.ink),
+            ),
+            Text(
+              options[current]!.$1,
+              style: TidalType.caption.copyWith(color: c.muted),
+            ),
+          ],
+        ),
         TidalSegmented(
           options: options,
           value: current,
           iconOnly: true,
-          radius: TidalRadius.pill,
           onChanged: (mode) => ref
               .read(themeSettingProvider.notifier)
               .update((s) => s.copyWith(themeMode: mode)),
         ),
-        Text(
-          '${l.tidalAppearance} · ${options[current]!.$1}',
-          style: TidalType.label.copyWith(color: c.muted),
-          textAlign: TextAlign.center,
-        ),
       ],
     );
   }
-}
-
-class _Dot extends StatelessWidget {
-  const _Dot(this.color);
-  final Color color;
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: 5,
-    child: DecoratedBox(
-      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-    ),
-  );
 }
 
 class _Status extends StatelessWidget {
@@ -581,287 +407,166 @@ class _Status extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
-    spacing: 6,
+    spacing: 8,
     children: [
-      _Dot(color),
+      SizedBox.square(
+        dimension: 7,
+        child: DecoratedBox(
+          decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+        ),
+      ),
       Flexible(
         child: Text(
           label,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TidalType.label.copyWith(color: color),
+          style: TidalType.captionStrong.copyWith(color: color),
         ),
       ),
     ],
   );
 }
 
-class _Metric extends StatelessWidget {
-  const _Metric(this.label, this.value);
-  final String label, value;
-  @override
-  Widget build(BuildContext context) => Expanded(
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: Column(
-        spacing: 4,
-        children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              style: TidalType.ip(false).copyWith(color: context.tidal.ink),
-            ),
-          ),
-          Text(
-            label,
-            style: TidalType.label.copyWith(color: context.tidal.muted),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-class _Tile extends StatelessWidget {
-  const _Tile({
-    required this.glyph,
-    required this.color,
-    required this.title,
-    required this.status,
-    this.onTap,
-  });
-  final TidalGlyph glyph;
-  final Color color;
-  final String title, status;
-  final VoidCallback? onTap;
-
+/// Figures side by side, or listed once enlarged text leaves them no room.
+class _Metrics extends StatelessWidget {
+  const _Metrics(this.items);
+  final List<(String, String)> items;
   @override
   Widget build(BuildContext context) {
     final c = context.tidal;
-    final scale = MediaQuery.textScalerOf(context);
-    final tile = TidalSurface(
-      child: SizedBox(
-        height: 60 + scale.scale(64),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: const Alignment(-.65, 0),
-                  radius: .88,
-                  colors: [
-                    color.withValues(alpha: .16),
-                    color.withValues(alpha: 0),
-                  ],
-                ),
-              ),
-            ),
-            if (glyph == TidalGlyph.history)
-              RepaintBoundary(child: _Trace(color))
-            else
-              Positioned(
-                left: 0,
-                bottom: 22,
-                width: 68,
-                height: 68,
-                child: CustomPaint(painter: _Rings(color, glyph)),
-              ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+    if (MediaQuery.textScalerOf(context).scale(10) > 13) {
+      return Column(
+        children: [for (final (label, value) in items) TidalFact(label, value)],
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, (label, value)) in items.indexed) ...[
+          if (i > 0) const TidalHairline(vertical: true),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 3,
                 children: [
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: _Status(status, color),
+                  Text(
+                    value,
+                    textAlign: TextAlign.center,
+                    style: TidalType.address.copyWith(color: c.ink),
                   ),
-                  const Spacer(),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 5, bottom: 8),
-                    child: TidalIcon(glyph, color: color, size: 30),
-                  ),
-                  Row(
-                    spacing: 6,
-                    children: [
-                      Expanded(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text(
-                            title,
-                            style: TidalType.strong.copyWith(color: c.ink),
-                          ),
-                        ),
-                      ),
-                      if (onTap != null)
-                        TidalIcon(TidalGlyph.right, size: 13, color: c.muted),
-                    ],
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: TidalType.label.copyWith(color: c.muted),
                   ),
                 ],
               ),
             ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Rows extends StatelessWidget {
+  const _Rows(this.rows);
+  final List<Widget> rows;
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (i, row) in rows.indexed) ...[
+        if (i > 0) const TidalHairline(indent: 54),
+        row,
+      ],
+    ],
+  );
+}
+
+class _Line extends StatelessWidget {
+  const _Line({
+    required this.glyph,
+    required this.title,
+    this.onTap,
+    this.detail,
+    this.tone,
+    this.busy = false,
+  });
+  final TidalGlyph glyph;
+  final String title;
+  final String? detail;
+  final Color? tone;
+  final VoidCallback? onTap;
+  final bool busy;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tidal;
+    final detail = this.detail;
+    final row = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 60),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 16),
+        child: Row(
+          spacing: 16,
+          children: [
+            TidalIcon(glyph, size: 22, color: tone ?? c.muted),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 1,
+                children: [
+                  Text(title, style: TidalType.body.copyWith(color: c.ink)),
+                  if (detail != null)
+                    Text(
+                      detail,
+                      style: TidalType.caption.copyWith(color: tone ?? c.muted),
+                    ),
+                ],
+              ),
+            ),
+            if (busy)
+              const TidalSpinner()
+            else if (onTap != null)
+              TidalIcon(TidalGlyph.right, color: c.muted, size: 14),
           ],
         ),
       ),
     );
     return onTap == null
-        ? tile
-        : TidalPressable(
-            onPressed: onTap,
-            radius: TidalRadius.card,
-            child: tile,
-          );
+        ? row
+        : TidalPressable(onPressed: busy ? null : onTap, child: row);
   }
 }
 
-class _Rings extends CustomPainter {
-  const _Rings(this.color, this.glyph);
-  final Color color;
-  final TidalGlyph glyph;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final pen = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    for (final r in [23.0, 30.0]) {
-      canvas.drawCircle(center, r, pen..color = color.withValues(alpha: .14));
-    }
-    if (glyph == TidalGlyph.globe) {
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: 30),
-        -1.35,
-        .95,
-        false,
-        pen..color = color.withValues(alpha: .65),
-      );
-      canvas.drawCircle(
-        center + const Offset(27.6, -11.7),
-        2.4,
-        Paint()..color = color,
-      );
-    } else if (glyph == TidalGlyph.lock) {
-      final path = Path()
-        ..moveTo(34, 10)
-        ..lineTo(53, 18)
-        ..quadraticBezierTo(53, 47, 34, 57)
-        ..quadraticBezierTo(15, 47, 15, 18)
-        ..close();
-      canvas.drawPath(path, pen..color = color.withValues(alpha: .4));
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Rings old) => old.color != color || old.glyph != glyph;
-}
-
-class _Trace extends ConsumerWidget {
-  const _Trace(this.color);
-  final Color color;
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(trafficsProvider.select((s) => s.revision));
-    final history = ref.read(trafficsProvider).list;
-    final samples = history.map((v) => v.down + v.up).toList(growable: false);
-    return CustomPaint(painter: _TracePainter(color, samples));
-  }
-}
-
-class _TracePainter extends CustomPainter {
-  const _TracePainter(this.color, this.samples);
-  final Color color;
-  final List<num> samples;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final max = samples.fold<num>(1, (a, b) => a > b ? a : b);
-    final path = Path()..moveTo(0, size.height * .68);
-    if (samples.length < 2) {
-      path.cubicTo(
-        size.width * .4,
-        size.height * .15,
-        size.width * .6,
-        size.height * .8,
-        size.width,
-        size.height * .28,
-      );
-    } else {
-      for (final (i, v) in samples.indexed) {
-        path.lineTo(
-          size.width * i / (samples.length - 1),
-          size.height * (.68 - .4 * v / max),
-        );
-      }
-    }
-    final gradient = LinearGradient(
-      colors: [color.withValues(alpha: 0), color.withValues(alpha: .54)],
-    );
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6
-        ..strokeJoin = StrokeJoin.round
-        ..shader = gradient.createShader(Offset.zero & size),
-    );
-    path
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-    canvas.drawPath(
-      path,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [color.withValues(alpha: .25), color.withValues(alpha: 0)],
-        ).createShader(Offset.zero & size),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_TracePainter old) =>
-      old.samples != samples || old.color != color;
-}
-
-class _Line extends StatelessWidget {
-  const _Line({
-    required this.title,
-    required this.onTap,
-    this.subtitle,
-    this.busy = false,
-  });
-  final String title;
-  final String? subtitle;
-  final VoidCallback onTap;
-  final bool busy;
+class _KillSwitch extends StatelessWidget {
+  const _KillSwitch();
   @override
   Widget build(BuildContext context) {
+    final l = context.appLocalizations;
     final c = context.tidal;
-    return TidalPressable(
-      onPressed: busy ? null : onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 5),
-        child: Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: Text(title, style: TidalType.body.copyWith(color: c.ink)),
-            ),
-            if (subtitle != null)
-              Text(
-                subtitle!,
-                style: TidalType.caption.copyWith(color: c.muted),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 16,
+      children: [
+        for (final (i, step) in [l.tidalAlways, l.tidalBlock].indexed)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 14,
+            children: [
+              TidalBadge('${i + 1}', color: c.ink),
+              Expanded(
+                child: Text(
+                  step,
+                  style: TidalType.reading.copyWith(color: c.ink),
+                ),
               ),
-            if (busy)
-              const TidalSpinner()
-            else
-              TidalIcon(TidalGlyph.right, color: c.muted, size: 15),
-          ],
+            ],
+          ),
+        TidalButton(
+          label: l.tidalSettings,
+          onPressed: () => app?.openVpnSettings(),
         ),
-      ),
+      ],
     );
   }
 }
@@ -875,42 +580,25 @@ class _LeakCheck extends ConsumerWidget {
     final confirmed =
         ref.watch(tidalPhaseProvider) == TidalConnectionPhase.protected;
     final ip = confirmed ? ref.watch(tidalExitProvider).value?.ip : null;
-    final hidden = ref.watch(appSettingProvider.select((s) => s.hideIp));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l.tidalExit,
-                style: TidalType.caption.copyWith(color: c.muted),
-              ),
-            ),
-            if (ip != null)
-              TidalIconButton(
-                glyph: hidden ? TidalGlyph.mask : TidalGlyph.eye,
-                tooltip: hidden ? l.tidalShowIp : l.hideIp,
-                onPressed: () => ref
-                    .read(appSettingProvider.notifier)
-                    .update((s) => s.copyWith(hideIp: !s.hideIp)),
-              ),
-          ],
-        ),
+        Text(l.tidalExit, style: TidalType.caption.copyWith(color: c.muted)),
         if (ip == null)
           Text(
             l.tidalUnconfirmed,
             style: TidalType.strong.copyWith(color: c.warning),
           )
         else
-          Text(
-            hidden ? '•••.•••.•••.•••' : ip,
-            style: TidalType.ip(
-              true,
-            ).copyWith(fontFamily: 'monospace', color: c.ink),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TidalExitAddress(ip: ip),
           ),
-        Text(l.tidalLeakHint, style: TidalType.body.copyWith(color: c.muted)),
+        Text(
+          l.tidalLeakHint,
+          style: TidalType.reading.copyWith(color: c.muted),
+        ),
         TidalButton(
           label: l.tidalOpenTest,
           onPressed: () => dialogs.openUrl('https://browserleaks.com/webrtc'),

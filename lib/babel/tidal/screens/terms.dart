@@ -34,13 +34,18 @@ class TidalTerms extends StatelessWidget {
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
       children: [
-        Text(l.disclaimerDesc, style: TidalType.body.copyWith(color: c.ink)),
+        Text(l.disclaimerDesc, style: TidalType.reading.copyWith(color: c.ink)),
         for (final (title, body) in sections) ...[
-          Text(title, style: TidalType.strong.copyWith(color: c.ink)),
-          Text(body, style: TidalType.body.copyWith(color: c.muted)),
+          const SizedBox(height: 26),
+          Semantics(
+            header: true,
+            child: Text(title, style: TidalType.strong.copyWith(color: c.ink)),
+          ),
+          const SizedBox(height: 6),
+          Text(body, style: TidalType.reading.copyWith(color: c.muted)),
         ],
+        const SizedBox(height: 12),
       ],
     );
   }
@@ -64,17 +69,21 @@ class TidalConsentPage extends ConsumerWidget {
               constraints: const BoxConstraints(maxWidth: 720),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 12,
+                  horizontal: 22,
+                  vertical: 16,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 14,
                   children: [
-                    Text(
-                      l.disclaimer,
-                      style: TidalType.title.copyWith(color: c.ink),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        l.disclaimer,
+                        style: TidalType.page.copyWith(color: c.ink),
+                      ),
                     ),
+                    const TidalHairline(),
                     const Expanded(
                       child: SingleChildScrollView(child: TidalTerms()),
                     ),
@@ -83,8 +92,9 @@ class TidalConsentPage extends ConsumerWidget {
                         spacing: 16,
                         children: [
                           Expanded(
-                            child: TidalChip(
+                            child: TidalButton(
                               label: l.exit,
+                              quiet: true,
                               onPressed: () => Navigator.pop(context, false),
                             ),
                           ),
@@ -163,7 +173,19 @@ class _RestateState extends State<_Restate> {
                   : l.disclaimerRestateTip,
               style: TidalType.caption.copyWith(color: c.muted),
             ),
-            Text(statement, style: TidalType.body.copyWith(color: c.ink)),
+            DecoratedBox(
+              decoration: ShapeDecoration(
+                shape: TidalRadius.shape(TidalRadius.control),
+                color: c.fill,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  statement,
+                  style: TidalType.reading.copyWith(color: c.ink),
+                ),
+              ),
+            ),
             if (widget.remote)
               TidalChip(
                 label: l.disclaimerAcknowledgeLabel,
@@ -176,7 +198,7 @@ class _RestateState extends State<_Restate> {
                 controller: _controller,
                 focusNode: _focus,
                 hint: l.disclaimerRestateHint,
-                glyph: TidalGlyph.rule,
+                glyph: TidalGlyph.page,
                 autofocus: true,
                 error: mismatch ? l.disclaimerRestateMismatch : null,
               ),

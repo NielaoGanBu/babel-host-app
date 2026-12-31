@@ -92,6 +92,8 @@ dev_dependencies:
   mocktail: ^1.0.5
 
 flutter:
+  shaders:
+    - assets/shaders/refraction.frag
   assets:
     - assets/data/
     - assets/fonts/

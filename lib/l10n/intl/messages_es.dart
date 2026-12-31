@@ -2230,19 +2230,23 @@ class MessageLookup extends MessageLookupByLibrary {
       "Activa Bloquear conexiones sin VPN. Sin VPN no habrá acceso a Internet.",
     ),
     "tidalBlocked": MessageLookupByLibrary.simpleMessage("Bloqueado"),
+    "tidalCancelConnect": MessageLookupByLibrary.simpleMessage(
+      "Cancelar la conexión",
+    ),
     "tidalClear": MessageLookupByLibrary.simpleMessage("Borrar"),
     "tidalCloseAll": MessageLookupByLibrary.simpleMessage("Cerrar todas"),
     "tidalCloseHint": MessageLookupByLibrary.simpleMessage(
       "¿Cerrar todas las conexiones? Se detendrán las transferencias activas.",
     ),
+    "tidalConnect": MessageLookupByLibrary.simpleMessage("Conectar"),
     "tidalConnectHint": MessageLookupByLibrary.simpleMessage(
-      "Pulsa el botón de encendido para conectar",
+      "Conéctate para ver por dónde sale tu tráfico",
     ),
     "tidalConnecting": MessageLookupByLibrary.simpleMessage("Conectando"),
     "tidalCredentials": MessageLookupByLibrary.simpleMessage(
       "Introduce tu nombre de usuario y contraseña",
     ),
-    "tidalCurrent": MessageLookupByLibrary.simpleMessage("Nodo actual"),
+    "tidalCurrent": MessageLookupByLibrary.simpleMessage("Nodo seleccionado"),
     "tidalDefault": MessageLookupByLibrary.simpleMessage("Orden original"),
     "tidalDirectEmpty": MessageLookupByLibrary.simpleMessage(
       "El modo directo omite las reglas y los nodos.",
@@ -2254,11 +2258,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalError": MessageLookupByLibrary.simpleMessage(
       "Error. Inténtalo de nuevo.",
     ),
-    "tidalExit": MessageLookupByLibrary.simpleMessage("IP de salida"),
+    "tidalExit": MessageLookupByLibrary.simpleMessage(
+      "IP de salida verificada",
+    ),
     "tidalExitHint": MessageLookupByLibrary.simpleMessage(
       "Los datos de salida aparecerán tras la verificación.",
     ),
     "tidalFailed": MessageLookupByLibrary.simpleMessage("Error de conexión"),
+    "tidalFailedHint": MessageLookupByLibrary.simpleMessage(
+      "El núcleo no responde. Inténtalo de nuevo.",
+    ),
     "tidalFallback": MessageLookupByLibrary.simpleMessage("Conmutación"),
     "tidalFastest": MessageLookupByLibrary.simpleMessage("Nodo más rápido"),
     "tidalGlobalHint": MessageLookupByLibrary.simpleMessage(
@@ -2267,6 +2276,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tidalGroup": MessageLookupByLibrary.simpleMessage("Grupo"),
     "tidalGroupCount": m95,
     "tidalHide": MessageLookupByLibrary.simpleMessage("Ocultar sin respuesta"),
+    "tidalHome": MessageLookupByLibrary.simpleMessage("Inicio"),
     "tidalHours": m96,
     "tidalKillSwitch": MessageLookupByLibrary.simpleMessage(
       "Bloqueo al desconectar",
@@ -2280,6 +2290,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Compara la IP pública de la prueba con la IP de salida. Si difieren, revisa el navegador y la VPN.",
     ),
     "tidalLive": MessageLookupByLibrary.simpleMessage("En vivo"),
+    "tidalLocal": MessageLookupByLibrary.simpleMessage("Red local"),
+    "tidalLog": MessageLookupByLibrary.simpleMessage("Registro"),
     "tidalLogin": MessageLookupByLibrary.simpleMessage("Iniciar sesión"),
     "tidalLoginFailed": MessageLookupByLibrary.simpleMessage(
       "No se pudo iniciar sesión. Inténtalo más tarde.",
@@ -2293,9 +2305,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "tidalManual": MessageLookupByLibrary.simpleMessage("Manual"),
     "tidalMe": MessageLookupByLibrary.simpleMessage("Cuenta"),
+    "tidalModeTitle": MessageLookupByLibrary.simpleMessage("Modo de proxy"),
     "tidalNeedsSync": MessageLookupByLibrary.simpleMessage(
       "Sincronización pendiente",
     ),
+    "tidalNoNode": MessageLookupByLibrary.simpleMessage("Sin nodo"),
     "tidalNoServer": MessageLookupByLibrary.simpleMessage(
       "Falta la dirección del servidor. Descarga la aplicación del sitio oficial.",
     ),
@@ -2307,12 +2321,16 @@ class MessageLookup extends MessageLookupByLibrary {
       "El sistema pausó la VPN. Se reconectará al reanudarse.",
     ),
     "tidalPaused": MessageLookupByLibrary.simpleMessage("En pausa"),
+    "tidalPickNode": MessageLookupByLibrary.simpleMessage("Elige un nodo"),
+    "tidalPowerConnect": MessageLookupByLibrary.simpleMessage(
+      "Toca para conectar",
+    ),
+    "tidalPowerRetry": MessageLookupByLibrary.simpleMessage(
+      "Toca para reintentar",
+    ),
     "tidalProtected": MessageLookupByLibrary.simpleMessage("Protegido"),
     "tidalProxied": MessageLookupByLibrary.simpleMessage("Por proxy"),
     "tidalRecent": MessageLookupByLibrary.simpleMessage("Recientes"),
-    "tidalRecords": MessageLookupByLibrary.simpleMessage(
-      "Registro de conexiones",
-    ),
     "tidalReject": MessageLookupByLibrary.simpleMessage("Bloquear"),
     "tidalRelay": MessageLookupByLibrary.simpleMessage("Relevo"),
     "tidalResetPin": MessageLookupByLibrary.simpleMessage(

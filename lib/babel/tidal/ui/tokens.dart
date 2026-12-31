@@ -10,66 +10,76 @@ class TidalColors {
     this.drawer,
     this.ink,
     this.muted,
-    this.blue,
+    this.accent,
     this.violet,
     this.mint,
     this.warning,
-    this.failure, {
+    this.failure,
+    this.action,
+    this.onAction, {
     this.increased = false,
   });
 
   static const dark = TidalColors._(
     true,
-    Color(0xff0a101e),
-    Color(0xff162135),
-    Color(0xff101a2b),
-    Color(0xfff4f8ff),
-    Color(0xffa3b2cc),
-    Color(0xff85c6ff),
-    Color(0xffbea1ff),
-    Color(0xff5ee3c1),
-    Color(0xffffb087),
-    Color(0xffff8297),
+    Color(0xff07080a),
+    Color(0xff131518),
+    Color(0xff17191d),
+    Color(0xfff3f5f6),
+    Color(0xffa5abb2),
+    Color(0xffa9dbe8),
+    Color(0xffc5bdf0),
+    Color(0xff9be3c6),
+    Color(0xfff3c184),
+    Color(0xffff959b),
+    Color(0xfff3f5f6),
+    Color(0xff0d0f11),
   );
   static const light = TidalColors._(
     false,
-    Color(0xffedf3fc),
-    Color(0xfffcfdff),
-    Color(0xfff4f8ff),
-    Color(0xff13243c),
-    Color(0xff425a78),
-    Color(0xff1559c6),
-    Color(0xff6640bb),
-    Color(0xff006652),
-    Color(0xff954010),
-    Color(0xffad2046),
+    Color(0xfff5f6f7),
+    Color(0xffffffff),
+    Color(0xfffbfcfc),
+    Color(0xff14171a),
+    Color(0xff525a62),
+    Color(0xff17596a),
+    Color(0xff5e459c),
+    Color(0xff0b614d),
+    Color(0xff7d450d),
+    Color(0xffa8283b),
+    Color(0xff14171a),
+    Color(0xffffffff),
   );
   static const _darkIncreased = TidalColors._(
     true,
     Color(0xff000000),
-    Color(0xff141d2e),
-    Color(0xff0d1524),
+    Color(0xff141619),
+    Color(0xff101215),
     Color(0xffffffff),
-    Color(0xffd0dbee),
-    Color(0xffa9d7ff),
-    Color(0xffd6c3ff),
-    Color(0xff8bf0d6),
-    Color(0xffffcbb0),
-    Color(0xffffb0bd),
+    Color(0xffd6dade),
+    Color(0xffc9f2fc),
+    Color(0xffddd5ff),
+    Color(0xffb2f5dc),
+    Color(0xffffd9a8),
+    Color(0xffffbcc1),
+    Color(0xffffffff),
+    Color(0xff000000),
     increased: true,
   );
   static const _lightIncreased = TidalColors._(
     false,
-    Color(0xffe6edf8),
     Color(0xffffffff),
     Color(0xffffffff),
-    Color(0xff000a1a),
-    Color(0xff2b3f5a),
-    Color(0xff0a3f97),
-    Color(0xff4c2a99),
-    Color(0xff004c3d),
-    Color(0xff6f2c06),
-    Color(0xff860f30),
+    Color(0xffffffff),
+    Color(0xff000000),
+    Color(0xff2f353b),
+    Color(0xff0a3f4d),
+    Color(0xff442d80),
+    Color(0xff04463a),
+    Color(0xff5e3104),
+    Color(0xff7d1526),
+    Color(0xff000000),
+    Color(0xffffffff),
     increased: true,
   );
 
@@ -79,14 +89,16 @@ class TidalColors {
       drawer,
       ink,
       muted,
-      blue,
+      accent,
       violet,
       mint,
       warning,
-      failure;
-  Color get fill => muted.withValues(alpha: isDark ? .11 : .08);
-  Color get active => blue.withValues(alpha: .16);
-  Color get line => muted.withValues(alpha: increased ? .55 : .18);
+      failure,
+      action,
+      onAction;
+  Color get fill => muted.withValues(alpha: isDark ? .13 : .1);
+  Color get active => accent.withValues(alpha: .16);
+  Color get line => muted.withValues(alpha: increased ? .55 : .2);
   TidalColors get contrast => isDark ? _darkIncreased : _lightIncreased;
 }
 
@@ -114,9 +126,7 @@ abstract final class TidalRadius {
 abstract final class TidalMotion {
   static const press = Duration(milliseconds: 160),
       release = Duration(milliseconds: 240),
-      panel = Duration(milliseconds: 340),
-      spin = Duration(milliseconds: 2700),
-      drift = Duration(seconds: 13);
+      panel = Duration(milliseconds: 340);
   static const settle = _Settle();
   static Duration of(BuildContext context, Duration value) =>
       MediaQuery.disableAnimationsOf(context) ? Duration.zero : value;

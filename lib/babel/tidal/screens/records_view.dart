@@ -11,43 +11,17 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:prism_ui/inherited.dart' show PageActivityScope;
 import 'package:prism_ui/prism_list.dart';
+import 'package:prism_ui/route_motion_hold.dart' show whenNothingAnimates;
 
 import '../ui/fields.dart';
+import '../ui/glass_dock.dart';
 import '../ui/icons.dart';
 import '../ui/overlays.dart';
 import '../ui/primitives.dart';
 import '../ui/tokens.dart';
 import '../ui/typography.dart';
-
-class TidalRecordsPage extends ConsumerWidget {
-  const TidalRecordsPage({super.key});
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colors = ref.watch(currentBrightnessProvider) == Brightness.dark
-        ? TidalColors.dark
-        : TidalColors.light;
-    return TidalTheme(
-      colors: colors,
-      child: ColoredBox(
-        color: colors.canvas,
-        child: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.viewInsetsOf(context).bottom,
-            ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 860),
-                child: const TidalRecordsView(),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 enum _Path {
   all,
@@ -67,7 +41,7 @@ enum _Path {
     blocked => l.tidalBlocked,
   };
   Color color(TidalColors c) => switch (this) {
-    all || proxy => c.blue,
+    all || proxy => c.accent,
     direct => c.mint,
     blocked => c.failure,
   };
@@ -101,11 +75,13 @@ class TidalRecordsView extends ConsumerStatefulWidget {
   ConsumerState<TidalRecordsView> createState() => _TidalRecordsViewState();
 }
 
-class _TidalRecordsViewState extends ConsumerState<TidalRecordsView> {
+class _TidalRecordsViewState extends ConsumerState<TidalRecordsView>
+    with AutomaticKeepAliveClientMixin {
   final _search = TextEditingController();
   final _focus = FocusNode();
   Timer? _poll, _throttle;
   bool _live = true, _failed = false, _loading = true, _closing = false;
+  bool? _active;
   int _readId = 0, _filterId = 0;
   var _path = _Path.all;
   String? _protocol;
@@ -119,12 +95,35 @@ class _TidalRecordsViewState extends ConsumerState<TidalRecordsView> {
     _search.addListener(_searchChanged);
     ref.listenManual(requestsProvider.select((s) => s.revision), (_, _) {
       if (_live) return;
+      if (_active == false) return;
       _throttle ??= Timer(const Duration(milliseconds: 350), () {
         _throttle = null;
         if (!_live) _recent();
       });
     });
-    _read();
+  }
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final active = PageActivityScope.isActiveOf(context);
+    if (active == _active) return;
+    _active = active;
+    if (active) unawaited(_wake());
+  }
+
+  /// Reads again on arrival, once the swipe that brought the page has settled.
+  Future<void> _wake() async {
+    await whenNothingAnimates(besides: _loading ? 1 : 0);
+    if (!mounted || _active != true) return;
+    if (_live) {
+      await _read();
+    } else {
+      _recent();
+    }
   }
 
   @override
@@ -198,7 +197,8 @@ class _TidalRecordsViewState extends ConsumerState<TidalRecordsView> {
 
   void _schedule() {
     _poll = Timer(const Duration(seconds: 2), () {
-      if (ModalRoute.isCurrentOf(context) != false &&
+      if (_active == true &&
+          ModalRoute.isCurrentOf(context) != false &&
           ref.read(appVisibleProvider)) {
         _read();
       } else {
@@ -260,30 +260,34 @@ class _TidalRecordsViewState extends ConsumerState<TidalRecordsView> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final c = context.tidal;
     final l = context.appLocalizations;
     final length = _matches?.length ?? _shown.length;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(
+        horizontal: MediaQuery.sizeOf(context).width >= TidalSpace.desktop
+            ? 28
+            : 16,
+      ).copyWith(top: 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              TidalIconButton(
-                glyph: TidalGlyph.back,
-                tooltip: l.back,
-                onPressed: () => Navigator.maybePop(context),
-              ),
               Expanded(
-                child: Text(
-                  l.tidalRecords,
-                  style: TidalType.title.copyWith(color: c.ink),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l.tidalLog,
+                    style: TidalType.page.copyWith(color: c.ink),
+                  ),
                 ),
               ),
               if (_live) ...[
                 if (_source.isNotEmpty)
-                  Flexible(
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 150),
                     child: TidalChip(
                       label: l.tidalCloseAll,
                       tone: c.failure,
@@ -299,11 +303,14 @@ class _TidalRecordsViewState extends ConsumerState<TidalRecordsView> {
               ],
             ],
           ),
+          const SizedBox(height: 8),
           Expanded(
             child: PrismListView(
               key: ValueKey(_live),
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.only(bottom: 22),
+              padding: EdgeInsets.only(
+                bottom: TidalGlassDock.clearance(context),
+              ),
               estimatedItemExtent: 86,
               itemCount: length + 1,
               itemBuilder: (context, index) {
@@ -436,15 +443,19 @@ class _RecordRow extends StatelessWidget {
       closeLabel: l.close,
       builder: (_) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
         children: [
-          for (final (label, value) in values) ...[
+          for (final (i, (label, value)) in values.indexed) ...[
+            if (i > 0)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 11),
+                child: TidalHairline(),
+              ),
             Text(label, style: TidalType.label.copyWith(color: c.muted)),
+            const SizedBox(height: 2),
             Text(
               value.isEmpty ? '—' : value,
               style: TidalType.body.copyWith(color: c.ink),
             ),
-            const SizedBox(height: 4),
           ],
         ],
       ),
@@ -477,9 +488,9 @@ class _RecordRow extends StatelessWidget {
                     children: [
                       Text(
                         item.title,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TidalType.body.copyWith(color: c.ink),
+                        style: TidalType.bodyStrong.copyWith(color: c.ink),
                       ),
                       Text(
                         [
@@ -491,18 +502,24 @@ class _RecordRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TidalType.caption.copyWith(color: c.muted),
                       ),
-                      Text(
-                        '${item.start.showTime.trim()}   ${item.metadata.network.toUpperCase()}   $_traffic',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TidalType.label.copyWith(color: c.muted),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          TidalBadge(path.label(l), color: path.color(c)),
+                          Text(
+                            '${item.start.showTime.trim()}  ${item.metadata.network.toUpperCase()}',
+                            style: TidalType.label.copyWith(color: c.muted),
+                          ),
+                          Text(
+                            _traffic,
+                            style: TidalType.label.copyWith(color: c.muted),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 98),
-                  child: TidalBadge(path.label(l), color: path.color(c)),
                 ),
                 if (onClose != null)
                   TidalIconButton(

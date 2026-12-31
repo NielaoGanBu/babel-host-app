@@ -31,7 +31,7 @@ class TidalSurface extends StatelessWidget {
             ? null
             : const [
                 BoxShadow(
-                  color: Color(0x0d244d88),
+                  color: Color(0x0f14171a),
                   blurRadius: 14,
                   offset: Offset(0, 4),
                 ),
@@ -58,6 +58,31 @@ class TidalHairline extends StatelessWidget {
         width: vertical ? pixel : double.infinity,
         height: vertical ? 35 : pixel,
         child: ColoredBox(color: context.tidal.line),
+      ),
+    );
+  }
+}
+
+/// A label with its value at the far side, moved below once it needs the room.
+class TidalFact extends StatelessWidget {
+  const TidalFact(this.label, this.value, {super.key});
+  final String label, value;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tidal;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 20,
+          runSpacing: 2,
+          children: [
+            Text(label, style: TidalType.body.copyWith(color: c.muted)),
+            Text(value, style: TidalType.bodyStrong.copyWith(color: c.ink)),
+          ],
+        ),
       ),
     );
   }
@@ -171,7 +196,7 @@ class _TidalPressableState extends State<TidalPressable>
                   shape: TidalRadius.shape(
                     widget.radius,
                     side: _focus
-                        ? BorderSide(color: c.blue, width: 2)
+                        ? BorderSide(color: c.accent, width: 2)
                         : BorderSide.none,
                   ),
                   color: c.fill.withValues(
@@ -196,39 +221,65 @@ class TidalButton extends StatelessWidget {
     required this.onPressed,
     this.busy = false,
     this.destructive = false,
+    this.quiet = false,
+    this.glyph,
   });
   final String label;
   final VoidCallback? onPressed;
-  final bool busy, destructive;
+
+  /// [quiet] is for an action that should be easy to reach but not inviting.
+  final bool busy, destructive, quiet;
+  final TidalGlyph? glyph;
   @override
   Widget build(BuildContext context) {
     final c = context.tidal;
-    final enabled = onPressed != null || busy;
-    final fg = enabled ? c.canvas : c.muted;
+    final enabled = onPressed != null;
+    final soft = !enabled || quiet;
+    final fg = !enabled
+        ? c.muted
+        : quiet
+        ? c.ink
+        : destructive
+        ? c.canvas
+        : c.onAction;
     return TidalPressable(
-      onPressed: busy ? null : onPressed,
+      onPressed: onPressed,
+      radius: TidalRadius.pill,
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          shape: TidalRadius.shape(TidalRadius.control),
-          gradient: LinearGradient(
-            colors: !enabled
-                ? [c.fill, c.fill]
-                : destructive
-                ? [c.failure, c.failure]
-                : [c.blue, c.violet],
+          color: soft
+              ? Color.alphaBlend(c.fill, c.card)
+              : destructive
+              ? c.failure
+              : c.action,
+          shape: TidalRadius.shape(
+            TidalRadius.pill,
+            side: soft && c.increased
+                ? BorderSide(color: c.line, width: 1.5)
+                : BorderSide.none,
           ),
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(15),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 8,
-            children: [
-              if (busy) TidalSpinner(color: fg),
-              Flexible(
-                child: Text(label, style: TidalType.strong.copyWith(color: fg)),
-              ),
-            ],
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 54),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 10,
+              children: [
+                if (busy)
+                  TidalSpinner(color: fg)
+                else if (glyph != null)
+                  TidalIcon(glyph!, size: 19, color: fg),
+                Flexible(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: TidalType.strong.copyWith(color: fg),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -291,7 +342,7 @@ class TidalBadge extends StatelessWidget {
   final Color? color;
   @override
   Widget build(BuildContext context) {
-    final tone = color ?? context.tidal.blue;
+    final tone = color ?? context.tidal.accent;
     return DecoratedBox(
       decoration: ShapeDecoration(
         color: tone.withValues(alpha: .12),
@@ -312,17 +363,19 @@ class TidalChip extends StatelessWidget {
     required this.onPressed,
     this.selected = false,
     this.glyph,
+    this.leading,
     this.tone,
   });
   final String label;
   final VoidCallback onPressed;
   final bool selected;
+  final Widget? leading;
   final TidalGlyph? glyph;
   final Color? tone;
   @override
   Widget build(BuildContext context) {
     final c = context.tidal;
-    final color = selected ? (tone ?? c.blue) : c.muted;
+    final color = selected ? (tone ?? c.accent) : c.muted;
     return TidalPressable(
       onPressed: onPressed,
       selected: selected,
@@ -330,9 +383,7 @@ class TidalChip extends StatelessWidget {
       child: DecoratedBox(
         decoration: ShapeDecoration(
           shape: TidalRadius.shape(TidalRadius.chip),
-          color: selected
-              ? color.withValues(alpha: .15)
-              : const Color(0x00000000),
+          color: selected ? color.withValues(alpha: .15) : c.fill,
         ),
         child: Container(
           constraints: const BoxConstraints(minHeight: TidalSpace.target),
@@ -342,6 +393,7 @@ class TidalChip extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: 6,
             children: [
+              ?leading,
               if (glyph != null) TidalIcon(glyph!, size: 17, color: color),
               Flexible(
                 child: Text(
@@ -406,13 +458,13 @@ class TidalSegmented<T> extends StatelessWidget {
                       shape: TidalRadius.shape(
                         inner,
                         side: c.increased
-                            ? BorderSide(color: tone ?? c.blue)
+                            ? BorderSide(color: tone ?? c.accent)
                             : BorderSide.none,
                       ),
-                      color: c.isDark ? const Color(0xff2a3a56) : c.card,
+                      color: c.isDark ? const Color(0xff33383f) : c.card,
                       shadows: const [
                         BoxShadow(
-                          color: Color(0x1f0a1c36),
+                          color: Color(0x1f14171a),
                           blurRadius: 6,
                           offset: Offset(0, 2),
                         ),
@@ -432,7 +484,7 @@ class TidalSegmented<T> extends StatelessWidget {
                       iconOnly: iconOnly,
                       radius: inner,
                       selected: item.key == value,
-                      color: item.key == value ? tone ?? c.blue : c.muted,
+                      color: item.key == value ? tone ?? c.accent : c.muted,
                       onPressed: () {
                         if (item.key != value) HapticFeedback.selectionClick();
                         onChanged(item.key);
@@ -528,7 +580,7 @@ class _TidalSpinnerState extends State<TidalSpinner>
     turns: _turn,
     child: CustomPaint(
       size: Size.square(widget.size),
-      painter: _Arc(widget.color ?? context.tidal.blue),
+      painter: _Arc(widget.color ?? context.tidal.accent),
     ),
   );
 }
