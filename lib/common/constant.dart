@@ -18,16 +18,18 @@ const coreManifestName = 'manifest.json';
 const browserUa =
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 const packageName = 'com.follow.clash';
-final unixSocketPath = '/tmp/FlClashSocket_${Random().nextInt(10000)}.sock';
-final windowsPipeName = '\\\\.\\pipe\\FlClashCore_${_randomPipeId()}';
+final unixSocketPath = _privateSocketPath();
+final windowsPipeName = '\\\\.\\pipe\\FlClashCore_${_randomId()}';
 const helperPort = 47890;
-const helperPortKey =
-    'SYSTEM\\CurrentControlSet\\Services\\$appHelperService\\Runtime';
+const helperServiceKey =
+    'SYSTEM\\CurrentControlSet\\Services\\$appHelperService';
+const helperPortKey = '$helperServiceKey\\Runtime';
 const helperPortValue = 'Port';
 const helperSocketPath = '/run/flclash/helper.sock';
-const helperUnitPath = '/etc/systemd/system/flclash-helper.service';
+const helperUnitName = 'flclash-helper.service';
+const helperUnitPath = '/etc/systemd/system/$helperUnitName';
 const helperProtocolVersionHeader = 'x-flclash-helper-protocol';
-final helperProtocolVersion = Platform.isWindows ? '8' : '6';
+final helperProtocolVersion = Platform.isWindows ? '10' : '7';
 const maxTextScale = 1.4;
 const minTextScale = 0.8;
 
@@ -41,7 +43,22 @@ bool mitmFeature = const bool.fromEnvironment('FEATURE_MITM');
 
 const disclaimerVersion = 1;
 
-String _randomPipeId() {
+String _privateSocketPath() {
+  final runtime = Platform.environment['XDG_RUNTIME_DIR'];
+  final String base;
+  if (Platform.isLinux) {
+    base = runtime != null && RegExp(r'^/run/user/\d{1,10}$').hasMatch(runtime)
+        ? runtime
+        : '/tmp';
+  } else {
+    base = runtime == null || runtime.isEmpty
+        ? Directory.systemTemp.path
+        : runtime;
+  }
+  return '$base/FlClash/${_randomId()}.sock';
+}
+
+String _randomId() {
   final random = Random.secure();
   return List.generate(
     16,

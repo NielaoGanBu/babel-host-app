@@ -4,11 +4,11 @@ import 'dart:io';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/core/interface.dart';
-import 'package:fl_clash/core/spill.dart';
+import 'package:path/path.dart' as path_util;
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/plugins/app.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show compute, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:path/path.dart';
 
@@ -19,7 +19,7 @@ extension type CoreController._(CoreHandlerInterface _interface)
 
   factory CoreController() {
     return _instance ??= CoreController._(
-      system.isAndroid ? coreLib! : coreService!,
+      CoreHandlerInterface(system.isAndroid ? coreLib! : coreService!),
     );
   }
 
@@ -108,11 +108,19 @@ extension type CoreController._(CoreHandlerInterface _interface)
     } on Exception {
       return issue;
     }
-    if (proxies.isEmpty) {
+    if (proxies.isEmpty || await _isStructuredProfile(file)) {
       return issue;
     }
     await file.safeWriteAsString(await encodeYamlTask({'proxies': proxies}));
     return _interface.validateConfig(path);
+  }
+
+  static Future<bool> _isStructuredProfile(File file) async {
+    try {
+      return await compute(loadPlainYaml, await file.readAsString()) is Map;
+    } on Exception {
+      return false;
+    }
   }
 
   Future<Map<int, String>> validateProxies(List<Map<String, dynamic>> proxies) {
@@ -146,7 +154,11 @@ extension type CoreController._(CoreHandlerInterface _interface)
   }
 
   Future<String?> validateConfigWithData(List<int> data) async {
-    final path = await appPath.tempFilePath;
+    final path = path_util.join(
+      await appPath.homeDirPath,
+      'cache',
+      'input$uniqueId',
+    );
     final file = File(path);
     await file.safeWriteAsBytes(data);
     try {
@@ -160,10 +172,8 @@ extension type CoreController._(CoreHandlerInterface _interface)
     required SetupParams params,
     Future<void> Function()? preloadInvoke,
   }) async {
-    if (preloadInvoke == null) {
-      return _interface.setupConfig(params);
-    }
-    await (_interface.setupConfig(params), preloadInvoke()).wait;
+    await _interface.setupConfig(params);
+    await preloadInvoke?.call();
   }
 
   Future<List<Group>> getProxiesGroups({
@@ -187,8 +197,7 @@ extension type CoreController._(CoreHandlerInterface _interface)
   Future<Map<String, dynamic>> readConfig(int id) async {
     final path = await appPath.getProfilePath(id.toString());
     final data = await _interface.readConfig(path);
-    data['rules'] = data['rule'];
-    data.remove('rule');
+    if (data.containsKey('rule')) data['rules'] = data.remove('rule');
     return data;
   }
 
@@ -199,7 +208,7 @@ extension type CoreController._(CoreHandlerInterface _interface)
   }
 
   Future<String> buildProfile(SetupBase base) async {
-    return readSpilledText(await _interface.buildProfile(base));
+    return _interface.buildProfile(base);
   }
 
   Future<({ProfileBase base, String path})> getProfileBase(int id) async {

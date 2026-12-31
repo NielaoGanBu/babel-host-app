@@ -577,7 +577,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "disclaimerRestateTitle": MessageLookupByLibrary.simpleMessage("输入承诺"),
     "disclaimerSoftwareContent": MessageLookupByLibrary.simpleMessage(
-      "本软件是 Babel Host 的专用客户端，基于开源项目 FlClash 与 Clash.Meta（mihomo）内核修改而成。登录后，本软件会从 Babel Host 服务器获取你的订阅配置，并在你的设备上完成规则分流与流量转发。\n\n本服务仅向管理员开通的账号提供，不对外公开销售。",
+      "本软件是 Babel Host 的专用客户端，基于开源项目 FlClash 与 Concord内核修改而成。登录后，本软件会从 Babel Host 服务器获取你的订阅配置，并在你的设备上完成规则分流与流量转发。\n\n本服务仅向管理员开通的账号提供，不对外公开销售。",
     ),
     "disclaimerSoftwareTitle": MessageLookupByLibrary.simpleMessage("软件与服务"),
     "disclaimerThirdPartyContent": MessageLookupByLibrary.simpleMessage(

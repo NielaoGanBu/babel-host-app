@@ -299,7 +299,7 @@
   "disclaimer": "免责声明",
   "disclaimerDesc": "在使用 Babel Host 客户端（以下简称“本软件”）及 Babel Host 服务（以下简称“本服务”）前，请仔细阅读并充分理解本声明。点击“同意”表示你已阅读并理解以下内容；如不同意，请点击“退出”。",
   "disclaimerSoftwareTitle": "软件与服务",
-  "disclaimerSoftwareContent": "本软件是 Babel Host 的专用客户端，基于开源项目 FlClash 与 Clash.Meta（mihomo）内核修改而成。登录后，本软件会从 Babel Host 服务器获取你的订阅配置，并在你的设备上完成规则分流与流量转发。\n\n本服务仅向管理员开通的账号提供，不对外公开销售。",
+  "disclaimerSoftwareContent": "本软件是 Babel Host 的专用客户端，基于开源项目 FlClash 与 Concord内核修改而成。登录后，本软件会从 Babel Host 服务器获取你的订阅配置，并在你的设备上完成规则分流与流量转发。\n\n本服务仅向管理员开通的账号提供，不对外公开销售。",
   "disclaimerNoServiceStatement": "我会遵守所在地的法律法规，不使用 Babel Host 从事任何违法活动，并自行承担使用本软件和本服务的后果。",
   "disclaimerUsageTitle": "账号与使用",
   "disclaimerUsageContent": "账号仅供本人使用，不得转借、出售或分享给他人。管理员发现滥用、异常流量或违反本声明的行为时，可以停用账号或下线设备，无需事先通知。\n\n本服务可能因维护、线路故障或上游原因暂时中断，不保证持续可用，也不保证任何特定网站或应用都能访问。",

@@ -11,8 +11,24 @@ void main(List<String> args) async {
     }
     await FlutterRustBridgeNativeAssetsBuilder(
       cratePath: 'rust',
-      extraCargoEnvironmentVariables: _bindgenEnvironment(input),
+      extraCargoEnvironmentVariables: {
+        ..._bindgenEnvironment(input),
+        for (final key in ['CARGO_HOME', 'RUSTUP_HOME', 'RUSTC'])
+          if (input.userDefines[key] case final String path) key: path,
+      },
     ).run(input: input, output: output);
+    // native_toolchain_rust 1.0.6 splits Cargo's escaped spaces into separate paths.
+    if (input.packageRoot.toFilePath().contains(' ')) {
+      output.json.remove('dependencies');
+      final crate = input.packageRoot.resolve('rust/');
+      output.dependencies.addAll([
+        for (final file in ['Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml'])
+          crate.resolve(file),
+        ...Directory.fromUri(
+          crate.resolve('src/'),
+        ).listSync(recursive: true).map((entry) => entry.uri),
+      ]);
+    }
   });
 }
 
@@ -23,12 +39,20 @@ Map<String, String> _bindgenEnvironment(BuildInput input) {
       input.config.code.targetOS != OS.android) {
     return const {};
   }
+  final configured =
+      input.userDefines['LIBCLANG_PATH'] as String? ??
+      Platform.environment['LIBCLANG_PATH'];
+  if (configured != null &&
+      Directory(configured).existsSync() &&
+      Directory(configured).listSync().any(_isLibclang)) {
+    return {'LIBCLANG_PATH': configured};
+  }
   final compiler = input.config.code.cCompiler?.compiler;
   if (compiler == null) {
     return const {};
   }
   final llvmRoot = File.fromUri(compiler).parent.parent;
-  for (final name in const ['lib', 'lib64']) {
+  for (final name in const ['lib', 'lib64', 'bin']) {
     final directory = Directory(
       '${llvmRoot.path}${Platform.pathSeparator}$name',
     );
@@ -37,7 +61,7 @@ Map<String, String> _bindgenEnvironment(BuildInput input) {
     }
   }
   throw StateError(
-    'No libclang under ${llvmRoot.path} (lib or lib64); the NDK Flutter '
+    'No libclang under ${llvmRoot.path} (lib, lib64 or bin); the NDK Flutter '
     'passed cannot run bindgen for rquickjs',
   );
 }

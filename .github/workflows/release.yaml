@@ -25,7 +25,8 @@ permissions:
 
 env:
   FLUTTER_VERSION: '3.47.6'
-  GO_VERSION: '1.27.1'
+  GO_VERSION: '1.27.3'
+  RUSTUP_TOOLCHAIN: '1.100.0'
   NDK_VERSION: r28c
 
 jobs:
@@ -79,7 +80,7 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
-      # The NDK, three Go core ABIs and Gradle outgrow a stock runner's free
+      # The NDK, the Concord build and Gradle outgrow a stock runner's free
       # disk; drop toolchains this job never uses (keeps the Android SDK).
       - name: Free disk space
         if: matrix.platform == 'android'
@@ -107,6 +108,16 @@ jobs:
             echo "::error::KEYSTORE secret is missing; refusing to ship a debug-signed APK"; exit 1
           fi
 
+      - name: Fetch CA certificates
+        shell: bash
+        env:
+          CA_BUNDLE: cacert-2026-09-25.pem
+          CA_BUNDLE_SHA256: a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505
+        run: |
+          bundle=concord/assets/ca-certificates.crt
+          curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/$CA_BUNDLE"
+          echo "$CA_BUNDLE_SHA256  $bundle" | sha256sum -c -
+
       - name: Setup Android signing
         if: matrix.platform == 'android'
         run: |
@@ -117,11 +128,31 @@ jobs:
             echo "keyPassword=${{ secrets.KEY_PASSWORD }}"
           } >> android/local.properties
 
+      - name: Prepare native toolchain
+        shell: bash
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          if [ "$PLATFORM" = android ]; then
+            rustup target add --toolchain "$RUSTUP_TOOLCHAIN" aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+            sudo apt-get update
+            sudo apt-get install -y libclang-dev cmake ninja-build
+          fi
+        env:
+          PLATFORM: ${{ matrix.platform }}
+
+      - name: Install NASM
+        if: runner.os == 'Windows' && runner.arch == 'X64'
+        shell: bash
+        run: |
+          choco install nasm --no-progress -y > /dev/null
+          echo 'C:\Program Files\NASM' >> "$GITHUB_PATH"
+          echo 'LIBCLANG_PATH=C:\Program Files\LLVM\bin' >> "$GITHUB_ENV"
+
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
           go-version: ${{ env.GO_VERSION }}
-          cache-dependency-path: core/go.sum
+          cache-dependency-path: concord/crates/tsnet/go/go.sum
 
       - name: Setup Gradle
         if: matrix.platform == 'android'
@@ -167,23 +198,30 @@ jobs:
         if: matrix.platform == 'macos' && matrix.arch == 'amd64'
         run: plutil -replace FLTEnableImpeller -bool NO macos/Runner/Info.plist
 
-      # Same pinned bundle as upstream's release job; the core embeds it.
-      - name: Fetch CA certificates
-        shell: bash
-        env:
-          CA_BUNDLE: cacert-2026-09-25.pem
-          CA_BUNDLE_SHA256: a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505
-        run: |
-          bundle=core/Clash.Meta/component/ca/ca-certificates.crt
-          curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/$CA_BUNDLE"
-          echo "$CA_BUNDLE_SHA256  $bundle" | sha256sum -c -
+      - name: Setup Java
+        if: matrix.platform == 'android'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
       - name: Build
         env:
           ANDROID_NDK_HOME: ${{ steps.build-ndk.outputs.ndk-path }}
           BABEL_SERVER: ${{ secrets.BABEL_SERVER }}
-        # Android ships arm64-v8a only; the Go core follows the same target.
+        # Android ships arm64-v8a only; the Concord core follows the same target.
         run: dart setup.dart ${{ matrix.platform }} --env stable -v ${{ matrix.platform == 'android' && '--arch arm64' || '' }}
+
+      - name: Check native libraries in the signed APK
+        if: matrix.platform == 'android'
+        run: |
+          apk=$(find dist -name '*.apk' -print -quit)
+          unzip -Z1 "$apk" > "$RUNNER_TEMP/apk-entries"
+          for lib in concord concord_tsnet core_jni rust_api; do
+            grep -Fx "lib/arm64-v8a/lib$lib.so" "$RUNNER_TEMP/apk-entries"
+          done
+          unzip -p "$apk" assets/flutter_assets/concord/assets/ca-certificates.crt | cmp - concord/assets/ca-certificates.crt
+          if grep -Eq '/libgojni\.so$' "$RUNNER_TEMP/apk-entries"; then exit 1; fi
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

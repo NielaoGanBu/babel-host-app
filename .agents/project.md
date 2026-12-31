@@ -1,6 +1,6 @@
 # Project Context
 
-FlClash is a multi-platform proxy client based on ClashMeta (mihomo), built with Flutter. It supports Android, Windows, macOS, and Linux, drawing its own components in the `prism_ui` package: a color system of its own with Apple's Human Interface interaction conventions.
+FlClash is a multi-platform proxy client based on Concord, built with Flutter. It supports Android, Windows, macOS, and Linux, drawing its own components in the `prism_ui` package: a color system of its own with Apple's Human Interface interaction conventions.
 
 ## Version Notes
 
@@ -85,6 +85,8 @@ own tree. Everything downstream sees `DynamicColorSeeds`.
 
 ## Build Dependencies
 
+Initialize the pinned `concord/` and `plugins/prism_ui/` submodules. Rust 1.100.0 builds Concord and its JNI bridge. Go 1.27.3 builds its tsnet library. Install CMake, Ninja and libclang. Android uses JDK 17 and NDK r28c.
+
 Linux:
 
 ```bash
@@ -93,7 +95,7 @@ sudo apt-get install libayatana-appindicator3-dev
 
 Windows:
 
-- GCC and Inno Setup.
+- MSVC, MinGW GCC, NASM and Inno Setup.
 
 macOS:
 

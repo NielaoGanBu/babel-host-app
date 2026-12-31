@@ -7,6 +7,7 @@ import 'package:fl_clash/common/boot_record.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/system_dns.dart';
 import 'package:fl_clash/core/desktop/helper_client.dart';
+import 'package:fl_clash/core/desktop/privilege.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/plugins/app.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -391,7 +392,7 @@ Future<AuthorizeCode> registerHelperService(
     return AuthorizeCode.error;
   }
 
-  final isRunning = await _waitForHelperService();
+  final isRunning = await waitForHelperService();
   commonPrint.log(
     isRunning
         ? 'helper service installation completed'
@@ -399,24 +400,6 @@ Future<AuthorizeCode> registerHelperService(
     logLevel: isRunning ? LogLevel.info : LogLevel.error,
   );
   return isRunning ? AuthorizeCode.success : AuthorizeCode.error;
-}
-
-Future<bool> _waitForHelperService({
-  Duration timeout = const Duration(seconds: 6),
-}) async {
-  const interval = Duration(seconds: 1);
-  final stopwatch = Stopwatch()..start();
-  while (true) {
-    final remaining = timeout - stopwatch.elapsed;
-    if (remaining <= Duration.zero) return false;
-    final isRunning =
-        await helperClient.readiness(timeout: remaining, logFailure: false) ==
-        HelperReadiness.ready;
-    if (isRunning) return true;
-    final delay = timeout - stopwatch.elapsed;
-    if (delay <= Duration.zero) return false;
-    await Future.delayed(delay < interval ? delay : interval);
-  }
 }
 
 final windows = system.isWindows ? Windows() : null;
@@ -437,7 +420,7 @@ class Linux {
       commonPrint.log(
         'waiting for the helper service to start with the system',
       );
-      if (await _waitForHelperService(timeout: const Duration(seconds: 30))) {
+      if (await waitForHelperService(timeout: const Duration(seconds: 30))) {
         commonPrint.log('helper service started with the system');
         return AuthorizeCode.success;
       }

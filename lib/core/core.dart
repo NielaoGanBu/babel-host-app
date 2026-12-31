@@ -1,5 +1,9 @@
 export 'controller.dart';
-export 'core.dart';
+export 'api/core_api.dart';
+export 'api/dto.dart';
+export 'api/mapping.dart';
+export 'api/model_api.dart';
+export 'backend.dart';
 export 'desktop/model.dart';
 export 'event.dart';
 export 'lib.dart';

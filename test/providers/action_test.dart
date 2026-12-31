@@ -598,7 +598,7 @@ void main() {
         expect(action.transitions, [false, true]);
         expect(container.read(runTimeProvider), isNotNull);
         expect(container.read(isStartProvider), isTrue);
-        expect(action.applyProfileDebounceCount, 1);
+        expect(action.applyProfileDebounceCount, 0);
         expect(action.resetCoreTrafficCount, 0);
 
         await action.setRunning(false);
@@ -664,7 +664,7 @@ void main() {
 
         expect(action.transitions, [true, true]);
         expect(container.read(isStartProvider), isTrue);
-        expect(action.applyProfileDebounceCount, 1);
+        expect(action.applyProfileDebounceCount, 0);
         expect(action.resetCoreTrafficCount, 0);
 
         await action.setRunning(false);
@@ -716,7 +716,7 @@ void main() {
 
           expect(action.transitions, isEmpty);
           expect(container.read(isStartProvider), isTrue);
-          expect(action.applyProfileDebounceCount, 1);
+          expect(action.applyProfileDebounceCount, 0);
 
           await action.setRunning(false);
           expect(action.transitions, [false]);
@@ -996,6 +996,9 @@ class _AuthorizationSetupAction extends SetupAction {
 }
 
 class _RaceSetupAction extends SetupAction {
+  @override
+  Future<bool> inputsApplied() async => true;
+
   int applyProfileDebounceCount = 0;
   int resetCoreTrafficCount = 0;
   final transitions = <bool>[];

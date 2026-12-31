@@ -10,6 +10,7 @@ import android.os.Looper
 import com.follow.clash.common.GlobalState
 import com.follow.clash.common.intent
 import com.follow.clash.core.Core
+import com.follow.clash.core.CoreCallException
 import com.follow.clash.service.ManagedService
 import com.follow.clash.service.NetworkObserver
 import com.follow.clash.service.ProxyService
@@ -48,26 +49,19 @@ object ServiceController {
         Core.stopListener()
     }
 
-    fun invokeMethod(data: String, callback: (ByteArray) -> Unit): Result<Unit> = runCatching {
-        Core.invokeMethod(data) { result ->
-            callback(result ?: ByteArray(0))
-        }
-    }
-
-    suspend fun quickSetup(
-        initParams: String,
-        setupParams: String,
-    ): Result<String> = runCatching {
+    suspend fun quickSetup(initParams: String): Result<String> = runCatching {
         NetworkObserver.start()
+        // Only Flutter can migrate a legacy subscription with the routing guards in place.
         suspendCancellableCoroutine { continuation ->
-            Core.quickSetup(initParams, setupParams) { result ->
-                continuation.resume(result.orEmpty())
+            Core.quickSetup(initParams, """{"platform":{}}""", SystemCaStore::trusts) { error ->
+                val failure = when {
+                    error == null -> ""
+                    error is CoreCallException && error.nothingSaved -> MISSING_CONFIG_MESSAGE
+                    else -> error.message ?: "Core setup failed"
+                }
+                continuation.resume(failure)
             }
         }
-    }
-
-    fun setEventListener(callback: ((ByteArray) -> Unit)?): Result<Unit> = runCatching {
-        Core.updateEventListener(callback)
     }
 
     suspend fun start(options: VpnOptions): Boolean = lock.withLock {
@@ -95,7 +89,9 @@ object ServiceController {
         }
 
         val currentBinding = binding ?: return@withLock false
-        val result = currentBinding.useService { service -> service.start() }
+        val result = Core.startListener().let { started ->
+            if (started.isFailure) started else currentBinding.useService { service -> service.start() }
+        }
         if (result.isFailure) {
             GlobalState.log("Unable to start background service: ${result.exceptionOrNull()}")
             currentBinding.stopIfConnected()
@@ -106,7 +102,6 @@ object ServiceController {
             return@withLock false
         }
 
-        Core.startListener()
         runtime = ServiceRuntime(
             vpn = options.enable,
             startedAtMillis = runtime?.startedAtMillis ?: System.currentTimeMillis(),

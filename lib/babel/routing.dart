@@ -53,7 +53,7 @@ void applyBabelAndroidRouting(
       for (final domain in _redditDomains) 'DOMAIN-SUFFIX,$domain',
     ]) ...[
       '$match,$reddit',
-      // mihomo skips a matching rule if the selected exit lacks UDP support.
+      // Keep UDP from falling through when the selected exit only carries TCP.
       '$match,REJECT',
     ],
     'PROCESS-NAME,$neteaseMailMasterPackage,DIRECT',

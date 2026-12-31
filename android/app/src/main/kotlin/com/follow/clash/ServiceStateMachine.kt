@@ -190,7 +190,6 @@ internal class ServiceStateMachine(private val host: ServiceStateHost) {
         host.showToast(sharedState.startTip)
         return host.quickSetup(
             initParams(host.homeDirPath, host.sdkInt),
-            Gson().toJson(sharedState.setupParams),
         ).fold(
             onSuccess = { message ->
                 if (message.isEmpty()) {
@@ -268,8 +267,6 @@ internal class ServiceStateMachine(private val host: ServiceStateHost) {
         return options.copy(stack = FALLBACK_STACK)
     }
 
-    // Flutter's startListener and the native quickSetup both open the Core's listeners before any
-    // service exists to answer for them, and Flutter may be gone before it hears of the failure.
     private suspend fun reconcileStopped() = transitionLock.withLock {
         when {
             isRunRequested -> publish()
@@ -367,8 +364,8 @@ internal class ServiceStateMachine(private val host: ServiceStateHost) {
          */
         fun initParams(homeDirPath: String, sdkInt: Int): String = Gson().toJson(
             mapOf(
-                "home-dir" to homeDirPath,
-                "version" to sdkInt,
+                "home" to homeDirPath,
+                "sdkInt" to sdkInt,
             ),
         )
 

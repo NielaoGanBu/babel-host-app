@@ -63,7 +63,11 @@ class CoreEventManager {
               listener.onDelay(Delay.fromJson(event.data));
               break;
             case CoreEventType.request:
-              listener.onRequest(TrackerInfo.fromJson(event.data));
+              listener.onRequest(
+                event.data is TrackerInfo
+                    ? event.data as TrackerInfo
+                    : TrackerInfo.fromJson(event.data),
+              );
               break;
             case CoreEventType.requestTraffic:
               listener.onRequestTraffic({

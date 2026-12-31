@@ -635,7 +635,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Type the pledge",
     ),
     "disclaimerSoftwareContent": MessageLookupByLibrary.simpleMessage(
-      "The Software is the dedicated client for Babel Host, modified from the open-source FlClash project and the Clash.Meta (mihomo) core. After you sign in, it fetches your subscription from the Babel Host server and handles rule-based routing and traffic forwarding on your device.\n\nThe Service is only available to accounts created by the administrator and is not sold to the public.",
+      "The Software is the dedicated client for Babel Host, modified from the open-source FlClash project and the Concord core. After you sign in, it fetches your subscription from the Babel Host server and handles rule-based routing and traffic forwarding on your device.\n\nThe Service is only available to accounts created by the administrator and is not sold to the public.",
     ),
     "disclaimerSoftwareTitle": MessageLookupByLibrary.simpleMessage(
       "Software and service",

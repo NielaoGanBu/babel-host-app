@@ -49,7 +49,7 @@ internal interface ServiceStateHost {
 
     fun notifyStopped()
 
-    suspend fun quickSetup(initParams: String, setupParams: String): Result<String>
+    suspend fun quickSetup(initParams: String): Result<String>
 
     suspend fun startService(options: VpnOptions): Boolean
 
@@ -139,8 +139,8 @@ internal object AndroidServiceStateHost : ServiceStateHost {
         flutterEngine?.plugin<ServicePlugin>()?.notifyStopped()
     }
 
-    override suspend fun quickSetup(initParams: String, setupParams: String): Result<String> =
-        ServiceController.quickSetup(initParams, setupParams)
+    override suspend fun quickSetup(initParams: String): Result<String> =
+        ServiceController.quickSetup(initParams)
 
     override suspend fun startService(options: VpnOptions): Boolean =
         ServiceController.start(options)

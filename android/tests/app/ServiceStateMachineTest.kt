@@ -5,7 +5,6 @@ import com.follow.clash.models.SharedState
 import com.follow.clash.service.models.AccessControlProps
 import com.follow.clash.service.models.NotificationParams
 import com.follow.clash.service.models.VpnOptions
-import com.google.gson.Gson
 import com.google.gson.JsonParser
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -115,7 +114,6 @@ private class FakeHost(override val scope: CoroutineScope) : ServiceStateHost {
     var stopCalls = 0
     var stoppedNotifications = 0
     var lastInitParams: String? = null
-    var lastSetupParams: String? = null
 
     override fun log(message: String) {
         logs += message
@@ -143,10 +141,9 @@ private class FakeHost(override val scope: CoroutineScope) : ServiceStateHost {
         stoppedNotifications++
     }
 
-    override suspend fun quickSetup(initParams: String, setupParams: String): Result<String> {
+    override suspend fun quickSetup(initParams: String): Result<String> {
         setupCalls++
         lastInitParams = initParams
-        lastSetupParams = setupParams
         duringSetup?.invoke()
         return setupResult
     }
@@ -172,10 +169,10 @@ private class FakeHost(override val scope: CoroutineScope) : ServiceStateHost {
 class ServiceStateMachineTest {
 
     @Test
-    fun `initParams spells the keys the Go wrapper expects`() {
+    fun `initParams spells the keys Concord expects`() {
         val json = ServiceStateMachine.initParams("/files", 34)
 
-        assertEquals("""{"home-dir":"/files","version":34}""", json)
+        assertEquals("""{"home":"/files","sdkInt":34}""", json)
     }
 
     @Test
@@ -567,7 +564,6 @@ class ServiceStateMachineTest {
             ServiceStateMachine.initParams(host.homeDirPath, host.sdkInt),
             host.lastInitParams,
         )
-        assertEquals(Gson().toJson(host.storedSharedState.setupParams), host.lastSetupParams)
     }
 
     @Test

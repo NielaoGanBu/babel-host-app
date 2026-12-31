@@ -32,6 +32,7 @@ Future<YamlMap> _dnsOf({
   Dns dns = _dns,
   Set<DnsOverrideKey> keys = _keys,
   bool keepEmpty = false,
+  bool appendSystemDns = false,
 }) async {
   final result = await makeRealProfileTask(
     MakeRealProfileState(
@@ -41,7 +42,7 @@ Future<YamlMap> _dnsOf({
       realPatchConfig: const PatchClashConfig(),
       overrides: ProfileOverrides(dns: dns, dnsOverrideKeys: keys),
       keepEmptyDnsOverrides: keepEmpty,
-      appendSystemDns: false,
+      appendSystemDns: appendSystemDns,
       proxyGroups: const [],
       rules: const [],
       addedRules: const [],
@@ -53,6 +54,39 @@ Future<YamlMap> _dnsOf({
 }
 
 void main() {
+  for (final empty in [false, true]) {
+    test(
+      'enabled DNS fills a ${empty ? 'blank' : 'missing'} nameserver before appending system DNS',
+      () async {
+        final dns = await _dnsOf(
+          rawConfig: {
+            'dns': {'enable': true, if (empty) 'nameserver': []},
+          },
+          keys: {},
+          appendSystemDns: true,
+        );
+        expect(dns['nameserver'], [...defaultDns.nameserver, 'system://']);
+      },
+    );
+  }
+
+  test(
+    'appending system DNS preserves an existing resolver exactly once',
+    () async {
+      final dns = await _dnsOf(
+        rawConfig: {
+          'dns': {
+            'enable': true,
+            'nameserver': ['9.9.9.9', 'system://'],
+          },
+        },
+        keys: {},
+        appendSystemDns: true,
+      );
+      expect(dns['nameserver'], ['9.9.9.9', 'system://']);
+    },
+  );
+
   test('overrides only the selected DNS keys of an enabled profile', () async {
     final dns = await _dnsOf(rawConfig: {'dns': _profileDns});
 

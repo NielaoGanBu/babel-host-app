@@ -5,7 +5,6 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/core/method.dart';
-import 'package:fl_clash/core/spill.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
@@ -21,7 +20,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:path/path.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:yaml/yaml.dart';
 
@@ -1173,19 +1171,16 @@ void main() {
     );
 
     test(
-      'a profile that fails to build still pushes the empty config to core',
+      'a failed profile rejects connections without overwriting the old file',
       () async {
         final profile = Profile.normal(label: 'p');
         final core = _MockCoreHandlerInterface();
         when(
           () => core.getProfileBase(any()),
         ).thenThrow(Exception('broken yaml'));
-        String? pushedConfig;
-        when(() => core.setupConfig(any())).thenAnswer((_) async {
-          pushedConfig = await File(
-            await appPath.configFilePath,
-          ).readAsString();
-        });
+        final previous = File(await appPath.configFilePath);
+        await previous.writeAsString('rules: [MATCH]');
+        when(() => core.setupConfig(any())).thenAnswer((_) async {});
         final scoped = ProviderContainer(
           overrides: [
             profilesProvider.overrideWith(() => TestProfiles([profile])),
@@ -1205,7 +1200,11 @@ void main() {
             .applyProfile(force: true);
 
         expect(succeeded, isFalse);
-        expect(pushedConfig, isEmpty);
+        expect(await previous.readAsString(), 'rules: [MATCH]');
+        final params =
+            verify(() => core.setupConfig(captureAny())).captured.single
+                as SetupParams;
+        expect(params.reject, isTrue);
         expect(scoped.read(currentProfileIdProvider), profile.id);
       },
     );
@@ -1604,14 +1603,9 @@ void main() {
       when(
         () => core.getProfileBase(any()),
       ).thenAnswer((_) async => const ProfileBase(config: {}, digest: 'd'));
-      final built = File(
-        join(await appPath.homeDirPath, coreSpillDirectoryName, 'p.yaml'),
-      );
-      when(() => core.buildProfile(any())).thenAnswer((_) async {
-        await built.create(recursive: true);
-        await built.writeAsString('proxies: []\n');
-        return built.path;
-      });
+      when(
+        () => core.buildProfile(any()),
+      ).thenAnswer((_) async => 'proxies: []\n');
       final scoped = ProviderContainer(
         overrides: [
           profilesProvider.overrideWith(() => TestProfiles([profile])),
@@ -1631,7 +1625,6 @@ void main() {
 
       verifyNever(() => core.readConfig(any()));
       expect(yaml, 'proxies: []\n');
-      expect(built.existsSync(), isFalse);
     });
 
     test(
@@ -2052,7 +2045,7 @@ void main() {
 
         await messageAction.setRunning(true, initialize: true);
 
-        expect(messageAction.coreRunningCalls, [true, false]);
+        expect(messageAction.coreRunningCalls, [false]);
         expect(scoped.read(runTimeProvider), isNull);
         verify(() => core.setupConfig(any())).called(1);
       },

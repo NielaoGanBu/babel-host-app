@@ -4,7 +4,7 @@ Babel Host 的官方客户端，支持 **Android、Windows、macOS**。
 
 打开软件 → 用 Babel Host 账号登录 → 点「连接」。订阅地址、节点列表和分流规则都由服务器下发并自动更新，不需要复制订阅链接，也不需要手动导入配置。
 
-客户端基于开源项目 [FlClash](https://github.com/chen08209/FlClash) v0.9.3（GPL-3.0）修改，代理内核是 [Clash.Meta / mihomo](https://github.com/chen08209/Clash.Meta)。FlClash 原有的功能（代理组切换与测速、连接与日志、规则与资源、TUN 模式、系统代理、主题设置等）全部保留。
+客户端基于开源项目 [FlClash](https://github.com/chen08209/FlClash) v0.9.3（GPL-3.0）修改，代理内核是 [Concord](https://github.com/concord-net/concord/tree/fcd534e14290150415c52bff02509ad330499105)（v0.1.1+3）。FlClash 原有的功能（代理组切换与测速、连接与日志、规则与资源、TUN 模式、系统代理、主题设置等）全部保留。
 
 ---
 
@@ -191,9 +191,12 @@ FlClash 本身的架构说明在 `AGENTS.md` 和 `.agents/` 目录（英文）�
 
 ### 工具链
 
+Concord 默认读取系统根证书。官方子模块的 `concord/assets/ca-certificates.crt` 是空占位文件。正式构建会在编译前下载与校验固定版本的补充根证书包，将同一份证书嵌入内核和 Flutter 资源。需要复现正式包时请使用 `.github/workflows/release.yaml` 的 `Fetch CA certificates` 步骤，勿提交本地填充的子模块文件。
+
 - Flutter 3.47.6（和 CI 一致）
-- Go 1.27
-- Rust stable
+- Go 1.27.3（用于 Concord 的 tsnet 动态库）
+- Rust 1.100.0、CMake、Ninja、libclang。Windows 桌面另需 MSVC、MinGW 和 NASM。Windows 编译 Android 时可用 `LIBCLANG_PATH` 指向含 `libclang.dll` 的目录，Gradle 自动为 NDK 的 clang 生成目标包装器，也可通过 `CC_aarch64_linux_android` 指定带目标参数的包装器 exe。
+- Android 安装 JDK 17、NDK r28c 和对应的 Rust 编译目标，例如 `rustup target add --toolchain 1.100.0 aarch64-linux-android`
 - macOS 版需要完整的 Xcode；只装 Command Line Tools 可以分析和跑测试，但不能构建 macOS 应用
 - 重新生成图标需要 `rsvg-convert`、`cwebp`、`magick`（`brew install librsvg webp imagemagick`）
 
@@ -218,7 +221,7 @@ flutter analyze --no-fatal-infos
 dart run tool/test.dart
 ```
 
-`build_runner` 在改了 provider、model 或数据库表之后运行。`flutter test` 和 `dart run` 会触发构建钩子编译 Go 内核，第一次比较慢。
+`build_runner` 在改了 provider、model 或数据库表之后运行。`flutter test` 和 `dart run` 会触发构建钩子编译 Concord 内核，第一次比较慢。
 
 ### 在电脑上预览安卓界面（模拟器 + 热重载）
 
@@ -252,8 +255,8 @@ tool/dev_android.sh
 说明：
 
 - debug 版的包名是 `com.babelhost.client.dev`，和正式版并存，互不影响。
-- 改 Dart 代码（界面、文案、逻辑）都能热重载；改了 Go 内核、Kotlin 或 Gradle 配置需要 `q` 退出后重新跑脚本。
-- 第一次构建要下载 Gradle 并编译 Go 内核，十几分钟；之后启动一般一两分钟。
+- 改 Dart 代码（界面、文案、逻辑）都能热重载；改了 Concord 内核、Kotlin 或 Gradle 配置需要 `q` 退出后重新跑脚本。
+- 第一次构建要下载 Gradle 并编译 Concord 内核，十几分钟；之后启动一般一两分钟。
 - 模拟器里也能点「连接」，会弹出 VPN 授权，和真机一样。
 - 想用真机：手机开「开发者选项 → 无线调试」，`adb pair` 配对后，`flutter run -d <设备>` 同样支持热重载。
 
@@ -350,6 +353,10 @@ Windows 和 macOS 目前没有签名。以后有 Apple 开发者账号，可以�
 ---
 
 ## 合并上游 FlClash
+
+Concord 适配来自 [chen08209/FlClash 的迁移提交](https://github.com/chen08209/FlClash/commit/5e1d1d5c2adb93c347182c3304ba8db4fdd4ac4f) 及后续修正（截至 [16ffb0a3](https://github.com/chen08209/FlClash/commit/16ffb0a3)），包括 Android JNI、桌面 IPC、构建钩子及协议测试。官方内核按 [Concord 的许可证](concord/LICENSE) 分发。更新内核时请使用固定的子模块提交，同时复查协议、JNI 和配置测试。
+
+升级后的首次连接请打开客户端，让应用按原订阅重新生成配置。Android 快捷开关只重放 Concord 已接受的配置。这个版本不支持代理提供者的 `override.override-expr`，会将它的节点清空。客户端会在应用前报告冲突，避免空组变成直连。普通 `override` 仍可用。
 
 仓库保留了 `upstream` 远程。FlClash 发了新版本时：
 

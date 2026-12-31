@@ -62,6 +62,7 @@ docs/
 /android/core/**/includes/
 /android/core/**/cmake-build-*/
 /android/core/**/jniLibs/
+/android/core/jni/target/
 
 #FlClash
 /libclash/

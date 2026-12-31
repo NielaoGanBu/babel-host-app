@@ -310,6 +310,12 @@ Future<RealProfile> _makeRealProfileTask(
       keepEmpty: data.keepEmptyDnsOverrides,
     ),
   );
+  final configuredServers = rawDns['nameserver'];
+  if (rawDns['enable'] == true &&
+      (configuredServers == null ||
+          configuredServers is List && configuredServers.isEmpty)) {
+    rawDns['nameserver'] = defaultDns.nameserver;
+  }
   rawConfig['dns'] = rawDns;
   final ntpOverride = overrides.ntp.overrideJson(overrides.ntpOverrideKeys);
   if (ntpOverride.isNotEmpty) {

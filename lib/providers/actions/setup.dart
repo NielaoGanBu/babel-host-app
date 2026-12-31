@@ -202,16 +202,21 @@ class SetupAction extends _$SetupAction {
     }
 
     try {
+      if (!await inputsApplied()) {
+        if (!_isCurrent(request)) return false;
+        final applied = await applyProfile(
+          force: true,
+          preloadInvoke: () => _startCoreRunning(request),
+        );
+        if (!applied) _rollbackRunning(request);
+        return applied;
+      }
       await _startCoreRunning(request);
+      return true;
     } catch (_) {
       _rollbackRunning(request);
       rethrow;
     }
-    final applied = await inputsApplied();
-    if (_isCurrent(request) && !applied) {
-      applyProfileDebounce(force: true, silence: true);
-    }
-    return true;
   }
 
   Future<void> _startCoreRunning(_RunRequest request) async {
@@ -429,7 +434,7 @@ class SetupAction extends _$SetupAction {
 
   // False means building the profile, the config write, or the Core setup
   // step failed; a profile that fails to build is still pushed to the Core
-  // as the empty config so it never keeps serving the previous one.
+  // as a rejection so it never keeps serving the previous one.
   // authorizeCore failures still throw.
   Future<bool> applyProfile({
     bool silence = false,
@@ -763,7 +768,13 @@ class SetupAction extends _$SetupAction {
       return getProfile(setupState: state, patchConfig: realPatchConfig);
     }, title: 'build profile');
     final profileFailed = realProfile == null;
-    final setupParams = _setupParams.copyWith(base: realProfile?.base);
+    final setupParams = _setupParams.copyWith(
+      base: realProfile?.base,
+      trustedSource:
+          setupState?.profileType == ProfileType.file &&
+          !ref.read(safeModeProvider),
+      reject: profileFailed,
+    );
     final inputs = switch (setupState) {
       final state? when !profileFailed => (
         state,
@@ -781,8 +792,6 @@ class SetupAction extends _$SetupAction {
       await preloadInvoke?.call();
       return _SetupTaskResult.completed;
     }
-    // Go answers a config it rejects by running its built-in default, which
-    // has no proxies, so until this push succeeds no applied config is known.
     _appliedInputs = null;
     globalState.lastConfigMd5 = null;
     globalState.lastConfigCounts = null;
@@ -797,7 +806,7 @@ class SetupAction extends _$SetupAction {
     await globalState.loadingRun(
       () async {
         try {
-          if (setupParams.base == null) {
+          if (!profileFailed && setupParams.base == null) {
             final configFilePath = await appPath.configFilePath;
             await File(configFilePath).writeAsStringAtomically(yamlString);
           }
@@ -817,7 +826,7 @@ class SetupAction extends _$SetupAction {
           try {
             await _core.setupConfig(
               params: setupParams,
-              preloadInvoke: preloadInvoke,
+              preloadInvoke: profileFailed ? null : preloadInvoke,
             );
           } on CoreMethodException catch (error) {
             if (error.code != 'config_rejected') {
@@ -834,9 +843,9 @@ class SetupAction extends _$SetupAction {
           }
           rethrow;
         }
+        if (profileFailed) return;
         globalState.lastConfigMd5 = yamlMd5;
-        globalState.lastConfigCounts =
-            realProfile?.counts ?? configCountsOf(const {});
+        globalState.lastConfigCounts = realProfile.counts;
         _appliedInputs = inputs;
         if (system.isAndroid) {
           await preferences.saveAppliedConfigMd5(yamlMd5);

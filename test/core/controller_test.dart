@@ -78,17 +78,14 @@ void main() {
       );
       when(() => mock.start()).thenAnswer((_) async => result);
       when(() => mock.restart()).thenAnswer((_) async => result);
-      when(() => mock.stop()).thenAnswer((_) async => result);
       when(() => mock.close()).thenAnswer((_) async => result);
 
       expect(await controller.start(), same(result));
       expect(await controller.restart(), same(result));
-      expect(await controller.stop(), same(result));
       expect(await controller.close(), same(result));
 
       verify(() => mock.start()).called(1);
       verify(() => mock.restart()).called(1);
-      verify(() => mock.stop()).called(1);
       verify(() => mock.close()).called(1);
     });
 
@@ -153,6 +150,25 @@ void main() {
         );
         verifyNever(() => mock.decryptConfig(any(), any()));
       });
+
+      test(
+        'a rejected profile is never replaced by a subset of its links',
+        () async {
+          const document = 'proxies: []\nrules: ["MATCH,Missing"]\n';
+          File(path).writeAsStringSync(document);
+          when(
+            () => mock.validateConfig(path),
+          ).thenAnswer((_) async => 'rejected');
+          when(() => mock.convertProxies(path)).thenAnswer(
+            (_) async => [
+              {'name': 'partial'},
+            ],
+          );
+
+          expect(await controller.validateProfile(path), 'rejected');
+          expect(File(path).readAsStringSync(), document);
+        },
+      );
 
       test('leaves a plain config as it is', () async {
         File(path).writeAsStringSync('proxies: []');
