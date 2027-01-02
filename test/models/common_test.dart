@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
@@ -136,6 +137,33 @@ void main() {
       expect(trackerInfo.title, 'example.com');
       expect(trackerInfo.progressText, 'Browser(501)');
     });
+
+    test('keeps provider chains and dial failures searchable', () {
+      final trackerInfo = TrackerInfo(
+        id: 'failed',
+        start: DateTime(2026),
+        metadata: const Metadata(network: 'tcp'),
+        chains: const ['Node B', 'Node A'],
+        providerChains: const ['backup', 'primary'],
+        rule: 'MATCH',
+        rulePayload: '',
+        failure: const ConnectionFailure(
+          kind: 'dial',
+          message: 'connection refused',
+        ),
+      );
+
+      expect(trackerInfo.isFailed, isTrue);
+      expect(
+        trackerInfo.searchFields,
+        containsAll(['Node B', 'backup', 'dial', 'connection refused']),
+      );
+      final json = trackerInfo.toJson();
+      expect(json['providerChains'], ['backup', 'primary']);
+      expect(json['failure'], trackerInfo.failure);
+      final encoded = jsonDecode(jsonEncode(json)) as Map<String, dynamic>;
+      expect(TrackerInfo.fromJson(encoded), trackerInfo);
+    });
   });
 
   group('TrafficExt', () {
@@ -163,6 +191,19 @@ void main() {
         'Proxy C',
       );
       expect(groups.getGroup('Missing'), isNull);
+    });
+
+    test('computed groups prefer Core fixed over compatibility selection', () {
+      const group = Group(
+        name: 'Smart',
+        type: GroupType.URLTest,
+        isSmart: true,
+        now: 'Auto choice',
+        fixed: 'Pinned choice',
+      );
+
+      expect(group.hasFixedSelection, isTrue);
+      expect(group.getCurrentSelectedName('Saved choice'), 'Pinned choice');
     });
   });
 

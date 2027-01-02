@@ -18,6 +18,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:prism_ui/inherited.dart' show sheetScrollController;
 
+import 'tidal/desk.dart';
 import 'tidal/screens/exit.dart';
 import 'tidal/screens/node_picker.dart';
 import 'tidal/screens/region_badge.dart';
@@ -133,6 +134,55 @@ class _BabelHomeViewState extends ConsumerState<BabelHomeView> {
           );
           final bottom = TidalGlassDock.clearance(context);
           final room = constraints.maxHeight - bottom;
+          if (wide && TidalDesk.platform) {
+            final below = (banner == null ? 250 : 310) * scale;
+            return SingleChildScrollView(
+              padding: EdgeInsets.only(bottom: bottom),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: room),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      height: (room - below).clamp(220.0, 520.0),
+                      child: const _Beam(),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(inset, 18, inset, 0),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 56,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              children: [
+                                const _State(),
+                                const SizedBox(height: 6),
+                                route,
+                                const SizedBox(height: 14),
+                                const RepaintBoundary(child: _Delay()),
+                                ?banner,
+                              ],
+                            ),
+                          ),
+                          Expanded(
+                            child: Column(
+                              spacing: 24,
+                              children: [
+                                _ModeSwitch(onChanged: _changeMode),
+                                const _Speed(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
           if (wide) {
             return SingleChildScrollView(
               padding: EdgeInsets.only(bottom: bottom),
@@ -219,7 +269,11 @@ class _BabelHomeViewState extends ConsumerState<BabelHomeView> {
                                   54 -
                                   242 * scale -
                                   (banner == null ? 0 : 56 * scale))
-                              .clamp(250.0 + 60 * (scale - 1), 420.0),
+                              .clamp(
+                                (TidalDesk.platform ? 190.0 : 250.0) +
+                                    60 * (scale - 1),
+                                420.0,
+                              ),
                       child: const _Beam(),
                     ),
                     Padding(

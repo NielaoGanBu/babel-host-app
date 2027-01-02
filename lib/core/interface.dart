@@ -152,7 +152,7 @@ class CoreHandlerInterface {
 
   Future<ProxiesData> getProxies() async {
     final snapshot = await _api.watchProxies().first as ProxiesReset;
-    return compute(_proxies, snapshot);
+    return compute(proxiesOf, snapshot);
   }
 
   Future<ChangeProxyResult> changeProxy(ChangeProxyParams params) async {

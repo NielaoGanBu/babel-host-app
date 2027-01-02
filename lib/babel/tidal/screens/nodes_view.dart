@@ -13,6 +13,7 @@ import 'package:prism_ui/builder.dart' show WidthBuilder;
 import 'package:prism_ui/inherited.dart' show sheetScrollController;
 import 'package:prism_ui/prism_list.dart';
 
+import '../desk.dart';
 import '../state.dart';
 import '../ui/fields.dart';
 import '../ui/glass_dock.dart';
@@ -171,8 +172,10 @@ class _TidalNodesViewState extends ConsumerState<TidalNodesView>
       return;
     }
     HapticFeedback.selectionClick();
-    final clear =
-        computed && toggle && ref.read(proxyNameProvider(group.name)) == name;
+    final fixed = group.hasFixedSelection
+        ? group.fixed
+        : ref.read(proxyNameProvider(group.name));
+    final clear = computed && toggle && fixed == name;
     ref
         .read(proxiesActionProvider.notifier)
         .changeProxyDebounce(group.name, clear ? '' : name);
@@ -228,8 +231,13 @@ class _TidalNodesViewState extends ConsumerState<TidalNodesView>
     final all = ref.watch(currentGroupsStateProvider).value;
     final style = ref.watch(proxiesStyleSettingProvider);
     final sorted = style.sortType == ProxiesSortType.delay;
+    final desk = !widget.panel && TidalDesk.of(context);
+    final inset = desk ? TidalDesk.inset(context) : 0.0;
+    final side = EdgeInsets.symmetric(horizontal: inset);
     return Padding(
-      padding: widget.panel
+      padding: desk
+          ? const EdgeInsets.only(top: 6)
+          : widget.panel
           ? EdgeInsets.zero
           : EdgeInsets.symmetric(
               horizontal: MediaQuery.sizeOf(context).width >= TidalSpace.desktop
@@ -239,114 +247,129 @@ class _TidalNodesViewState extends ConsumerState<TidalNodesView>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (!widget.panel)
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          l.tidalNodes,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TidalType.page.copyWith(color: c.ink),
-                        ),
-                      ),
-                    Text(
-                      l.tidalGroupCount(groups.length),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TidalType.caption.copyWith(color: c.muted),
-                    ),
-                  ],
-                ),
-              ),
-              TidalIconButton(
-                glyph: _searching ? TidalGlyph.close : TidalGlyph.search,
-                tooltip: _searching ? l.clearSearch : l.search,
-                onPressed: () {
-                  setState(() => _searching = !_searching);
-                  if (!_searching) {
-                    _focus.unfocus();
-                    _search.clear();
-                  }
-                },
-              ),
-              TidalIconButton(
-                glyph: TidalGlyph.filter,
-                tooltip: '${l.sort} · ${l.filter}',
-                color: _filters || sorted || style.hideTimeoutProxies
-                    ? c.accent
-                    : c.muted,
-                onPressed: () => setState(() => _filters = !_filters),
-              ),
-              TidalTestButton(groups: groups),
-            ],
-          ),
-          AnimatedSize(
-            duration: TidalMotion.of(context, TidalMotion.release),
-            alignment: Alignment.topCenter,
-            curve: TidalMotion.settle,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 6,
+          Padding(
+            padding: side,
+            child: Row(
               children: [
-                const SizedBox(width: double.infinity),
-                if (_searching)
-                  TidalTextField(
-                    controller: _search,
-                    focusNode: _focus,
-                    autofocus: true,
-                    hint: l.search,
-                    glyph: TidalGlyph.search,
-                    clearLabel: l.clearSearch,
-                  ),
-                if (_filters)
-                  Wrap(
-                    spacing: 6,
+                Expanded(
+                  child: Flex(
+                    direction: desk ? Axis.horizontal : Axis.vertical,
+                    mainAxisSize: desk ? MainAxisSize.max : MainAxisSize.min,
+                    crossAxisAlignment: desk
+                        ? CrossAxisAlignment.baseline
+                        : CrossAxisAlignment.start,
+                    textBaseline: TextBaseline.alphabetic,
+                    spacing: desk ? 12 : 0,
                     children: [
-                      TidalChip(
-                        label: sorted ? l.tidalLatency : l.tidalDefault,
-                        glyph: TidalGlyph.swap,
-                        selected: sorted,
-                        onPressed: () => ref
-                            .read(proxiesStyleSettingProvider.notifier)
-                            .update(
-                              (s) => s.copyWith(
-                                sortType: sorted
-                                    ? ProxiesSortType.none
-                                    : ProxiesSortType.delay,
-                              ),
-                            ),
-                      ),
-                      TidalChip(
-                        label: l.tidalHide,
-                        selected: style.hideTimeoutProxies,
-                        glyph: style.hideTimeoutProxies
-                            ? TidalGlyph.check
-                            : TidalGlyph.filter,
-                        onPressed: () => ref
-                            .read(proxiesStyleSettingProvider.notifier)
-                            .update(
-                              (s) => s.copyWith(
-                                hideTimeoutProxies: !s.hideTimeoutProxies,
-                              ),
-                            ),
+                      if (!widget.panel)
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            l.tidalNodes,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TidalType.page.copyWith(color: c.ink),
+                          ),
+                        ),
+                      Text(
+                        l.tidalGroupCount(groups.length),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TidalType.caption.copyWith(color: c.muted),
                       ),
                     ],
                   ),
+                ),
+                TidalIconButton(
+                  glyph: _searching ? TidalGlyph.close : TidalGlyph.search,
+                  tooltip: _searching ? l.clearSearch : l.search,
+                  onPressed: () {
+                    setState(() => _searching = !_searching);
+                    if (!_searching) {
+                      _focus.unfocus();
+                      _search.clear();
+                    }
+                  },
+                ),
+                TidalIconButton(
+                  glyph: TidalGlyph.filter,
+                  tooltip: '${l.sort} · ${l.filter}',
+                  color: _filters || sorted || style.hideTimeoutProxies
+                      ? c.accent
+                      : c.muted,
+                  onPressed: () => setState(() => _filters = !_filters),
+                ),
+                TidalTestButton(groups: groups),
               ],
+            ),
+          ),
+          Padding(
+            padding: side,
+            child: AnimatedSize(
+              duration: TidalMotion.of(context, TidalMotion.release),
+              alignment: Alignment.topCenter,
+              curve: TidalMotion.settle,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 6,
+                children: [
+                  const SizedBox(width: double.infinity),
+                  if (_searching)
+                    TidalTextField(
+                      controller: _search,
+                      focusNode: _focus,
+                      autofocus: true,
+                      hint: l.search,
+                      glyph: TidalGlyph.search,
+                      clearLabel: l.clearSearch,
+                    ),
+                  if (_filters)
+                    Wrap(
+                      spacing: 6,
+                      children: [
+                        TidalChip(
+                          label: sorted ? l.tidalLatency : l.tidalDefault,
+                          glyph: TidalGlyph.swap,
+                          selected: sorted,
+                          onPressed: () => ref
+                              .read(proxiesStyleSettingProvider.notifier)
+                              .update(
+                                (s) => s.copyWith(
+                                  sortType: sorted
+                                      ? ProxiesSortType.none
+                                      : ProxiesSortType.delay,
+                                ),
+                              ),
+                        ),
+                        TidalChip(
+                          label: l.tidalHide,
+                          selected: style.hideTimeoutProxies,
+                          glyph: style.hideTimeoutProxies
+                              ? TidalGlyph.check
+                              : TidalGlyph.filter,
+                          onPressed: () => ref
+                              .read(proxiesStyleSettingProvider.notifier)
+                              .update(
+                                (s) => s.copyWith(
+                                  hideTimeoutProxies: !s.hideTimeoutProxies,
+                                ),
+                              ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 8),
           if (groups.length > 3)
-            _Anchors(
-              groups: groups,
-              current: active,
-              onSelect: (name) => _show(name, reset: false),
+            Padding(
+              padding: side,
+              child: _Anchors(
+                groups: groups,
+                current: active,
+                onSelect: (name) => _show(name, reset: false),
+              ),
             ),
           Expanded(
             child: groups.isEmpty
@@ -358,7 +381,7 @@ class _TidalNodesViewState extends ConsumerState<TidalNodesView>
                   )
                 : WidthBuilder(
                     builder: (_, width) =>
-                        _groupList(groups, all, active, width, bottom),
+                        _groupList(groups, all, active, width, bottom, side),
                   ),
           ),
         ],
@@ -375,15 +398,16 @@ class _TidalNodesViewState extends ConsumerState<TidalNodesView>
     String? active,
     double width,
     double bottom,
+    EdgeInsets side,
   ) {
     final narrow = MediaQuery.sizeOf(context).width < TidalSpace.desktop;
     final columns = narrow && MediaQuery.textScalerOf(context).scale(10) > 13.5
         ? 1
         : widget.panel || narrow
         ? 2
-        : width >= 980
+        : width - side.horizontal >= 980
         ? 4
-        : width >= 700
+        : width - side.horizontal >= 700
         ? 3
         : 2;
     final small =
@@ -419,34 +443,38 @@ class _TidalNodesViewState extends ConsumerState<TidalNodesView>
       controller: _scroll,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
-        SliverPrismList(
-          listController: _list,
-          estimatedItemExtent: 100,
-          itemCount: count,
-          itemBuilder: (_, index) {
-            final section = sections[lowerBound(ends, index)];
-            if (section.first == index) return _header(section);
-            final start = (index - section.first - 1) * columns;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                spacing: 8,
-                children: [
-                  for (var i = start; i < start + columns; i++)
-                    Expanded(
-                      child: i >= section.choices.length
-                          ? const SizedBox.shrink()
-                          : _NodeTile(
-                              group: section.group,
-                              proxy: section.choices[i],
-                              onOpen: _show,
-                              onSelect: (name) => _select(section.group, name),
-                            ),
-                    ),
-                ],
-              ),
-            );
-          },
+        SliverPadding(
+          padding: side,
+          sliver: SliverPrismList(
+            listController: _list,
+            estimatedItemExtent: 100,
+            itemCount: count,
+            itemBuilder: (_, index) {
+              final section = sections[lowerBound(ends, index)];
+              if (section.first == index) return _header(section);
+              final start = (index - section.first - 1) * columns;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  spacing: 8,
+                  children: [
+                    for (var i = start; i < start + columns; i++)
+                      Expanded(
+                        child: i >= section.choices.length
+                            ? const SizedBox.shrink()
+                            : _NodeTile(
+                                group: section.group,
+                                proxy: section.choices[i],
+                                onOpen: _show,
+                                onSelect: (name) =>
+                                    _select(section.group, name),
+                              ),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
         ),
         SliverToBoxAdapter(child: SizedBox(height: bottom)),
       ],
@@ -678,9 +706,10 @@ class _Header extends ConsumerWidget {
         : '$current → $label';
     final pinned =
         group.type.isComputedSelected &&
-        ref.watch(
-          proxyNameProvider(name).select((v) => v?.isNotEmpty ?? false),
-        );
+        (group.hasFixedSelection ||
+            ref.watch(
+              proxyNameProvider(name).select((v) => v?.isNotEmpty ?? false),
+            ));
     final regions = open ? regionsFor(full) : const <String>[];
     final jump =
         only != null &&
@@ -973,7 +1002,11 @@ class _NodeTile extends ConsumerWidget {
     );
     final pinned =
         group.type.isComputedSelected &&
-        ref.watch(proxyNameProvider(group.name).select((v) => v == name));
+        (group.hasFixedSelection
+            ? group.fixed == name
+            : ref.watch(
+                proxyNameProvider(group.name).select((v) => v == name),
+              ));
     final nested = isNodeGroup(proxy);
     final region = nodeRegion(proxy);
     final target = nested

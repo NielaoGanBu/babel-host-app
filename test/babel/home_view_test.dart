@@ -584,6 +584,36 @@ void main() {
     );
     expect(tester.getSize(_beam).width, 1100);
   });
+  testWidgets('a short window shows the whole page and each rate once', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      size: const Size(1152, 573),
+      running: true,
+      shell: true,
+    );
+    final page = find.descendant(
+      of: find.byType(BabelHomeView),
+      matching: find.byType(Scrollable),
+    );
+    expect(
+      tester.state<ScrollableState>(page.first).position.maxScrollExtent,
+      0,
+    );
+    expect(find.text('下载'), findsOneWidget);
+    expect(find.text('延迟'), findsOneWidget);
+  }, variant: TargetPlatformVariant.desktop());
+  testWidgets('the smallest window keeps the stop key clear of the dock', (
+    tester,
+  ) async {
+    await _pump(tester, size: const Size(380, 368), running: true, shell: true);
+    await tester.pump(const Duration(seconds: 1));
+    expect(
+      tester.getBottomLeft(find.text('断开连接')).dy,
+      lessThan(tester.getTopLeft(find.byType(TidalGlassDock)).dy),
+    );
+  }, variant: TargetPlatformVariant.desktop());
   testWidgets('direct mode undo requires exit verification again', (
     tester,
   ) async {

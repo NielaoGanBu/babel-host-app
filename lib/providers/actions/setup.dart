@@ -509,7 +509,12 @@ class SetupAction extends _$SetupAction {
         ? await setupState.script?.content
         : null;
     final hasScript = scriptContent?.isNotEmpty == true;
-    final profileBase = !isCustom && !hasScript
+    final isBabel =
+        setupState.profileType == ProfileType.url &&
+        (await SharedPreferences.getInstance()).getInt(_babelProfileIdKey) ==
+            profileId;
+    // The lightweight base omits the group members, dialers and source rules.
+    final profileBase = !isCustom && !hasScript && !isBabel
         ? await _core.getProfileBase(profileId)
         : null;
     Map<String, dynamic> rawConfig = isCustom
@@ -531,16 +536,11 @@ class SetupAction extends _$SetupAction {
         ? setupState.matchTarget
         : lastMatchTarget(profileBase.base.matchRules);
     BabelAndroidRouting? routing;
-    if (system.isAndroid &&
-        setupState.profileType == ProfileType.url &&
-        (await SharedPreferences.getInstance()).getInt(_babelProfileIdKey) ==
-            profileId) {
+    if (system.isAndroid && isBabel) {
       final selected = ref.read(profileProvider(profileId))?.selectedMap;
       routing = (
-        outbounds: profileBase == null
-            ? rawConfig
-            : await _core.getProfileOutbounds(profileId),
-        initialExit: selected?[matchTarget],
+        outbounds: rawConfig,
+        initialExit: selected?['🌐 出口'] ?? selected?[matchTarget],
       );
     }
     final directory = await appPath.profilesPath;
@@ -570,6 +570,7 @@ class SetupAction extends _$SetupAction {
         safeMode: ref.read(safeModeProvider),
         mitmModules: setupState.mitmModules,
       ),
+      babelSmartRouting: isBabel,
       babelAndroidRouting: routing,
     );
     if (profileBase == null) {

@@ -81,6 +81,15 @@ const _$DnsModeEnumMap = {
   DnsMode.hosts: 'hosts',
 };
 
+_ConnectionFailure _$ConnectionFailureFromJson(Map<String, dynamic> json) =>
+    _ConnectionFailure(
+      kind: json['kind'] as String,
+      message: json['message'] as String,
+    );
+
+Map<String, dynamic> _$ConnectionFailureToJson(_ConnectionFailure instance) =>
+    <String, dynamic>{'kind': instance.kind, 'message': instance.message};
+
 _TrackerInfo _$TrackerInfoFromJson(Map<String, dynamic> json) => _TrackerInfo(
   id: json['id'] as String,
   upload: (json['upload'] as num?)?.toInt() ?? 0,
@@ -88,8 +97,16 @@ _TrackerInfo _$TrackerInfoFromJson(Map<String, dynamic> json) => _TrackerInfo(
   start: DateTime.parse(json['start'] as String),
   metadata: Metadata.fromJson(json['metadata'] as Map<String, dynamic>),
   chains: (json['chains'] as List<dynamic>).map((e) => e as String).toList(),
+  providerChains:
+      (json['providerChains'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const [],
   rule: json['rule'] as String,
   rulePayload: json['rulePayload'] as String,
+  failure: json['failure'] == null
+      ? null
+      : ConnectionFailure.fromJson(json['failure'] as Map<String, dynamic>),
   downloadSpeed: (json['downloadSpeed'] as num?)?.toInt(),
   uploadSpeed: (json['uploadSpeed'] as num?)?.toInt(),
 );
@@ -102,8 +119,10 @@ Map<String, dynamic> _$TrackerInfoToJson(_TrackerInfo instance) =>
       'start': instance.start.toIso8601String(),
       'metadata': instance.metadata,
       'chains': instance.chains,
+      'providerChains': instance.providerChains,
       'rule': instance.rule,
       'rulePayload': instance.rulePayload,
+      'failure': instance.failure,
       'downloadSpeed': instance.downloadSpeed,
       'uploadSpeed': instance.uploadSpeed,
     };
@@ -195,12 +214,14 @@ Map<String, dynamic> _$TrafficToJson(_Traffic instance) => <String, dynamic>{
 
 _Group _$GroupFromJson(Map<String, dynamic> json) => _Group(
   type: GroupType.parse(json['type'] as String),
+  isSmart: json['isSmart'] as bool? ?? false,
   all:
       (json['all'] as List<dynamic>?)
           ?.map((e) => Proxy.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const [],
   now: json['now'] as String?,
+  fixed: json['fixed'] as String?,
   hidden: json['hidden'] as bool?,
   testUrl: json['testUrl'] as String?,
   icon: json['icon'] as String? ?? '',
@@ -209,8 +230,10 @@ _Group _$GroupFromJson(Map<String, dynamic> json) => _Group(
 
 Map<String, dynamic> _$GroupToJson(_Group instance) => <String, dynamic>{
   'type': _$GroupTypeEnumMap[instance.type]!,
+  'isSmart': instance.isSmart,
   'all': instance.all,
   'now': instance.now,
+  'fixed': instance.fixed,
   'hidden': instance.hidden,
   'testUrl': instance.testUrl,
   'icon': instance.icon,

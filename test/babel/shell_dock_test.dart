@@ -1,9 +1,11 @@
 import 'package:fl_clash/babel/account_view.dart';
+import 'package:fl_clash/babel/brand.dart';
 import 'package:fl_clash/babel/models.dart';
 import 'package:fl_clash/babel/tidal/screens/nodes_view.dart';
 import 'package:fl_clash/babel/tidal/shell.dart';
 import 'package:fl_clash/babel/tidal/state.dart';
 import 'package:fl_clash/babel/tidal/ui/glass_dock.dart';
+import 'package:fl_clash/babel/tidal/ui/icons.dart';
 import 'package:fl_clash/babel/tidal/ui/primitives.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -173,5 +175,35 @@ void main() {
     await tester.tap(find.text('我的'));
     await finish(tester);
     expect(current(), PageLabel.profiles);
+  });
+
+  for (final width in [800.0, 1152.0, 1920.0]) {
+    testWidgets(
+      'a $width wide window centers its tabs and lines its pages up',
+      (tester) async {
+        await mount(tester, width: width);
+        final tabs = find.byType(TidalSegmented<PageLabel>);
+        expect(tester.getCenter(tabs).dx, width / 2);
+        final edge = tester.getTopLeft(find.byType(TidalIcon).first).dx;
+        expect(edge, width > 1216 ? (width - 1160) / 2 : 28);
+        await tester.tap(find.text('记录'));
+        await finish(tester);
+        expect(tester.getTopLeft(find.text('记录').last).dx, edge);
+        await tester.tap(find.text('我的'));
+        await finish(tester);
+        expect(tester.getTopLeft(find.byType(BabelLogo)).dx, edge);
+      },
+      variant: TargetPlatformVariant.desktop(),
+    );
+  }
+
+  testWidgets('a tablet as wide as a window keeps its own layout', (
+    tester,
+  ) async {
+    await mount(tester, width: 1194);
+    await tester.tap(find.text('我的'));
+    await finish(tester);
+    expect(tester.getTopLeft(find.byType(BabelLogo)).dx, 77);
+    expect(tester.getCenter(find.text('退出登录')).dx, greaterThan(1194 / 2));
   });
 }

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fl_clash/babel/routing.dart';
+import 'package:fl_clash/babel/smart_routing.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/mitm_module.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -112,16 +113,24 @@ String? lastMatchTarget(List<String> rules) {
 
 Future<RealProfile> makeRealProfileTask(
   MakeRealProfileState data, {
+  bool babelSmartRouting = false,
   BabelAndroidRouting? babelAndroidRouting,
 }) {
-  return compute(_makeRealProfileTask, (data, babelAndroidRouting));
+  return compute(_makeRealProfileTask, (
+    data,
+    babelSmartRouting,
+    babelAndroidRouting,
+  ));
 }
 
 Future<RealProfile> _makeRealProfileTask(
-  (MakeRealProfileState, BabelAndroidRouting?) inputs,
+  (MakeRealProfileState, bool, BabelAndroidRouting?) inputs,
 ) async {
-  final (data, babelAndroidRouting) = inputs;
+  final (data, babelSmartRouting, babelAndroidRouting) = inputs;
   final rawConfig = Map.from(data.rawConfig);
+  if (babelSmartRouting) {
+    applyBabelSmartRouting(rawConfig);
+  }
   final realPatchConfig = data.realPatchConfig;
   final profilesPath = data.profilesPath;
   final profileId = data.profileId;

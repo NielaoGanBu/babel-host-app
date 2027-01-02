@@ -8,6 +8,7 @@ import 'package:prism_ui/theme_data.dart' show ThemeMode;
 
 import 'brand.dart';
 import 'home_view.dart' show tidalStatusLabel;
+import 'tidal/desk.dart';
 import 'tidal/screens/exit.dart';
 import 'tidal/screens/terms.dart';
 import 'tidal/state.dart';
@@ -124,6 +125,28 @@ class _BabelAccountViewState extends ConsumerState<BabelAccountView> {
         ? l.unknown
         : tidalStatusLabel(l, phase);
     final version = _version();
+    final desk = TidalDesk.of(context);
+    final logout = TidalPressable(
+      onPressed: _loggingOut ? null : _logout,
+      radius: TidalRadius.pill,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 8,
+          children: [
+            if (_loggingOut) TidalSpinner(color: c.failure),
+            Flexible(
+              child: Text(
+                l.tidalLogout,
+                textAlign: TextAlign.center,
+                style: TidalType.bodyStrong.copyWith(color: c.failure),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
     final right = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
@@ -196,29 +219,37 @@ class _BabelAccountViewState extends ConsumerState<BabelAccountView> {
           ]),
         ),
         if (_error != null) TidalBanner(message: _error!, color: c.failure),
-        TidalPressable(
-          onPressed: _loggingOut ? null : _logout,
-          radius: TidalRadius.pill,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 52),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 8,
-              children: [
-                if (_loggingOut) TidalSpinner(color: c.failure),
-                Flexible(
-                  child: Text(
-                    l.tidalLogout,
-                    textAlign: TextAlign.center,
-                    style: TidalType.bodyStrong.copyWith(color: c.failure),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        if (!desk) logout,
       ],
     );
+    if (desk) {
+      final inset = TidalDesk.inset(context);
+      return SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          inset,
+          8,
+          inset,
+          TidalGlassDock.clearance(context),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 40,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 20,
+                children: [
+                  const _Identity(padding: EdgeInsets.zero),
+                  logout,
+                ],
+              ),
+            ),
+            Expanded(child: right),
+          ],
+        ),
+      );
+    }
     const left = _Identity();
     return SingleChildScrollView(
       padding: EdgeInsets.only(bottom: TidalGlassDock.clearance(context)),
@@ -254,7 +285,8 @@ class _BabelAccountViewState extends ConsumerState<BabelAccountView> {
 }
 
 class _Identity extends ConsumerWidget {
-  const _Identity();
+  const _Identity({this.padding = const EdgeInsets.fromLTRB(20, 20, 20, 22)});
+  final EdgeInsets padding;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.tidal;
@@ -276,7 +308,7 @@ class _Identity extends ConsumerWidget {
     final protected = phase == TidalConnectionPhase.protected;
     final stamp = account.lastSync?.showFull;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 22),
+      padding: padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 20,

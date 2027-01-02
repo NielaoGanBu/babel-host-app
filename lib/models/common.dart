@@ -114,6 +114,17 @@ abstract class Metadata with _$Metadata {
 }
 
 @freezed
+abstract class ConnectionFailure with _$ConnectionFailure {
+  const factory ConnectionFailure({
+    required String kind,
+    required String message,
+  }) = _ConnectionFailure;
+
+  factory ConnectionFailure.fromJson(Map<String, Object?> json) =>
+      _$ConnectionFailureFromJson(json);
+}
+
+@freezed
 abstract class TrackerInfo with _$TrackerInfo {
   const factory TrackerInfo({
     required String id,
@@ -122,8 +133,10 @@ abstract class TrackerInfo with _$TrackerInfo {
     required DateTime start,
     required Metadata metadata,
     required List<String> chains,
+    @Default([]) List<String> providerChains,
     required String rule,
     required String rulePayload,
+    ConnectionFailure? failure,
     int? downloadSpeed,
     int? uploadSpeed,
   }) = _TrackerInfo;
@@ -166,6 +179,8 @@ extension TrackerInfoExt on TrackerInfo {
 
   String get ruleText => rulePayload.isNotEmpty ? '$rule($rulePayload)' : rule;
 
+  bool get isFailed => failure != null;
+
   List<String> get searchFields => [
     metadata.network,
     metadata.host,
@@ -183,6 +198,8 @@ extension TrackerInfoExt on TrackerInfo {
     rule,
     rulePayload,
     ...chains,
+    ...providerChains,
+    if (failure case final failure?) ...[failure.kind, failure.message],
   ];
 }
 
@@ -565,8 +582,10 @@ extension TrafficShowExt on TrafficShow {
 abstract class Group with _$Group {
   const factory Group({
     @JsonKey(fromJson: GroupType.parse) required GroupType type,
+    @Default(false) bool isSmart,
     @Default([]) List<Proxy> all,
     String? now,
+    String? fixed,
     bool? hidden,
     String? testUrl,
     @Default('') String icon,
@@ -588,8 +607,11 @@ extension GroupsExt on List<Group> {
 extension GroupExt on Group {
   String get realNow => now ?? '';
 
+  bool get hasFixedSelection => fixed?.isNotEmpty ?? false;
+
   String getCurrentSelectedName(String proxyName) {
     if (type.isComputedSelected) {
+      if (hasFixedSelection) return fixed!;
       return realNow.isNotEmpty ? realNow : proxyName;
     }
     return proxyName.isNotEmpty && _isMember(proxyName) ? proxyName : realNow;

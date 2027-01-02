@@ -4,6 +4,7 @@ import 'package:fl_clash/models/models.dart' as models;
 import 'package:fl_clash/models/models.dart'
     show
         CoreMemoryStats,
+        ConnectionFailure,
         Delay,
         DnsQuery,
         ExternalProvider,
@@ -88,8 +89,16 @@ TrackerInfo trackerOf(ConnectionInfo info) => TrackerInfo(
     mitmRefused: info.mitmRefused,
   ),
   chains: info.chains,
+  providerChains: info.providerChains,
   rule: info.rule,
   rulePayload: info.rulePayload,
+  failure: switch (info.failure) {
+    final failure? => ConnectionFailure(
+      kind: failure.kind,
+      message: failure.message,
+    ),
+    null => null,
+  },
 );
 
 ExternalProvider providerOf(ProviderInfo info) => ExternalProvider(

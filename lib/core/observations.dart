@@ -1,6 +1,6 @@
 part of 'interface.dart';
 
-ProxiesData _proxies(ProxiesReset snapshot) {
+ProxiesData proxiesOf(ProxiesReset snapshot) {
   final groups = snapshot.groups;
   return ProxiesData(
     all: groups.order,
@@ -14,10 +14,15 @@ ProxiesData _proxies(ProxiesReset snapshot) {
       for (final group in groups.groups)
         group.name: {
           'name': group.name,
+          // Keep Smart native information beside the compatibility type. The
+          // existing GroupType value still drives the established display and
+          // computed-selection behavior.
+          'isSmart': group.type.toLowerCase() == 'smart',
           'type': group.type.toLowerCase() == 'smart'
               ? GroupType.URLTest.name
               : GroupType.parse(group.type).name,
           'now': group.now,
+          'fixed': group.fixed,
           'all': group.all,
           'hidden': group.hidden,
           'testUrl': group.testUrl.isEmpty ? null : group.testUrl,

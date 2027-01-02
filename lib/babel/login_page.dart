@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fl_clash/common/context.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter/services.dart';
@@ -6,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'api.dart';
 import 'config.dart';
+import 'tidal/desk.dart';
 import 'tidal/ui/beam.dart';
 import 'tidal/ui/fields.dart';
 import 'tidal/ui/icons.dart';
@@ -66,7 +69,11 @@ class _BabelLoginPageState extends ConsumerState<BabelLoginPage> {
     final l = context.appLocalizations;
     final c = context.tidal;
     final configured = babelServerConfigured;
-    final wide = MediaQuery.sizeOf(context).width >= TidalSpace.desktop;
+    final width = MediaQuery.sizeOf(context).width;
+    final wide = width >= TidalSpace.desktop;
+    // Only the beam still reaches the edge of a window wider than the page.
+    final spare = TidalDesk.platform ? math.max(0.0, width / 2 - 580) : 0.0;
+    final fade = width / 2 + spare;
     final beam = TidalBeam(
       light: _submitting ? TidalLight.seeking : TidalLight.open,
     );
@@ -141,21 +148,31 @@ class _BabelLoginPageState extends ConsumerState<BabelLoginPage> {
             ? Row(
                 children: [
                   Expanded(
-                    child: Center(
-                      child: ShaderMask(
-                        blendMode: BlendMode.dstIn,
-                        shaderCallback: const LinearGradient(
-                          colors: [Color(0xffffffff), Color(0x00ffffff)],
-                          stops: [.7, 1],
-                        ).createShader,
-                        child: SizedBox(height: 420, child: beam),
+                    child: OverflowBox(
+                      alignment: Alignment.centerLeft,
+                      minWidth: 0,
+                      maxWidth: fade,
+                      child: Center(
+                        child: ShaderMask(
+                          blendMode: BlendMode.dstIn,
+                          shaderCallback: LinearGradient(
+                            colors: const [
+                              Color(0xffffffff),
+                              Color(0x00ffffff),
+                            ],
+                            stops: spare == 0
+                                ? const [.7, 1]
+                                : [(width / 2 - 174) / fade, width / 2 / fade],
+                          ).createShader,
+                          child: SizedBox(height: 420, child: beam),
+                        ),
                       ),
                     ),
                   ),
                   Expanded(
                     child: Center(
                       child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(28),
+                        padding: EdgeInsets.fromLTRB(28, 28, 28 + spare, 28),
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 380),
                           child: Column(

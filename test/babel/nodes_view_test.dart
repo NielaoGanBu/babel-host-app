@@ -341,6 +341,38 @@ void main() {
     });
   }
 
+  testWidgets('Smart toggles the Core fixed selection back to automatic', (
+    tester,
+  ) async {
+    final smart = _manual.copyWith(
+      name: 'Smart',
+      type: GroupType.URLTest,
+      isSmart: true,
+      now: _hk.name,
+      fixed: _hk.name,
+    );
+    await mount(tester, groups: [smart], pins: {smart.name: _jp.name});
+
+    Finder icon(String name, TidalGlyph glyph) => find.descendant(
+      of: tile(smart, name),
+      matching: find.byWidgetPredicate(
+        (w) => w is TidalIcon && w.glyph == glyph,
+      ),
+    );
+    expect(icon(_hk.name, TidalGlyph.pin), findsOneWidget);
+    expect(icon(_hk.name, TidalGlyph.check), findsOneWidget);
+
+    await press(tester, tile(smart, _hk.name));
+    expect(actions.changes, [(smart.name, '')]);
+
+    scope.read(groupsProvider.notifier).value = [
+      smart.copyWith(fixed: null, now: _jp.name),
+    ];
+    await tester.pump();
+    expect(icon(_hk.name, TidalGlyph.pin), findsNothing);
+    expect(icon(_jp.name, TidalGlyph.check), findsOneWidget);
+  });
+
   testWidgets('query, sort and timeout controls stay in shared proxy state', (
     tester,
   ) async {
@@ -464,6 +496,28 @@ void main() {
       expect(top(columns), greaterThan(top(0)));
     });
   }
+
+  testWidgets('a window keeps its columns and anchors inside the page frame', (
+    tester,
+  ) async {
+    final groups = [
+      for (var g = 0; g < 8; g++)
+        Group(
+          name: '分组 $g',
+          type: GroupType.Selector,
+          hidden: false,
+          all: [
+            for (var i = 0; i < 60; i++) Proxy(name: '专线 $g-$i', type: 'ss'),
+          ],
+        ),
+    ];
+    await mount(tester, groups: groups, width: 2200);
+    expect(tester.getTopLeft(tile(groups[0], '专线 0-0')).dx, 520);
+    expect(tester.getTopRight(tile(groups[0], '专线 0-3')).dx, 1680);
+    await press(tester, find.byKey(const ValueKey(('anchor', '分组 6'))));
+    await tester.pumpAndSettle();
+    expect(tile(groups[6], '专线 6-0').hitTestable(), findsOneWidget);
+  }, variant: TargetPlatformVariant.desktop());
 
   for (final width in [402.0, 1100.0]) {
     testWidgets('home opens the exact server group at $width', (tester) async {

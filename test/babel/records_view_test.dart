@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fl_clash/babel/tidal/screens/records_view.dart';
+import 'package:fl_clash/babel/tidal/ui/primitives.dart';
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/models/models.dart';
@@ -40,6 +41,7 @@ void main() {
   Future<void> mount(
     WidgetTester tester, {
     Future<List<TrackerInfo>> Function()? read,
+    Size size = const Size(402, 844),
   }) async {
     core = _Core();
     items = [
@@ -53,7 +55,7 @@ void main() {
       ],
     );
     addTearDown(scope.dispose);
-    tester.view.physicalSize = const Size(402, 844);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -108,6 +110,24 @@ void main() {
       expect(find.text(value), findsOneWidget);
     }
   });
+
+  testWidgets(
+    'a window puts the controls in two lines and each record in one',
+    (tester) async {
+      await mount(tester, size: const Size(1152, 605));
+      double y(Finder finder) => tester.getCenter(finder.first).dy;
+      expect(y(find.text('实时')), closeTo(y(find.text('记录')), 4));
+      expect(y(find.text('TCP')), closeTo(y(find.byType(EditableText)), 1));
+      await tap(tester, '直连');
+      expect(find.text('two.example'), findsOneWidget);
+      expect(find.text('one.example'), findsNothing);
+      expect(
+        tester.getSize(find.byType(TidalPressable).last).height,
+        lessThanOrEqualTo(72),
+      );
+    },
+    variant: TargetPlatformVariant.desktop(),
+  );
 
   testWidgets('late live reads cannot replace throttled recent events', (
     tester,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:fl_clash/common/context.dart';
 import 'package:fl_clash/common/datetime.dart';
@@ -15,6 +16,7 @@ import 'package:prism_ui/inherited.dart' show PageActivityScope;
 import 'package:prism_ui/prism_list.dart';
 import 'package:prism_ui/route_motion_hold.dart' show whenNothingAnimates;
 
+import '../desk.dart';
 import '../ui/fields.dart';
 import '../ui/glass_dock.dart';
 import '../ui/icons.dart';
@@ -264,52 +266,118 @@ class _TidalRecordsViewState extends ConsumerState<TidalRecordsView>
     final c = context.tidal;
     final l = context.appLocalizations;
     final length = _matches?.length ?? _shown.length;
+    final desk = TidalDesk.of(context);
+    final inset = desk ? TidalDesk.inset(context) : 0.0;
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final roomy =
+        desk && MediaQuery.sizeOf(context).width - 2 * inset >= 700 * scale;
+    final source = TidalSegmented(
+      options: {
+        true: (l.tidalLive, TidalGlyph.speed),
+        false: (l.tidalRecent, TidalGlyph.history),
+      },
+      value: _live,
+      onChanged: _switch,
+    );
+    final search = TidalTextField(
+      controller: _search,
+      focusNode: _focus,
+      hint: l.tidalSearchRecords,
+      glyph: TidalGlyph.search,
+      clearLabel: l.clearSearch,
+    );
+    final filters = SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        spacing: 5,
+        children: [
+          for (final path in _Path.values)
+            TidalChip(
+              label: path.label(l),
+              selected: path == _path,
+              tone: path.color(c),
+              onPressed: () {
+                setState(() => _path = path);
+                _apply();
+              },
+            ),
+          for (final protocol in const ['TCP', 'UDP'])
+            TidalChip(
+              label: protocol,
+              selected: _protocol == protocol,
+              onPressed: () {
+                setState(
+                  () => _protocol = _protocol == protocol ? null : protocol,
+                );
+                _apply();
+              },
+            ),
+        ],
+      ),
+    );
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: MediaQuery.sizeOf(context).width >= TidalSpace.desktop
-            ? 28
-            : 16,
-      ).copyWith(top: 6),
+      padding: desk
+          ? const EdgeInsets.only(top: 6)
+          : EdgeInsets.symmetric(
+              horizontal: MediaQuery.sizeOf(context).width >= TidalSpace.desktop
+                  ? 28
+                  : 16,
+            ).copyWith(top: 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: inset),
+            child: Row(
+              children: [
+                if (roomy) ...[
+                  Text(
                     l.tidalLog,
                     style: TidalType.page.copyWith(color: c.ink),
                   ),
-                ),
-              ),
-              if (_live) ...[
-                if (_source.isNotEmpty)
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 150),
-                    child: TidalChip(
-                      label: l.tidalCloseAll,
-                      tone: c.failure,
-                      selected: true,
-                      onPressed: _close,
+                  const SizedBox(width: 24),
+                  SizedBox(width: 232 * math.max(1, scale), child: source),
+                  const Spacer(),
+                ] else
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        l.tidalLog,
+                        style: TidalType.page.copyWith(color: c.ink),
+                      ),
                     ),
                   ),
-                TidalIconButton(
-                  glyph: TidalGlyph.refresh,
-                  tooltip: l.retry,
-                  onPressed: _read,
-                ),
+                if (_live) ...[
+                  if (_source.isNotEmpty)
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 150),
+                      child: TidalChip(
+                        label: l.tidalCloseAll,
+                        tone: c.failure,
+                        selected: true,
+                        onPressed: _close,
+                      ),
+                    ),
+                  TidalIconButton(
+                    glyph: TidalGlyph.refresh,
+                    tooltip: l.retry,
+                    onPressed: _read,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
           const SizedBox(height: 8),
           Expanded(
             child: PrismListView(
               key: ValueKey(_live),
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.only(
-                bottom: TidalGlassDock.clearance(context),
+              padding: EdgeInsets.fromLTRB(
+                inset,
+                0,
+                inset,
+                TidalGlassDock.clearance(context),
               ),
               estimatedItemExtent: 86,
               itemCount: length + 1,
@@ -319,52 +387,26 @@ class _TidalRecordsViewState extends ConsumerState<TidalRecordsView>
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 9,
                     children: [
-                      TidalSegmented(
-                        options: {
-                          true: (l.tidalLive, TidalGlyph.speed),
-                          false: (l.tidalRecent, TidalGlyph.history),
-                        },
-                        value: _live,
-                        onChanged: _switch,
-                      ),
-                      TidalTextField(
-                        controller: _search,
-                        focusNode: _focus,
-                        hint: l.tidalSearchRecords,
-                        glyph: TidalGlyph.search,
-                        clearLabel: l.clearSearch,
-                      ),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          spacing: 5,
-                          children: [
-                            for (final path in _Path.values)
-                              TidalChip(
-                                label: path.label(l),
-                                selected: path == _path,
-                                tone: path.color(c),
-                                onPressed: () {
-                                  setState(() => _path = path);
-                                  _apply();
-                                },
+                      if (roomy)
+                        LayoutBuilder(
+                          builder: (_, constraints) => Row(
+                            spacing: 12,
+                            children: [
+                              Expanded(child: search),
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth: constraints.maxWidth * .6,
+                                ),
+                                child: filters,
                               ),
-                            for (final protocol in const ['TCP', 'UDP'])
-                              TidalChip(
-                                label: protocol,
-                                selected: _protocol == protocol,
-                                onPressed: () {
-                                  setState(
-                                    () => _protocol = _protocol == protocol
-                                        ? null
-                                        : protocol,
-                                  );
-                                  _apply();
-                                },
-                              ),
-                          ],
-                        ),
-                      ),
+                            ],
+                          ),
+                        )
+                      else ...[
+                        source,
+                        search,
+                        filters,
+                      ],
                       if (_failed)
                         TidalBanner(
                           message: l.tidalError,
@@ -389,6 +431,7 @@ class _TidalRecordsViewState extends ConsumerState<TidalRecordsView>
                 final item = _shown[_matches?[n] ?? n];
                 return _RecordRow(
                   item: item,
+                  columns: roomy,
                   onClose: _live && !_closing ? () => _close(item) : null,
                 );
               },
@@ -401,8 +444,13 @@ class _TidalRecordsViewState extends ConsumerState<TidalRecordsView>
 }
 
 class _RecordRow extends StatelessWidget {
-  const _RecordRow({required this.item, required this.onClose});
+  const _RecordRow({
+    required this.item,
+    required this.columns,
+    required this.onClose,
+  });
   final TrackerInfo item;
+  final bool columns;
   final VoidCallback? onClose;
   String get _traffic =>
       '↑ ${item.upload.traffic.show}   ↓ ${item.download.traffic.show}';
@@ -467,6 +515,21 @@ class _RecordRow extends StatelessWidget {
     final c = context.tidal;
     final l = context.appLocalizations;
     final path = _Path.of(item);
+    final badge = TidalBadge(path.label(l), color: path.color(c));
+    final scale = MediaQuery.textScalerOf(context);
+    Widget cell(double width, String text) => SizedBox(
+      width: scale.scale(width),
+      child: Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.end,
+        style: TidalType.label.copyWith(
+          color: c.muted,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.only(top: 7),
       child: TidalPressable(
@@ -502,25 +565,33 @@ class _RecordRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TidalType.caption.copyWith(color: c.muted),
                       ),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          TidalBadge(path.label(l), color: path.color(c)),
-                          Text(
-                            '${item.start.showTime.trim()}  ${item.metadata.network.toUpperCase()}',
-                            style: TidalType.label.copyWith(color: c.muted),
-                          ),
-                          Text(
-                            _traffic,
-                            style: TidalType.label.copyWith(color: c.muted),
-                          ),
-                        ],
-                      ),
+                      if (!columns)
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            badge,
+                            Text(
+                              '${item.start.showTime.trim()}  ${item.metadata.network.toUpperCase()}',
+                              style: TidalType.label.copyWith(color: c.muted),
+                            ),
+                            Text(
+                              _traffic,
+                              style: TidalType.label.copyWith(color: c.muted),
+                            ),
+                          ],
+                        ),
                     ],
                   ),
                 ),
+                if (columns) ...[
+                  badge,
+                  cell(38, item.metadata.network.toUpperCase()),
+                  cell(66, item.start.showTime.trim()),
+                  cell(76, '↑ ${item.upload.traffic.show}'),
+                  cell(76, '↓ ${item.download.traffic.show}'),
+                ],
                 if (onClose != null)
                   TidalIconButton(
                     glyph: TidalGlyph.close,

@@ -1597,6 +1597,61 @@ void main() {
       expect(globalState.lastConfigCounts, (groups: 0, proxies: 0, rules: 0));
     });
 
+    test(
+      'only the managed Babel URL needs the full source for Smart',
+      () async {
+        await mockPreferences({'babel.profileId': 17});
+        addTearDown(() => mockPreferences());
+        final core = _MockCoreHandlerInterface();
+        when(
+          () => core.getProfileBase(any()),
+        ).thenAnswer((_) async => const ProfileBase(config: {}, digest: 'd'));
+        when(() => core.readConfig(any())).thenAnswer(
+          (_) async => {
+            'proxies': [
+              {'name': 'a', 'type': 'ss'},
+            ],
+            'proxy-groups': [
+              for (final name in ['🌐 出口', '✈️ 前置中转'])
+                {
+                  'name': name,
+                  'type': 'select',
+                  'proxies': ['a'],
+                },
+            ],
+            'rules': ['MATCH,🌐 出口'],
+          },
+        );
+        final scoped = ProviderContainer(
+          overrides: [
+            coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+            setupActionProvider.overrideWith(SetupAction.new),
+          ],
+        );
+        addTearDown(scoped.dispose);
+        final action = scoped.read(setupActionProvider.notifier);
+        Future<BuiltProfile> build(int id, ProfileType type) =>
+            action.getProfile(
+              setupState: nullProfileSetupState.copyWith(
+                profileId: id,
+                profileType: type,
+              ),
+              patchConfig: const PatchClashConfig(),
+            );
+
+        expect((await build(17, ProfileType.file)).base, isNotNull);
+        expect((await build(18, ProfileType.url)).base, isNotNull);
+        verifyNever(() => core.readConfig(any()));
+        final managed = await build(17, ProfileType.url);
+        verify(() => core.readConfig(any())).called(1);
+        expect(managed.base, isNull);
+        final profile = loadYaml(managed.yaml) as YamlMap;
+        expect(profile['proxy-groups'][1]['proxies'], ['a']);
+        expect(profile['rules'].last, 'MATCH,🧭 普通流量');
+        expect(managed.counts.groups, 4);
+      },
+    );
+
     test('the preview shows the config the Core merges', () async {
       final profile = Profile.normal(label: 'p');
       final core = _MockCoreHandlerInterface();

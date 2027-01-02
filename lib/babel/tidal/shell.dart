@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fl_clash/common/context.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/pages/home.dart' show HomeBackScopeContainer;
@@ -9,6 +11,7 @@ import 'package:prism_ui/keyboard_inset_hold.dart';
 
 import '../account_view.dart';
 import '../home_view.dart';
+import 'desk.dart';
 import 'screens/nodes_view.dart';
 import 'screens/records_view.dart';
 import 'ui/glass_dock.dart';
@@ -121,6 +124,39 @@ class _BrandBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.tidal;
+    if (TidalDesk.of(context)) {
+      final inset = TidalDesk.inset(context);
+      final scale = math.max(1.0, MediaQuery.textScalerOf(context).scale(1));
+      final room = MediaQuery.sizeOf(context).width - 2 * inset;
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: inset, vertical: 14),
+        child: Row(
+          children: [
+            Expanded(
+              child: Row(
+                spacing: 9,
+                children: [
+                  TidalIcon(TidalGlyph.tower, size: 24, color: c.ink),
+                  Flexible(
+                    child: Text(
+                      'Babel Host',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TidalType.title.copyWith(color: c.ink),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(
+              width: (room - 320 * scale).clamp(360.0, 440 * scale),
+              child: tabs,
+            ),
+            const Spacer(),
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
       child: Row(
